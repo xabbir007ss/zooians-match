@@ -920,23 +920,31 @@ html,body{overscroll-behavior-y:none}
 .tmhead{align-self:center;font-size:11.5px;font-weight:600;color:var(--ink-3);margin:10px 0 2px}
 .gifbtn{height:46px;padding:0 12px;border-radius:14px;border:1.5px solid var(--line);font-weight:800;font-size:13px;color:var(--ink-2);background:var(--cream);flex:none}
 .bub.big{background:transparent!important;border:0!important;box-shadow:none!important;font-size:40px;line-height:1.1;padding:2px 6px}
-.gifbtn.on{background:var(--ink);color:var(--cream);border-color:var(--ink)}
-/* GIF tray above the message box (Tinder style) */
-.giftray{flex:none;border-top:1px solid var(--line);background:var(--paper);padding:10px 0 4px;animation:gtUp .22s var(--ease)}
+.micbtn{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line);color:var(--ink-2);background:var(--cream);flex:none}
+.micbtn svg{width:21px;height:21px}
+.micbtn:disabled,.callhd:disabled{opacity:.4}
+.callhd svg{width:20px;height:20px;color:var(--ink-2)}
+.composer{position:relative}
+.recbar{position:absolute;inset:0;display:flex;align-items:center;gap:10px;padding:10px 12px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));background:var(--paper);animation:gtUp .18s var(--ease)}
+.rec-x{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--ink-2);flex:none}
+.rec-x svg{width:18px;height:18px}
+.rec-dot{width:11px;height:11px;border-radius:50%;background:#E5484D;flex:none;animation:recBlink 1s ease-in-out infinite}
+@keyframes recBlink{50%{opacity:.25}}
+.rec-t{font-variant-numeric:tabular-nums;font-size:16px;min-width:40px}
+.rec-hint{flex:1;font-size:13px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @keyframes gtUp{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
-.gt-top{display:flex;gap:8px;align-items:center;margin:0 12px 8px;padding:0 6px 0 12px;height:40px;border-radius:20px;border:1.5px solid var(--line);background:var(--cream)}
-.gt-top svg{width:17px;height:17px;flex:none;color:var(--ink-3)}
-.gt-top input{flex:1;min-width:0;height:100%;border:0;background:transparent;font-size:15px;outline:none}
-.gt-x{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--ink-2);flex:none}
-.gt-x svg{width:15px;height:15px}
-.gt-chips{display:flex;gap:6px;overflow-x:auto;padding:0 12px 9px;scrollbar-width:none}
-.gt-chips button{flex:none;padding:6px 12px;border-radius:99px;background:var(--cream);border:1.5px solid var(--line);font-size:13px;font-weight:700;color:var(--ink-2);white-space:nowrap}
-.gt-chips button.on{background:var(--ink);color:var(--cream);border-color:var(--ink)}
-.gt-row{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;padding:0 12px;height:132px;align-items:center;scrollbar-width:none;overscroll-behavior-x:contain}
-.gt-row img{height:132px;width:auto;max-width:none;border-radius:12px;flex:none;cursor:pointer;background:var(--honey-wash);object-fit:cover}
-.gt-row .gt-emo{flex:none;width:58px;height:58px;font-size:34px;border-radius:16px;background:var(--cream)}
-.gt-msg{flex:1;text-align:center;font-size:13px;color:var(--ink-3);line-height:1.5;padding:0 18px;white-space:normal}
-.gt-foot{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);text-align:right;padding:5px 14px 0}
+.bub.voice{display:flex;align-items:center;gap:9px;min-width:210px;padding:8px 14px 8px 8px}
+.vplay{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;background:rgba(255,255,255,.28)}
+.bub.them .vplay{background:var(--ink);color:var(--cream)}
+.vplay svg{width:16px;height:16px}
+.vwave{flex:1;display:flex;align-items:center;gap:2px;height:28px}
+.vwave i{flex:1;border-radius:2px;background:currentColor;opacity:.35;min-height:3px;transition:opacity .15s}
+.vwave i.on{opacity:1}
+.vdur{font-size:12px;font-variant-numeric:tabular-nums;opacity:.85;min-width:30px;text-align:right}
+.bub.calllog{background:transparent!important;border:1.5px solid var(--line)!important;color:var(--ink-2)!important;box-shadow:none!important}
+.clog{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:13.5px}
+.clog svg{width:16px;height:16px;color:#1FA463}
+.clog.miss svg{color:#E5484D}
 .composer{display:flex;gap:9px;align-items:flex-end;padding:10px 12px;border-top:1px solid var(--line);background:var(--paper);padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
 .composer textarea{flex:1;min-height:46px;max-height:110px;border-radius:22px;border:1.5px solid var(--line);background:var(--cream);padding:12px 16px;font-size:15px;resize:none;line-height:1.35}
 .chatintro{text-align:center;padding:22px 24px;color:var(--ink-3);font-size:13.5px}
@@ -949,6 +957,12 @@ html,body{overscroll-behavior-y:none}
 .callacts{display:flex;gap:18px;align-items:center}
 .callbtn{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14)}
 .callbtn.end{background:#E5484D}
+.callbtn.accept{background:#1FA463;animation:pulse 1.4s ease-in-out infinite}
+.callbtn.on{background:#fff}
+.callbtn.on svg{color:#15103B}
+.callcol{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:72px}
+.callcol small{font-size:12.5px;opacity:.75}
+.callacts{gap:46px}
 .callbtn svg{width:26px;height:26px;color:#fff}
 .pulse{animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
@@ -1346,11 +1360,8 @@ code.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var
       <div id="callState" style="opacity:.75;font-size:14px;margin-top:4px">Calling…</div>
     </div>
   </div>
-  <div class="callacts">
-    <button class="callbtn" id="callMute" title="Mute"></button>
-    <button class="callbtn end" id="callEnd" title="End call"></button>
-    <button class="callbtn" id="callSpk" title="Speaker"></button>
-  </div>
+  <div class="callacts"></div>
+  <audio id="callAudio" autoplay playsinline></audio>
 </div>
 
 <div id="toast"></div>
@@ -1541,11 +1552,8 @@ const PHOTO_MAX_BYTES = 480 * 1024;  // each photo is compressed under ~500 KB
 
 const SHOW_SAMPLE_PROFILES = false;  // fake demo people (they can't be liked in a real database)
 const SHOW_PREVIEW_BUTTON  = false;  // builder shortcut on the login screen
-const APP_VERSION = "1.3.2";
+const APP_VERSION = "1.4.0";
 const ALLOW_TEMP_MAIL = false;     // fallback only. The real switch lives in Supabase: select public.set_temp_mail(true/false);
-/* GIF search. Paste your own free key from developers.giphy.com (Create an App -> API -> copy the key).
-   The old public demo key "dc6zaTOxFJmzC" is banned by GIPHY, and Tenor's API has shut down. */
-const GIPHY_KEY = "";
 const MEMBERSHIP_URL = "https://jointhezoogc.vercel.app/";
 const SUPPORT_URL    = "https://wa.me/message/F2JDXVCG2XHBI1";
 const CENTRAL_SUPPORT_URL =
@@ -4498,7 +4506,7 @@ let threadUnsub=null;
 const parseRx=t=>{ const m=/^\u2063rx:(.+)$/.exec(t||""); return m?m[1]:null; };
 const parseUn=t=>{ const m=/^\u2063un:(.+)$/.exec(t||""); return m?m[1]:null; };
 const parseGif=t=>{ const m=/^\u2063gif:(https:\/\/.+)$/.exec(t||""); return m?m[1]:null; };
-const previewText=t=>parseRx(t)?"♥ Reacted to a message":parseUn(t)?"Reaction removed":parseGif(t)?"GIF":(typeof parseNote==="function"&&parseNote(t))?"Photo note":t;
+const previewText=t=>parseVoice(t)?"🎤 Voice message":parseCall(t)?(parseCall(t).s==="done"?"📞 Audio call":"📞 Missed call"):parseRx(t)?"♥ Reacted to a message":parseUn(t)?"Reaction removed":parseGif(t)?"GIF":(typeof parseNote==="function"&&parseNote(t))?"Photo note":t;
 function fmtHead(ms){
   const d=new Date(ms), n=new Date(), tm=d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
   const day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime(), diff=Math.round((day(n)-day(d))/86400000);
@@ -4506,75 +4514,262 @@ function fmtHead(ms){
   if(diff<7) return d.toLocaleDateString("en-US",{weekday:"short"})+" "+tm;
   return d.toLocaleDateString("en-GB",{day:"numeric",month:"short",...(d.getFullYear()!==n.getFullYear()?{year:"numeric"}:{})})+", "+tm;
 }
-const STICKERS=["😂","😍","🥰","😘","😎","🤗","😅","😭","🥺","😏","🔥","💖","❤️","💯","👏","🙌","👍","🙏","🎉","✨","🌹","☕","🍕","🐼"];
-/* ---- GIF tray (Tinder style): opens above the message box, search + mood chips + a sideways row.
-   GIFs come from GIPHY and stay on GIPHY: a sent GIF is only its link in the message,
-   so nothing is uploaded to Supabase. Results are cached so the free key's hourly limit lasts. ---- */
-const GIF_CATS=[["Trending",""],["Hi","hi"],["Love","love"],["LOL","lol"],["Miss you","miss you"],["Good night","good night"],
-  ["Cute","cute"],["Sorry","sorry"],["Yes","yes"],["No","no"],["Dance","dance"],["Panda","panda"],["Emoji",null]];
-const gifCache=new Map();
-async function giphyPage(q,offset){
-  if(!GIPHY_KEY) return {err:"nokey"};
-  const key=q+"|"+offset; if(gifCache.has(key)) return gifCache.get(key);
-  const u=`https://api.giphy.com/v1/gifs/${q?"search":"trending"}?api_key=${GIPHY_KEY}&limit=20&offset=${offset}&rating=pg-13&bundle=messaging_non_clips${q?"&q="+encodeURIComponent(q):""}`;
-  try{
-    const j=await (await fetch(u)).json();
-    if(j.meta&&j.meta.status!==200) return {err:String(j.meta.msg||j.meta.status)};
-    const items=(j.data||[]).map(x=>{ const i=x.images||{}, s=i.fixed_height_small||i.fixed_height, f=i.fixed_height||s;
-      return s&&f?{sm:s.webp||s.url,full:f.webp||f.url,w:+s.width||100,h:+s.height||100}:null; }).filter(Boolean);
-    const p=j.pagination||{}, out={items,next:(p.offset||0)+(p.count||items.length),more:(p.offset||0)+(p.count||0)<(p.total_count||0)};
-    gifCache.set(key,out); return out;
-  }catch(e){ return {err:"network"}; }
+/* ==========================================================================
+   VOICE MESSAGES + FREE AUDIO CALLS
+   Voice: recorded in the browser (Opus ~24 kbps, max 60 s, about 180 KB a minute), stored in the
+   private "voice" bucket under <match>/<sender>/..., only the two people in the match can play it.
+   Calls: WebRTC peer-to-peer audio. Supabase only passes the offer/answer (table zm_calls),
+   the voice itself goes phone to phone, so calls cost nothing.
+   ========================================================================== */
+const VOICE_PFX="⁣voice:", CALL_PFX="⁣call:", VOICE_MAX=60;
+const parseVoice=t=>{ if(!t||!t.startsWith(VOICE_PFX)) return null; try{ const o=JSON.parse(t.slice(VOICE_PFX.length)); return o&&typeof o.p==="string"?o:null; }catch(e){ return null; } };
+const parseCall=t=>{ if(!t||!t.startsWith(CALL_PFX)) return null; try{ const o=JSON.parse(t.slice(CALL_PFX.length)); return o&&o.s?o:null; }catch(e){ return null; } };
+const fmtDur=s=>{ s=Math.max(0,Math.round(+s||0)); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); };
+const ICO_PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8v14.4c0 .8.9 1.3 1.6.8l11-7.2c.6-.4.6-1.2 0-1.6l-11-7.2C7.9 3.5 7 4 7 4.8z"/></svg>';
+const ICO_PAUSE='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4.2" height="15" rx="1.3"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.3"/></svg>';
+const ICO_MICOFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3M3.5 3.5l17 17"/></svg>';
+
+/* ---------- voice message bubble + player ---------- */
+const voiceUrls=new Map();
+async function voiceUrl(path){
+  const c=voiceUrls.get(path); if(c&&c.exp>Date.now()) return c.u;
+  const {data,error}=await sb.storage.from("voice").createSignedUrl(path,3600); if(error) throw error;
+  voiceUrls.set(path,{u:data.signedUrl,exp:Date.now()+50*60e3}); return data.signedUrl;
 }
-function toggleGifTray(sheet,onPick){
-  const old=$(".giftray",sheet), btn=$("#cGif",sheet);
-  if(old){ old.remove(); btn.classList.remove("on"); return; }
-  btn.classList.add("on");
-  const tray=el("div","giftray");
-  tray.innerHTML=`<div class="gt-top">${I.search}<input id="gtQ" placeholder="Search GIPHY" autocomplete="off" enterkeyhint="search">
-      <button class="gt-x" id="gtX" aria-label="Close GIFs">${I.x}</button></div>
-    <div class="gt-chips">${GIF_CATS.map((c,i)=>`<button data-i="${i}" class="${i?"":"on"}">${esc(c[0])}</button>`).join("")}</div>
-    <div class="gt-row" id="gtRow"></div>
-    <div class="gt-foot">Powered by GIPHY</div>`;
-  $(".composer",sheet).before(tray);
-  const row=$("#gtRow",tray), q=$("#gtQ",tray);
-  const close=()=>{ tray.remove(); btn.classList.remove("on"); };
-  $("#gtX",tray).onclick=close;
-  let cur="", next=0, more=false, busy=false, gen=0;
-  const msg=t=>{ row.innerHTML=`<p class="gt-msg">${t}</p>`; };
-  const add=items=>{
-    row.insertAdjacentHTML("beforeend",items.map(x=>`<img src="${esc(x.sm)}" data-u="${esc(x.full)}" width="${Math.round(132*x.w/x.h)}" height="132" alt="GIF" loading="lazy">`).join(""));
-  };
-  const load=async(query,reset)=>{
-    if(busy&&!reset) return; busy=true; const my=++gen;
-    if(reset){ cur=query; next=0; more=false; row.scrollLeft=0; msg("Loading…"); }
-    const r=await giphyPage(cur,next);
-    busy=false; if(my!==gen||!tray.isConnected) return;
-    if(r.err){ msg(r.err==="nokey"||/banned|forbidden|unauthor|401|403/i.test(r.err)
-        ?"GIFs need a GIPHY key. Ask the app owner to add one. Emoji still work."
-        :r.err==="network"?"No connection. Try again in a moment.":"GIFs are busy right now. Try again in a minute."); return; }
-    if(reset) row.innerHTML="";
-    if(!r.items.length&&reset){ msg(cur?"No GIFs found. Try another word.":"Nothing here yet."); return; }
-    add(r.items); next=r.next; more=r.more;
-  };
-  const emoji=()=>{ gen++; row.innerHTML=STICKERS.map(e=>`<button class="gt-emo" data-e="${e}">${e}</button>`).join(""); };
-  $$(".gt-chips button",tray).forEach(b=>b.onclick=()=>{
-    $$(".gt-chips button",tray).forEach(x=>x.classList.toggle("on",x===b));
-    const c=GIF_CATS[+b.dataset.i]; q.value="";
-    if(c[1]===null) emoji(); else load(c[1],true);
-  });
-  let t=0;
-  q.oninput=()=>{ clearTimeout(t); t=setTimeout(()=>{ const v=q.value.trim();
-    $$(".gt-chips button",tray).forEach((x,i)=>x.classList.toggle("on",!v&&i===0)); load(v,true); },450); };
-  q.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); q.blur(); } };
-  row.addEventListener("scroll",()=>{ if(more&&!busy&&row.querySelector("img")&&row.scrollLeft+row.clientWidth>row.scrollWidth-260) load(cur,false); },{passive:true});
-  row.addEventListener("click",e=>{
-    const im=e.target.closest("img[data-u]"), em=e.target.closest("[data-e]");
-    if(im){ close(); onPick(im.dataset.u,false); }
-    else if(em){ close(); onPick(em.dataset.e,true); }
-  });
-  load("",true);
+function voiceHTML(v){
+  let h=hashCode(v.p); const bars=[];
+  for(let i=0;i<26;i++){ h=(h*1103515245+12345)&0x7fffffff; bars.push(`<i style="height:${28+(h%72)}%"></i>`); }
+  return `<button class="vplay" data-vp="${esc(v.p)}" data-vd="${+v.d||0}" aria-label="Play voice message">${ICO_PLAY}</button><span class="vwave">${bars.join("")}</span><span class="vdur">${fmtDur(v.d)}</span>`;
 }
+const VPlayer={ a:null, btn:null, raf:0,
+  stop(){ if(this.a){ this.a.pause(); this.a=null; } cancelAnimationFrame(this.raf); if(this.btn){ this.btn.innerHTML=ICO_PLAY; this.paint(this.btn,0); this.btn=null; } },
+  paint(btn,f){ const bub=btn.closest(".bub"); if(!bub) return; const bars=bub.querySelectorAll(".vwave i"), n=Math.round(f*bars.length);
+    bars.forEach((b,i)=>b.classList.toggle("on",i<n)); },
+  async toggle(btn){
+    if(this.btn===btn){ this.stop(); return; }
+    this.stop(); this.btn=btn; btn.innerHTML=ICO_PAUSE;
+    const total=+btn.dataset.vd||1, durEl=btn.parentElement.querySelector(".vdur");
+    try{
+      const a=new Audio(await voiceUrl(btn.dataset.vp)); a.preload="auto";
+      if(this.btn!==btn) return; this.a=a;
+      a.onended=()=>{ if(durEl) durEl.textContent=fmtDur(total); this.stop(); };
+      a.onerror=()=>{ toast("Couldn't play this voice message",2600); this.stop(); };
+      await a.play();
+      const tick=()=>{ if(this.a!==a) return; const d=isFinite(a.duration)&&a.duration>0?a.duration:total;
+        this.paint(btn,Math.min(1,a.currentTime/d)); if(durEl) durEl.textContent=fmtDur(d-a.currentTime);
+        this.raf=requestAnimationFrame(tick); };
+      tick();
+    }catch(e){ console.warn("[voice]",e); if(this.btn===btn){ toast("Couldn't play this voice message",2600); this.stop(); } }
+  }
+};
+function callLogHTML(c,mine){
+  const t=c.s==="done"?`Audio call · ${fmtDur(c.d)}`:c.s==="missed"?(mine?"No answer":"Missed audio call")
+         :c.s==="declined"?(mine?"Call declined":"You declined a call"):c.s==="busy"?(mine?"Busy on another call":"Missed call (you were busy)")
+         :"Call didn't connect";
+  return `<span class="clog ${c.s==="done"?"":"miss"}">${I.phone}<span>${esc(t)}</span></span>`;
+}
+
+/* ---------- voice recorder (in the message box) ---------- */
+function pickRecType(){
+  if(!window.MediaRecorder) return null;
+  for(const t of ["audio/webm;codecs=opus","audio/ogg;codecs=opus","audio/mp4","audio/aac"])
+    if(!MediaRecorder.isTypeSupported||MediaRecorder.isTypeSupported(t)) return t;
+  return "";
+}
+async function startVoiceRec(sheet,onSend){
+  const type=pickRecType();
+  if(type===null||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ toast("Voice messages don't work in this browser",3000); return; }
+  if(Call.cur){ toast("You're on a call",2200); return; }
+  let stream;
+  try{ stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}); }
+  catch(e){ toast("Allow the microphone to record a voice message",3400); return; }
+  VPlayer.stop();
+  const comp=$(".composer",sheet), bar=el("div","recbar");
+  bar.innerHTML=`<button class="rec-x" aria-label="Cancel recording">${I.x}</button><i class="rec-dot"></i><b class="rec-t">0:00</b>
+    <span class="rec-hint">Recording… max ${VOICE_MAX} s</span><button class="roundbtn rec-send" aria-label="Send voice message">${I.send}</button>`;
+  comp.appendChild(bar); buzz(15);
+  let rec; try{ rec=new MediaRecorder(stream,type?{mimeType:type,audioBitsPerSecond:24000}:{audioBitsPerSecond:24000}); }
+  catch(e){ rec=new MediaRecorder(stream); }
+  const chunks=[], t0=Date.now(); let send=false, done=false;
+  rec.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };
+  const tm=setInterval(()=>{ const s=(Date.now()-t0)/1000; $(".rec-t",bar).textContent=fmtDur(s); if(s>=VOICE_MAX) finish(true); },250);
+  const finish=go=>{ if(done) return; done=true; send=go; clearInterval(tm); try{ rec.state!=="inactive"&&rec.stop(); }catch(e){} };
+  rec.onstop=()=>{
+    stream.getTracks().forEach(t=>t.stop()); bar.remove();
+    const secs=Math.min(VOICE_MAX,(Date.now()-t0)/1000);
+    if(!send) return;
+    if(secs<1){ toast("Too short. Tap the mic and speak a little longer",2600); return; }
+    const mime=(rec.mimeType||type||"audio/webm").split(";")[0];
+    onSend(new Blob(chunks,{type:mime}),mime,Math.round(secs));
+  };
+  $(".rec-x",bar).onclick=()=>finish(false);
+  $(".rec-send",bar).onclick=()=>finish(true);
+  rec.start(250);
+  return ()=>finish(false);
+}
+async function uploadVoice(pid,blob,mime){
+  const ext={"audio/webm":"webm","audio/ogg":"ogg","audio/mp4":"m4a","audio/aac":"aac","audio/mpeg":"mp3"}[mime]||"webm";
+  const path=`${pid}/${App.me}/${Date.now()}.${ext}`;
+  const {error}=await sb.storage.from("voice").upload(path,blob,{contentType:mime,upsert:false});
+  if(error) throw error;
+  return path;
+}
+
+/* ---------- audio calls ---------- */
+/* STUN finds a direct route between the two phones (free, Google). Some mobile networks block direct
+   routes; a free TURN relay can be added here later: {urls:"turn:…", username:"…", credential:"…"} */
+const ICE_SERVERS=[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302","stun:stun2.l.google.com:19302"]}];
+const RING_MS=40000;
+const Call={ cur:null,
+  ui(other,state){
+    const u=$("#callui");
+    $("#callAv").src=(other.photos&&other.photos[0])||artFor(other.code,other.name);
+    $("#callName").textContent=other.name||"Member"; this.state(state); u.classList.add("on");
+  },
+  state(t){ const s=$("#callState"); if(s) s.textContent=t; },
+  buttons(kind){
+    const box=$("#callui .callacts");
+    if(kind==="incoming"){
+      box.innerHTML=`<div class="callcol"><button class="callbtn end" id="callNo" aria-label="Decline">${I.phoneOff}</button><small>Decline</small></div>
+        <div class="callcol"><button class="callbtn accept" id="callYes" aria-label="Answer">${I.phone}</button><small>Answer</small></div>`;
+      $("#callNo").onclick=()=>this.decline(); $("#callYes").onclick=()=>this.accept();
+    } else {
+      box.innerHTML=`<div class="callcol"><button class="callbtn" id="callMute" aria-label="Mute">${I.mic}</button><small>Mute</small></div>
+        <div class="callcol"><button class="callbtn end" id="callEnd" aria-label="End call">${I.phoneOff}</button><small>End</small></div>`;
+      $("#callEnd").onclick=()=>this.hangup();
+      $("#callMute").onclick=e=>{ const c=this.cur; if(!c||!c.stream) return; const tr=c.stream.getAudioTracks()[0]; if(!tr) return;
+        tr.enabled=!tr.enabled; e.currentTarget.classList.toggle("on",!tr.enabled); e.currentTarget.innerHTML=tr.enabled?I.mic:ICO_MICOFF; };
+    }
+  },
+  /* simple generated tones: no sound files to download */
+  tone(kind){
+    this.toneStop();
+    try{
+      const ac=this._ac=this._ac||new (window.AudioContext||window.webkitAudioContext)(); ac.resume&&ac.resume();
+      const beep=(f,d)=>{ const o=ac.createOscillator(), g=ac.createGain(); o.frequency.value=f; o.type="sine";
+        g.gain.setValueAtTime(0,ac.currentTime); g.gain.linearRampToValueAtTime(kind==="ring"?.18:.07,ac.currentTime+.03);
+        g.gain.setValueAtTime(kind==="ring"?.18:.07,ac.currentTime+d-.05); g.gain.linearRampToValueAtTime(0,ac.currentTime+d);
+        o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime+d); };
+      const play=()=>{ if(kind==="ring"){ beep(880,.35); setTimeout(()=>beep(660,.35),420); try{ navigator.vibrate&&navigator.vibrate([400,200,400]); }catch(e){} }
+                       else { beep(425,1); } };
+      play(); this._tone=setInterval(play,kind==="ring"?2200:3000);
+    }catch(e){}
+  },
+  toneStop(){ clearInterval(this._tone); this._tone=0; try{ navigator.vibrate&&navigator.vibrate(0); }catch(e){} },
+  async media(){ return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false}); },
+  peer(){
+    const pc=new RTCPeerConnection({iceServers:ICE_SERVERS});
+    pc.ontrack=e=>{ const a=$("#callAudio"); a.srcObject=e.streams[0]; a.play().catch(()=>{}); };
+    pc.onconnectionstatechange=()=>this.onConn(pc);
+    return pc;
+  },
+  gathered(pc){ return new Promise(res=>{ if(pc.iceGatheringState==="complete") return res();
+    const t=setTimeout(res,3000); pc.addEventListener("icegatheringstatechange",()=>{ if(pc.iceGatheringState==="complete"){ clearTimeout(t); res(); } }); }); },
+  onConn(pc){
+    const c=this.cur; if(!c||c.pc!==pc) return;
+    const st=pc.connectionState;
+    if(st==="connected"){
+      clearTimeout(c.lost); if(c.t0) { this.state(fmtDur((Date.now()-c.t0)/1000)); return; }
+      this.toneStop(); c.t0=Date.now(); this.state("0:00"); $("#callAv").classList.remove("pulse");
+      c.clock=setInterval(()=>this.state(fmtDur((Date.now()-c.t0)/1000)),1000);
+    } else if(st==="disconnected"){
+      this.state("Reconnecting…"); clearTimeout(c.lost); c.lost=setTimeout(()=>{ if(this.cur===c&&pc.connectionState!=="connected") this.finish("failed"); },10000);
+    } else if(st==="failed") this.finish("failed");
+  },
+  /* follow the call row: realtime first, a light poll as a safety net */
+  follow(id){
+    const c=this.cur; const on=row=>{ if(this.cur===c&&row&&row.id===id) this.onRow(row); };
+    rtAuth().then(()=>{ if(this.cur!==c) return;
+      c.ch=sb.channel(chanName("call"+id.slice(0,8))).on("postgres_changes",{event:"UPDATE",schema:"public",table:"zm_calls",filter:"id=eq."+id},p=>on(p&&p.new)).subscribe(); });
+    c.poll=setInterval(async()=>{ if(this.cur!==c) return; const {data}=await sb.from("zm_calls").select("*").eq("id",id).maybeSingle(); on(data); },2500);
+  },
+  async onRow(row){
+    const c=this.cur; if(!c) return;
+    if(row.status==="accepted"&&c.role==="caller"&&row.answer&&!c.answered){
+      c.answered=true; c.status="accepted"; this.toneStop(); this.state("Connecting…");
+      try{ await c.pc.setRemoteDescription(JSON.parse(row.answer)); }catch(e){ console.warn("[call]",e); this.finish("failed"); }
+    } else if(["declined","busy","ended","missed"].includes(row.status)&&c.status!==row.status){
+      c.status=row.status; this.finish(row.status==="ended"&&c.t0?"done":row.status==="ended"?"missed":row.status,false);
+    }
+  },
+  async start(pid,other){
+    if(this.cur){ toast("You're already on a call",2200); return; }
+    if(!window.RTCPeerConnection||!navigator.mediaDevices){ toast("Calls don't work in this browser",3000); return; }
+    const c=this.cur={role:"caller",pid,other,status:"ringing"};
+    this.ui(other,"Calling…"); $("#callAv").classList.add("pulse"); this.buttons("active"); VPlayer.stop();
+    try{ c.stream=await this.media(); }catch(e){ this.cur=null; $("#callui").classList.remove("on"); toast("Allow the microphone to make calls",3400); return; }
+    if(this.cur!==c){ c.stream.getTracks().forEach(t=>t.stop()); return; }
+    try{
+      c.pc=this.peer(); c.stream.getTracks().forEach(t=>c.pc.addTrack(t,c.stream));
+      await c.pc.setLocalDescription(await c.pc.createOffer()); await this.gathered(c.pc);
+      if(this.cur!==c) return;
+      const {data,error}=await sb.from("zm_calls").insert({match_id:pid,caller:App.me,callee:other.code,offer:JSON.stringify(c.pc.localDescription)}).select("id").single();
+      if(error) throw error;
+      c.id=data.id; this.tone("back"); buzz(20); this.follow(c.id);
+      c.ringT=setTimeout(()=>{ if(this.cur===c&&!c.answered) this.finish("missed"); },RING_MS);
+    }catch(e){
+      console.warn("[call]",e);
+      const rls=/row-level|policy|permission/i.test((e&&e.message)||"");
+      this.finish("x",false); toast(rls?"You can call once you're matched and both of you have messaged":"Couldn't start the call. Check your connection",3600);
+    }
+  },
+  async incoming(row){
+    if(!row||row.status!=="ringing"||Date.now()-new Date(row.created_at).getTime()>RING_MS) return;
+    if(this.cur){ if(this.cur.id!==row.id) sb.from("zm_calls").update({status:"busy",ended_at:new Date().toISOString()}).eq("id",row.id).then(()=>{},()=>{}); return; }
+    const other=await profileOf(row.caller);
+    const c=this.cur={role:"callee",id:row.id,row,pid:row.match_id,other,status:"ringing"};
+    this.ui(other,"Incoming audio call…"); $("#callAv").classList.add("pulse"); this.buttons("incoming"); this.tone("ring");
+    this.follow(row.id);
+    c.ringT=setTimeout(()=>{ if(this.cur===c&&c.status==="ringing") this.finish("missed",false); },Math.max(1000,RING_MS-(Date.now()-new Date(row.created_at).getTime())));
+  },
+  async accept(){
+    const c=this.cur; if(!c||c.role!=="callee"||c.status!=="ringing") return;
+    c.status="accepting"; this.toneStop(); this.state("Connecting…"); this.buttons("active"); clearTimeout(c.ringT);
+    try{ c.stream=await this.media(); }catch(e){ toast("Allow the microphone to answer calls",3400); this.decline(); return; }
+    try{
+      c.pc=this.peer(); c.stream.getTracks().forEach(t=>c.pc.addTrack(t,c.stream));
+      await c.pc.setRemoteDescription(JSON.parse(c.row.offer));
+      await c.pc.setLocalDescription(await c.pc.createAnswer()); await this.gathered(c.pc);
+      const {error}=await sb.from("zm_calls").update({status:"accepted",answer:JSON.stringify(c.pc.localDescription),answered_at:new Date().toISOString()}).eq("id",c.id);
+      if(error) throw error;
+      c.status="accepted";
+    }catch(e){ console.warn("[call]",e); this.finish("failed"); }
+  },
+  decline(){ const c=this.cur; if(!c) return; c.status="declined";
+    sb.from("zm_calls").update({status:"declined",ended_at:new Date().toISOString()}).eq("id",c.id).then(()=>{},()=>{}); this.finish("declined",false); },
+  hangup(){ const c=this.cur; if(!c) return; this.finish(c.t0?"done":c.role==="caller"?"missed":"declined"); },
+  /* close everything; tell the other side (row status) and write the call log into the chat (caller only) */
+  finish(reason,tell=true){
+    const c=this.cur; if(!c) return; this.cur=null;
+    this.toneStop(); clearTimeout(c.ringT); clearTimeout(c.lost); clearInterval(c.clock); clearInterval(c.poll);
+    if(c.ch) try{ sb.removeChannel(c.ch); }catch(e){}
+    if(c.stream) c.stream.getTracks().forEach(t=>t.stop());
+    if(c.pc) try{ c.pc.close(); }catch(e){}
+    const a=$("#callAudio"); if(a) a.srcObject=null;
+    const secs=c.t0?Math.round((Date.now()-c.t0)/1000):0;
+    if(tell&&c.id) sb.from("zm_calls").update({status:c.t0?"ended":c.role==="caller"?"missed":"declined",ended_at:new Date().toISOString()}).eq("id",c.id).then(()=>{},()=>{});
+    if(c.role==="caller"&&c.id&&reason!=="x"){
+      const s=c.t0?"done":reason==="failed"?"failed":reason;
+      Chat.send(c.pid,App.me,CALL_PFX+JSON.stringify({s,d:secs}),c.other.code).then(()=>{},()=>{});
+    }
+    const msg={done:"Call ended · "+fmtDur(secs),missed:c.role==="caller"?"No answer":"Missed call",declined:"Call declined",
+      busy:"Busy on another call",failed:"Call couldn't connect. The network may be blocking calls",ended:"Call ended"}[reason];
+    $("#callAv").classList.remove("pulse");
+    if(msg&&reason!=="x"){ this.state(msg); $("#callui .callacts").innerHTML=""; setTimeout(()=>{ if(!this.cur) $("#callui").classList.remove("on"); },reason==="failed"?2600:1400); }
+    else $("#callui").classList.remove("on");
+  },
+  /* incoming calls for me, while the app is open (and the one still ringing when the app opens) */
+  watch(me){
+    let ch=null, dead=false;
+    rtAuth().then(()=>{ if(dead) return;
+      ch=sb.channel(chanName("calls")).on("postgres_changes",{event:"INSERT",schema:"public",table:"zm_calls",filter:"callee=eq."+me},p=>this.incoming(p&&p.new)).subscribe(); });
+    sb.from("zm_calls").select("*").eq("callee",me).eq("status","ringing").gt("created_at",new Date(Date.now()-RING_MS).toISOString())
+      .order("created_at",{ascending:false}).limit(1).then(({data})=>{ if(!dead&&data&&data[0]) this.incoming(data[0]); },()=>{});
+    return ()=>{ dead=true; if(ch) sb.removeChannel(ch); };
+  }
+};
+window.addEventListener("pagehide",()=>{ if(Call.cur&&Call.cur.id) Call.finish(Call.cur.t0?"done":"missed"); });
+
 async function openChat(pid,other){
   App.openChatPid=pid; { const r=loadRoute(); if(r&&r.n==="app") saveRoute({n:"app",tab:r.tab,chat:pid}); }
   if(threadUnsub){ try{threadUnsub()}catch(e){} threadUnsub=null; }
@@ -4585,14 +4780,15 @@ async function openChat(pid,other){
       <button class="iconbtn" id="cBack">${I.back}</button>
       <img class="av sm" id="cAv" data-face="${(other.photos&&other.photos[0])||""}" style="width:38px;height:38px;border-radius:50%" src="${(other.photos&&other.photos[0])||artFor(other.code,other.name)}" alt="">
       <h2 id="cName" style="flex:1;font-size:17px;cursor:pointer">${esc(other.name)}</h2>
+      <button class="iconbtn callhd" id="cCall" aria-label="Audio call">${I.phone}</button>
       <button class="iconbtn" id="cMore">⋯</button></div>
     <div class="msgs" id="msgs"></div>
     <div class="composer">
-      <button class="gifbtn" id="cGif" aria-label="Send a GIF">GIF</button>
+      <button class="micbtn" id="cMic" aria-label="Record a voice message">${I.mic}</button>
       <textarea id="cText" rows="1" placeholder="Message ${esc(other.name)}"></textarea>
       <button class="roundbtn" id="cSend">${I.send}</button></div>`;
   $("#frame").appendChild(sheet);
-  $("#cBack",sheet).onclick=()=>{ if(threadUnsub){try{threadUnsub()}catch(e){}} App.openChatPid=null; sheet.remove(); go("app",{tab:"chats"}); };
+  $("#cBack",sheet).onclick=()=>{ VPlayer.stop(); if(stopRec) stopRec(); if(threadUnsub){try{threadUnsub()}catch(e){}} App.openChatPid=null; sheet.remove(); go("app",{tab:"chats"}); };
   $("#cAv",sheet).onclick=$("#cName",sheet).onclick=()=>openProfileSheet(other,{readonly:true});
   $("#cMore",sheet).onclick=()=>personMenu(other,()=>sheet.remove());
 
@@ -4632,11 +4828,11 @@ async function openChat(pid,other){
       real.push(m);
       if(!prev || m.at-prev>=3600000){ const h=el("div","tmhead"); h.textContent=fmtHead(m.at); box.appendChild(h); }
       prev=m.at;
-      const g=parseGif(m.text), nt=parseNote(m.text), rn=rx[m.id]?rx[m.id].size:0;
-      const b=el("div","bub "+(m.from===App.me?"me":"them")+(g?" gif":"")+(nt?" notemsg":"")+(rn?" hasrx":"")+(seen.has(m.id)?" old":""));
+      const g=parseGif(m.text), nt=parseNote(m.text), vc=parseVoice(m.text), cl=parseCall(m.text), rn=rx[m.id]?rx[m.id].size:0;
+      const b=el("div","bub "+(m.from===App.me?"me":"them")+(g?" gif":"")+(nt?" notemsg":"")+(vc?" voice":"")+(cl?" calllog":"")+(rn?" hasrx":"")+(seen.has(m.id)?" old":""));
       b.dataset.id=m.id; b.dataset.rn=rn;
-      if(!g && /^\p{Extended_Pictographic}[\p{Extended_Pictographic}\u200d\ufe0f]{0,5}$/u.test(m.text.trim())) b.classList.add("big");
-      b.innerHTML=g?`<img class="gifmsg" src="${esc(g)}" alt="GIF" loading="lazy">`:nt?noteHTML(nt,m.from===App.me,other.name,m.at):esc(m.text);
+      if(!g && !vc && !cl && /^\p{Extended_Pictographic}[\p{Extended_Pictographic}\u200d\ufe0f]{0,5}$/u.test(m.text.trim())) b.classList.add("big");
+      b.innerHTML=vc?voiceHTML(vc):cl?callLogHTML(cl,m.from===App.me):g?`<img class="gifmsg" src="${esc(g)}" alt="GIF" loading="lazy">`:nt?noteHTML(nt,m.from===App.me,other.name,m.at):esc(m.text);
       if(rn) b.insertAdjacentHTML("beforeend",`<span class="rx">♥${rn>1?" 2":""}</span>`);
       box.appendChild(b); seen.add(m.id);
     });
@@ -4648,7 +4844,8 @@ async function openChat(pid,other){
   /* double-tap (or double-click) a bubble = heart reaction */
   let lastTap={id:null,t:0}, rxBusy=false;
   box.addEventListener("click",async e=>{
-    const b=e.target.closest(".bub"); if(!b) return;
+    const vp=e.target.closest(".vplay"); if(vp){ VPlayer.toggle(vp); return; }
+    const b=e.target.closest(".bub"); if(!b||b.classList.contains("calllog")) return;
     const id=b.dataset.id, nowT=Date.now();
     if(lastTap.id===id && nowT-lastTap.t<340){
       lastTap={id:null,t:0};
@@ -4691,7 +4888,7 @@ async function openChat(pid,other){
       note.textContent=left>0?`Message sent. You can send another once ${other.name} replies — they have ${d} day${d>1?"s":""} left to reply.`
                              :`${other.name} didn't reply within 3 days, so this PandaGo chat is closed.`;
     }
-    ta.readOnly=locked; $("#cSend",sheet).disabled=locked; $("#cGif",sheet).disabled=locked;
+    ta.readOnly=locked; $("#cSend",sheet).disabled=locked; $("#cMic",sheet).disabled=locked; $("#cCall",sheet).disabled=locked;
     ta.placeholder=locked?"Waiting for their reply…":"Message "+other.name;
   };
   gate();
@@ -4706,11 +4903,22 @@ async function openChat(pid,other){
   };
   const sendBtn=$("#cSend",sheet);
 sendBtn.onclick=async()=>{ await send(); ta.focus({preventScroll:true}); };
-  $("#cGif",sheet).onclick=()=>{ if(ta.readOnly) return; ta.blur(); toggleGifTray(sheet,async(url,isEmoji)=>{
-    const {data,error}=await Chat.send(pid,App.me,isEmoji?url:"\u2063gif:"+url,other.code);
-    if(error){ toast(/pandago_wait/.test(error.message||"")?"Wait for their reply before sending another message":/blocked/.test(error.message||"")?"You can't message this person":"GIF not sent: "+error.message,3200); return; }
-    if(data) addMsg(data); markRead(pid); box.scrollTop=box.scrollHeight; }); };
-  ta.addEventListener("focus",()=>{ const t=$(".giftray",sheet); if(t){ t.remove(); $("#cGif",sheet).classList.remove("on"); } });
+  /* voice message: tap the mic, speak, tap send */
+  let stopRec=null;
+  $("#cMic",sheet).onclick=async()=>{
+    if(ta.readOnly||stopRec) return; ta.blur();
+    stopRec=await startVoiceRec(sheet,async(blob,mime,secs)=>{
+      stopRec=null; toast("Sending voice message…",1400);
+      try{
+        const path=await uploadVoice((mm&&mm.id)||pid,blob,mime);
+        const {data,error}=await Chat.send(pid,App.me,VOICE_PFX+JSON.stringify({p:path,d:secs}),other.code);
+        if(error){ sb.storage.from("voice").remove([path]).then(()=>{},()=>{}); throw error; }
+        if(data) addMsg(data); markRead(pid); box.scrollTop=box.scrollHeight;
+      }catch(err){ const m=(err&&err.message)||""; toast(/pandago_wait/.test(m)?"Wait for their reply before sending another message":/blocked/.test(m)?"You can't message this person":"Voice message not sent: "+m,3600); }
+    }) || null;
+    if(stopRec){ const s=stopRec; stopRec=()=>{ s(); stopRec=null; }; const bar=$(".recbar",sheet); if(bar) new MutationObserver((r,o)=>{ if(!bar.isConnected){ stopRec=null; o.disconnect(); } }).observe($(".composer",sheet),{childList:true}); }
+  };
+  $("#cCall",sheet).onclick=()=>{ if(ta.readOnly){ toast("You can call once they reply",2600); return; } Call.start((mm&&mm.id)||pid,other); };
   ta.addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&!matchMedia("(pointer:coarse)").matches){ e.preventDefault(); send(); }});
 }
 
@@ -4722,19 +4930,6 @@ function demoReply(){ /* sample chats are disabled — real messages go through 
 
 /* ------------------------------- calls (demo UI) ------------------------- */
 let callTimer=null;
-function startCall(other,kind){
-  const ui=$("#callui");
-  $("#callAv").src=(other.photos&&other.photos[0])||artFor(other.code,other.name);
-  $("#callName").textContent=other.name;
-  $("#callState").textContent=kind==="video"?"Video calling…":"Calling…";   /* stays on "Calling…" until you hang up */
-  $("#callMute").innerHTML=I.mic; $("#callSpk").innerHTML=I.spk; $("#callEnd").innerHTML=I.phoneOff;
-  $("#callAv").classList.add("pulse");
-  ui.classList.add("on"); buzz([40,90,40]);
-  $("#callEnd").onclick=()=>ui.classList.remove("on");
-  $("#callMute").onclick=e=>{ e.currentTarget.style.background=e.currentTarget.style.background?"":"rgba(255,255,255,.34)"; };
-  $("#callSpk").onclick=e=>{ e.currentTarget.style.background=e.currentTarget.style.background?"":"rgba(255,255,255,.34)"; };
-}
-
 /* ==========================================================================
    PROFILE TAB
    ========================================================================== */
@@ -5194,6 +5389,7 @@ async function boot(){
 function startRealtime(){
   App.watchers.forEach(u=>{try{u()}catch(e){}}); App.watchers=[];
   const me=App.me; if(!me||App.preview) return;
+  if(sb) App.watchers.push(Call.watch(me));                      /* incoming audio calls */
   const onList=()=>App.screen==="app"&&!$("#frame .sheet");
   let syncing=false;
 
