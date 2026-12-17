@@ -1523,7 +1523,7 @@ const PHOTO_MAX_BYTES = 480 * 1024;  // each photo is compressed under ~500 KB
 
 const SHOW_SAMPLE_PROFILES = false;  // fake demo people (they can't be liked in a real database)
 const SHOW_PREVIEW_BUTTON  = false;  // builder shortcut on the login screen
-const APP_VERSION = "1.1.0";
+const APP_VERSION = "1.1.1";
 const ALLOW_TEMP_MAIL = false;     // fallback only. The real switch lives in Supabase: select public.set_temp_mail(true/false);
 const TENOR_KEY = "";             // optional second GIF source (free key: developers.google.com/tenor)
 const GIPHY_KEY = "dc6zaTOxFJmzC"; // GIF search. Replace with your own free key from developers.giphy.com for reliable GIFs
@@ -6170,7 +6170,7 @@ async function pushTurnOn(){
 /* the two rows on the Profile tab: Notifications + Install app */
 async function paintPushRows(){
   const now=$("#notifNow"), ib=$("#installBtn"); if(!now) return;
-  const st=await Push.state();
+  const st=await Push.state(); Push._st=st;
   now.textContent={on:"On",off:"Off",denied:"Blocked","ios-install":"Off",unsupported:"Not supported"}[st]||"Off";
   if(ib) ib.classList.toggle("hide",isStandalone()||!(installEvt||isIOS()));
 }
@@ -6178,6 +6178,10 @@ function wirePushRows(){
   const nb=$("#notifBtn"), ib=$("#installBtn"); if(!nb) return;
   nb.onclick=async()=>{
     if(App.preview){ toast("Not available in preview mode"); return; }
+    /* iPhone only shows the permission popup if it's asked straight from the tap,
+       before any other await, so turning on must not wait for Push.state() first */
+    if(Push._st!=="on" && Push.supported() && Notification.permission!=="denied"){
+      $("#notifNow").textContent="…"; await pushTurnOn(); return; }
     const st=await Push.state();
     if(st==="off"){ $("#notifNow").textContent="…"; await pushTurnOn(); return; }
     if(st==="ios-install"){ openPushAsk(st); return; }
