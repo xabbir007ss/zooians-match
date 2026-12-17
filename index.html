@@ -1523,7 +1523,7 @@ const PHOTO_MAX_BYTES = 480 * 1024;  // each photo is compressed under ~500 KB
 
 const SHOW_SAMPLE_PROFILES = false;  // fake demo people (they can't be liked in a real database)
 const SHOW_PREVIEW_BUTTON  = false;  // builder shortcut on the login screen
-const APP_VERSION = "1.1.1";
+const APP_VERSION = "1.2.0";
 const ALLOW_TEMP_MAIL = false;     // fallback only. The real switch lives in Supabase: select public.set_temp_mail(true/false);
 const TENOR_KEY = "";             // optional second GIF source (free key: developers.google.com/tenor)
 const GIPHY_KEY = "dc6zaTOxFJmzC"; // GIF search. Replace with your own free key from developers.giphy.com for reliable GIFs
@@ -1638,25 +1638,47 @@ async function probe(table,cols){
   const {error}=await sb.from(table).select(cols.join(",")).limit(0);
   return !error;
 }
+/* The live database's columns (detected 2026-12-17). Used straight away, so starting the app
+   no longer sends ~70 probe requests (that cost about 1.6 s on every open). A background
+   check re-detects at most once a week and keeps the result in localStorage. */
+const KNOWN_COL={
+  profiles:{id:"id",name:"name",age:"age",gender:"gender",height:"height",bio:"bio",loc_label:"location",lat:"latitude",lng:"longitude",
+    radius:"radius_km",loc_mode:"location_mode",work:"work",looking:"looking_for",gc_member:"gc_member",gc_name:"gc_name",langs:"languages",
+    interests:"interests",photo1:"photo_1",photo2:"photo_2",photo3:"photo_3",religion:"religion",qualities:"qualities",prompts:"prompts",
+    drinking:"drinking",smoking:"smoking",kids:"kids",verified:"verified",is_member:"is_member",member_until:"member_until",
+    done:"profile_complete",status:"status",is_admin:"is_admin",is_ai:null,last_seen:"last_seen",created:"created_at",updated:"updated_at"},
+  likes:{from:"user_id",to:"target_user_id",super:"is_super",created:"created_at"},
+  matches:{id:"id",a:"user_1",b:"user_2",created:"created_at"},
+  messages:{id:"id",match:"match_id",sender:"sender_id",receiver:"receiver_id",body:"content",created:"created_at"},
+  blocks:{blocker:"blocker_id",blocked:"blocked_id",created:"created_at"},
+  reports:{id:"id",reporter:"reporter_id",reported:"reported_id",reason:"reason",note:"note",status:"status",created:"created_at"}
+};
+async function detectColumns(){
+  const out={};
+  await Promise.all(Object.entries(SCHEMA).map(async([key,def])=>{
+    const fields=Object.keys(def).filter(k=>k!=="table");
+    out[key]={};
+    if(await probe(def.table,fields.map(f=>def[f][0]))){ fields.forEach(f=>out[key][f]=def[f][0]); return; }
+    await Promise.all(fields.map(async f=>{
+      out[key][f]=null;
+      for(const c of def[f]){ if(await probe(def.table,[c])){ out[key][f]=c; break; } }
+    }));
+  }));
+  return out;
+}
 function detectSchema(){
   if(detectSchema._p) return detectSchema._p;
   detectSchema._p=(async()=>{
     if(!sb) return;
-    try{ const c=JSON.parse(sessionStorage.getItem("zm:schema:v6")||"null");
-      if(c){ Object.assign(COL,c); return; } }catch(e){}
-    await Promise.all(Object.entries(SCHEMA).map(async([key,def])=>{
-      const fields=Object.keys(def).filter(k=>k!=="table");
-      COL[key]={};
-      if(await probe(def.table,fields.map(f=>def[f][0]))){ fields.forEach(f=>COL[key][f]=def[f][0]); return; }
-      await Promise.all(fields.map(async f=>{
-        COL[key][f]=null;
-        for(const c of def[f]){ if(await probe(def.table,[c])){ COL[key][f]=c; break; } }
-      }));
-    }));
-    console.info("[schema] detected columns",COL);
-    const missing=[]; Object.entries(COL).forEach(([t,m])=>Object.entries(m).forEach(([f,c])=>{ if(!c) missing.push(t+"."+f); }));
-    if(missing.length) console.warn("[schema] not found (skipped):",missing.join(", "));
-    if(COL.likes&&COL.likes.from&&COL.likes.to&&COL.matches.a&&COL.messages.body){ try{ sessionStorage.setItem("zm:schema:v6",JSON.stringify(COL)); }catch(e){} }
+    let c=null; try{ c=JSON.parse(localStorage.getItem("zm:schema:v7")||"null"); }catch(e){}
+    Object.assign(COL,JSON.parse(JSON.stringify((c&&c.col)||KNOWN_COL)));
+    if(c&&c.at&&Date.now()-c.at<7*864e5) return;
+    setTimeout(()=>detectColumns().then(col=>{            /* weekly, in the background, after the app has loaded */
+      if(!(col.likes&&col.likes.from&&col.likes.to&&col.matches&&col.matches.a&&col.messages&&col.messages.body)) return;
+      try{ localStorage.setItem("zm:schema:v7",JSON.stringify({at:Date.now(),col})); }catch(e){}
+      const missing=[]; Object.entries(col).forEach(([t,m])=>Object.entries(m).forEach(([f,v])=>{ if(!v) missing.push(t+"."+f); }));
+      if(missing.length) console.info("[schema] columns not readable (skipped):",missing.join(", "));
+    }).catch(()=>{}),15000);
   })();
   return detectSchema._p;
 }
@@ -1925,8 +1947,12 @@ const Social = {
   /* ---- matches ---- */
   async matches(code){
     await detectSchema(); if(!isUuid(code)) return [];
-    const A=COL.matches.a, B=COL.matches.b;
-    const {data,error}=await sb.from(TBL("matches")).select("*").or(`${A}.eq.${code},${B}.eq.${code}`);
+    const A=COL.matches.a, B=COL.matches.b, M=COL.messages;
+    /* matches and my latest messages are fetched together (they used to wait for each other) */
+    const [{data,error},{data:ms}]=await Promise.all([
+      sb.from(TBL("matches")).select("*").or(`${A}.eq.${code},${B}.eq.${code}`),
+      sb.from(TBL("messages")).select("*").or(`${M.sender}.eq.${code},${M.receiver}.eq.${code}`)
+        .order(M.created,{ascending:false}).limit(400)]);
     if(error){ console.warn("[matches]",error.message); return []; }
     /* if the database holds two rows for the same two people, treat them as ONE match (oldest wins) */
     const byPair=new Map();
@@ -1937,9 +1963,6 @@ const Social = {
     });
     const list=[...byPair.values()];
     if(list.length){                                           // attach the latest message to each match
-      const M=COL.messages;
-      const {data:ms}=await sb.from(TBL("messages")).select("*").in(M.match,list.flatMap(m=>m.alias))
-        .order(M.created,{ascending:false}).limit(400);
       const seen=new Set();
       (ms||[]).forEach(r=>{ const pid=pick(r,"messages","match");
         const m=list.find(x=>x.alias.includes(pid)); if(!m||seen.has(m.id)) return; seen.add(m.id);
@@ -2429,15 +2452,15 @@ function previewNewMember(){
   go("setup",{step:0});
 }
 
+const isBannedProfile=p=>BAD_STATUS.includes(String((p&&p.status)||"active").toLowerCase());
 async function startSession(user){
   const code=codeOf(user);
-  if(!(await Members.isActive(code))){
-    go("banned"); return; }
+  const p=await Profiles.get(code);                  /* one request: status + profile (was three in a row) */
+  if(isBannedProfile(p)){ go("banned"); return; }
   App.preview=false; App.me=code; App.email=user.email||"";
   Session.set(code);
   startGuard(); startRealtime();
-  await Members.touch(code);
-  const p=await Profiles.get(code);
+  Members.touch(code);                               /* last-seen update doesn't need to hold up the screen */
   App.profile = p || blankProfile(code);
   if(!p || !p.done){ App.setupDraft=App.profile; go("setup",{step:0}); }
   else if(needsExtras(p)){ App.setupDraft=App.profile; go("setup",{step:3}); }
@@ -2842,9 +2865,14 @@ ROUTES.app = async ({tab})=>{
   const nav=$("#nav"); nav.classList.remove("hide");
   nav.innerHTML=TABS.map(t=>`<button data-t="${t.k}" class="${App.tab===t.k?"on":""}">
     ${t.k==="profile"&&App.profile&&App.profile.photos&&App.profile.photos[0]?`<img class="navav" data-face="${App.profile.photos[0]}" src="${App.profile.photos[0]}" alt="">`:t.i}<span>${t.l}</span><span class="badge hide" data-b="${t.k}"></span></button>`).join("");
-  $$("#nav button").forEach(b=>b.onclick=()=>go("app",{tab:b.dataset.t}));
+  $$("#nav button").forEach(b=>b.onclick=()=>{ App._navQuick=true; go("app",{tab:b.dataset.t}); });
   render(`<div class="page"><div class="scroll" id="tabbody" style="display:flex;flex-direction:column"></div></div>`);
-  await loadSocial();
+  /* switching tabs from the bottom bar: if likes/matches were loaded in the last 30 s, show the tab
+     straight away and refresh them in the background (realtime keeps them current anyway) */
+  const quick=App._navQuick && App._socialFor===App.me && Date.now()-(App._socialAt||0)<30000;
+  App._navQuick=false;
+  if(quick){ loadSocial().then(()=>{ App._socialAt=Date.now(); paintBadges(); }).catch(e=>console.warn("[social]",e)); }
+  else { await loadSocial(); App._socialAt=Date.now(); App._socialFor=App.me; }
   paintBadges();
   const tb=$("#tabbody"); tb.classList.remove("noscroll");
   wirePullRefresh(tb);
@@ -2954,7 +2982,7 @@ async function viewPeople(root){
       em.style.setProperty("--x",(q.left+q.width/2-r.left)+"px"); em.style.setProperty("--y",(q.top+q.height/2-r.top)+"px"); };
     place(); setTimeout(place,350); }
   { const dk=$("#deck"); dk.innerHTML=radarHTML("Finding people near you",""); fillRadar(dk);
-    await Promise.all([Quota.state().then(()=>buildDeck(true)),new Promise(r=>setTimeout(r,1000))]);
+    await Promise.all([Quota.state(),buildDeck(true),new Promise(r=>setTimeout(r,450))]);
     const rw=$(".radarwrap",dk); if(rw){ rw.classList.add("out"); await new Promise(r=>setTimeout(r,260)); }
     if($("#deck")!==dk) return;
     dk.classList.add("reveal"); drawDeck(); }
@@ -3057,6 +3085,7 @@ async function buildDeck(noDraw){
   const want = me.gender==="Female" ? "Male" : "Female";
   const seen=new Set([...App.myLikes.map(l=>l.to),...passedIds(),App.me]);
   const blocked=new Set(App.blocks.map(b=>b.from===App.me?b.to:b.from));
+  const aiQ=Promise.all([aiTestMode(),aiHidden(),aiStats(),aiPending()]);   /* asked together with the profiles, not one after another */
   const all=await allProfiles();
   let list=all.filter(p=>p && p.done && p.gender===want && !seen.has(p.code) && !blocked.has(p.code));
   const aiPool=list.filter(p=>p.isAi); list=list.filter(p=>!p.isAi);   /* AI profiles are placed separately: 1 per 12 cards */
@@ -3084,7 +3113,7 @@ async function buildDeck(noDraw){
   }
   let deck=mix.slice(0,30);
   /* AI profiles (profiles.is_ai_enabled = true): exactly one in every 12 cards (11 real + 1 AI), random spot */
-  const testMode=await aiTestMode(), hid=testMode?new Set():await aiHidden(), st=await aiStats(), room=Math.max(0,AI_PER_MONTH-st.month);
+  const [testMode,hid0,st,pend]=await aiQ, hid=testMode?new Set():hid0, room=Math.max(0,AI_PER_MONTH-st.month);
   const ai=aiPool.filter(p=>!hid.has(p.code)).sort(()=>Math.random()-.5).slice(0,room);
   if(ai.length){ const out=[]; let a=0; const first=st.total===0;        /* brand-new to AI profiles: first one lands in the first 4 cards */
     for(let i=0;i<Math.max(deck.length,1);i+=11){ const blk=deck.slice(i,i+11);
@@ -3092,7 +3121,6 @@ async function buildDeck(noDraw){
       out.push(...blk); }
     deck=out; }
   /* test accounts (ai_test_users.ai_undo): an AI that unmatched them comes back as the FIRST card */
-  const pend=await aiPending();
   if(pend.size){ const matched=new Set((App.matches||[]).flatMap(m=>m.members||[]));
     const pp=all.filter(p=>p&&p.isAi&&p.done&&p.gender===want&&pend.has(p.code)&&!matched.has(p.code)&&!blocked.has(p.code));
     deck=deck.filter(p=>!pend.has(p.code)); deck.unshift(...pp); }
@@ -5088,11 +5116,11 @@ async function boot(){
   /* restore the signed-in user after a refresh */
   const s=await Auth.session();
   if(s && s.user){
-    if(await Members.isActive(codeOf(s.user))){
+    const p=await Profiles.get(codeOf(s.user));       /* one request: status + profile (was three in a row) */
+    if(!isBannedProfile(p)){
       const code=codeOf(s.user);
       App.me=code; App.email=s.user.email||""; App.preview=false;
-      await Members.touch(code);
-      const p=await Profiles.get(code);
+      Members.touch(code);
       App.profile=p||blankProfile(code);
       setTimeout(done,700);
       if(!p||!p.done){ App.setupDraft=App.profile; go("setup",{step:0}); }
