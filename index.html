@@ -1541,7 +1541,7 @@ const PHOTO_MAX_BYTES = 480 * 1024;  // each photo is compressed under ~500 KB
 
 const SHOW_SAMPLE_PROFILES = false;  // fake demo people (they can't be liked in a real database)
 const SHOW_PREVIEW_BUTTON  = false;  // builder shortcut on the login screen
-const APP_VERSION = "1.3.0";
+const APP_VERSION = "1.3.1";
 const ALLOW_TEMP_MAIL = false;     // fallback only. The real switch lives in Supabase: select public.set_temp_mail(true/false);
 /* GIF search. Paste your own free key from developers.giphy.com (Create an App -> API -> copy the key).
    The old public demo key "dc6zaTOxFJmzC" is banned by GIPHY, and Tenor's API has shut down. */
@@ -3098,16 +3098,19 @@ async function aiStats(){ try{ const {data,error}=await sb.from("ai_appearances"
   const cut=Date.now()-30*864e5, rows=data||[]; return {total:rows.length, month:rows.filter(r=>new Date(r.seen_at).getTime()>cut).length}; }catch(e){ return {month:0,total:1}; } }
 async function aiTestMode(){ try{ const {data,error}=await sb.from("ai_test_users").select("ai_undo").limit(1); return !error && !!(data&&data[0]&&data[0].ai_undo); }catch(e){ return false; } }
 async function aiPending(){ try{ const {data,error}=await sb.from("ai_undo_pending").select("ai_id").eq("user_id",App.me); if(error) return new Set(); return new Set((data||[]).map(r=>r.ai_id)); }catch(e){ return new Set(); } }
+async function aiIds(){ try{ const {data,error}=await sb.rpc("zm_ai_deck"); if(error) return new Set(); App.aiIds=new Set((data||[]).map(r=>typeof r==="string"?r:(r.zm_ai_deck||r.id))); return App.aiIds; }catch(e){ return new Set(); } }   /* which cards are AI (server decides, no label shown) */
+const isAiCard=p=>!!p&&(p.isAi||(App.aiIds&&App.aiIds.has(p.code)));
 async function aiHidden(){ try{ const {data,error}=await sb.from("ai_exclusions").select("ai_id").eq("user_id",App.me); if(error) return new Set(); return new Set((data||[]).map(r=>r.ai_id)); }catch(e){ return new Set(); } }
 async function buildDeck(noDraw){
   const me=App.profile;
   const want = me.gender==="Female" ? "Male" : "Female";
   const seen=new Set([...App.myLikes.map(l=>l.to),...passedIds(),App.me]);
   const blocked=new Set(App.blocks.map(b=>b.from===App.me?b.to:b.from));
-  const aiQ=Promise.all([aiTestMode(),aiHidden(),aiStats(),aiPending()]);   /* asked together with the profiles, not one after another */
+  const aiQ=Promise.all([aiTestMode(),aiHidden(),aiStats(),aiPending(),aiIds()]);   /* asked together with the profiles, not one after another */
   const all=await allProfiles();
   let list=all.filter(p=>p && p.done && p.gender===want && !seen.has(p.code) && !blocked.has(p.code));
-  const aiPool=list.filter(p=>p.isAi); list=list.filter(p=>!p.isAi);   /* AI profiles are placed separately: 1 per 12 cards */
+  const aiSet=await aiQ.then(r=>r[4]), isA=p=>p.isAi||aiSet.has(p.code);
+  const aiPool=list.filter(isA); list=list.filter(p=>!isA(p));   /* AI profiles are placed separately: 1 per 12 cards */
   /* distance filter: only when both sides have a known position */
   if(me.loc && me.loc.mode!=="global"){
     const r=me.loc.radius||DEFAULT_RADIUS;
@@ -3132,16 +3135,16 @@ async function buildDeck(noDraw){
   }
   let deck=mix.slice(0,30);
   /* AI profiles (profiles.is_ai_enabled = true): exactly one in every 12 cards (11 real + 1 AI), random spot */
-  const [testMode,hid0,st,pend]=await aiQ, hid=testMode?new Set():hid0, room=Math.max(0,AI_PER_MONTH-st.month);
+  const [testMode,hid0,st,pend,aiSet2]=await aiQ, hid=testMode?new Set():hid0, room=Math.max(0,AI_PER_MONTH-st.month);
   const ai=aiPool.filter(p=>!hid.has(p.code)).sort(()=>Math.random()-.5).slice(0,room);
-  if(ai.length){ const out=[]; let a=0; const first=st.total===0;        /* brand-new to AI profiles: first one lands in the first 4 cards */
+  if(ai.length){ const out=[]; let a=0; const first=st.total===0;        /* brand-new to AI profiles (new accounts): first one lands in the first 5 cards */
     for(let i=0;i<Math.max(deck.length,1);i+=11){ const blk=deck.slice(i,i+11);
-      if(a<ai.length){ const lim=(first&&i===0)?Math.min(4,blk.length+1):blk.length+1; blk.splice(Math.floor(Math.random()*lim),0,ai[a++]); }
+      if(a<ai.length){ const lim=(first&&i===0)?Math.min(5,blk.length+1):blk.length+1; blk.splice(Math.floor(Math.random()*lim),0,ai[a++]); }
       out.push(...blk); }
     deck=out; }
   /* test accounts (ai_test_users.ai_undo): an AI that unmatched them comes back as the FIRST card */
   if(pend.size){ const matched=new Set((App.matches||[]).flatMap(m=>m.members||[]));
-    const pp=all.filter(p=>p&&p.isAi&&p.done&&p.gender===want&&pend.has(p.code)&&!matched.has(p.code)&&!blocked.has(p.code));
+    const pp=all.filter(p=>p&&(p.isAi||aiSet2.has(p.code))&&p.done&&p.gender===want&&pend.has(p.code)&&!matched.has(p.code)&&!blocked.has(p.code));
     deck=deck.filter(p=>!pend.has(p.code)); deck.unshift(...pp); }
   App.deck=deck;
   if(!noDraw) drawDeck();
@@ -3509,7 +3512,7 @@ function swipeTop(dir,superLike){
   finishSwipe(card,p,dir,superLike);
 }
 async function finishSwipe(card,p,dir,superLike){
-  if(p.isAi){ try{ sb.rpc("zm_ai_seen",{p_ai:p.code}).then(()=>{},()=>{}); }catch(e){} }   /* counts toward the 2-per-month AI limit */
+  if(isAiCard(p)){ try{ sb.rpc("zm_ai_seen",{p_ai:p.code}).then(()=>{},()=>{}); }catch(e){} }   /* counts toward the 2-per-month AI limit */
   card.style.transform=`translate(${dir*window.innerWidth}px,-40px) rotate(${dir*22}deg)`;
   card.style.opacity="0";
   App.lastSwipe={code:p.code,dir};
