@@ -2,7 +2,7 @@
 <html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, interactive-widget=resizes-content">
 <meta name="theme-color" content="#FFC93C">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -94,6 +94,11 @@ img{max-width:100%;display:block}
   position:relative; width:100%; max-width:var(--app-w); height:100vh; height:100dvh; max-height:100dvh;
   margin:0 auto; background:var(--cream); overflow:hidden;
   display:flex; flex-direction:column; padding-top:env(safe-area-inset-top,0px);
+}
+/* phones: the app always fills exactly the part of the screen above the keyboard
+   (--vvh / --vvtop come from visualViewport), so the chat header never slides away while typing */
+@media (max-width:899px){
+  #frame{height:var(--vvh,100dvh);max-height:var(--vvh,100dvh);top:var(--vvtop,0px)}
 }
 @media (min-width:900px){
   #frame{margin:26px auto;min-height:calc(100dvh - 52px);height:calc(100dvh - 52px);
@@ -915,10 +920,23 @@ html,body{overscroll-behavior-y:none}
 .tmhead{align-self:center;font-size:11.5px;font-weight:600;color:var(--ink-3);margin:10px 0 2px}
 .gifbtn{height:46px;padding:0 12px;border-radius:14px;border:1.5px solid var(--line);font-weight:800;font-size:13px;color:var(--ink-2);background:var(--cream);flex:none}
 .bub.big{background:transparent!important;border:0!important;box-shadow:none!important;font-size:40px;line-height:1.1;padding:2px 6px}
-.stk{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-height:50vh;overflow-y:auto}
-.stk button{font-size:30px;padding:8px 0;border-radius:14px;background:var(--cream)}
-.gifgrid{columns:2;column-gap:8px;max-height:50vh;overflow-y:auto}
-.gifgrid img{width:100%;border-radius:12px;margin-bottom:8px;display:block;cursor:pointer;background:var(--honey-wash)}
+.gifbtn.on{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+/* GIF tray above the message box (Tinder style) */
+.giftray{flex:none;border-top:1px solid var(--line);background:var(--paper);padding:10px 0 4px;animation:gtUp .22s var(--ease)}
+@keyframes gtUp{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+.gt-top{display:flex;gap:8px;align-items:center;margin:0 12px 8px;padding:0 6px 0 12px;height:40px;border-radius:20px;border:1.5px solid var(--line);background:var(--cream)}
+.gt-top svg{width:17px;height:17px;flex:none;color:var(--ink-3)}
+.gt-top input{flex:1;min-width:0;height:100%;border:0;background:transparent;font-size:15px;outline:none}
+.gt-x{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--ink-2);flex:none}
+.gt-x svg{width:15px;height:15px}
+.gt-chips{display:flex;gap:6px;overflow-x:auto;padding:0 12px 9px;scrollbar-width:none}
+.gt-chips button{flex:none;padding:6px 12px;border-radius:99px;background:var(--cream);border:1.5px solid var(--line);font-size:13px;font-weight:700;color:var(--ink-2);white-space:nowrap}
+.gt-chips button.on{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+.gt-row{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;padding:0 12px;height:132px;align-items:center;scrollbar-width:none;overscroll-behavior-x:contain}
+.gt-row img{height:132px;width:auto;max-width:none;border-radius:12px;flex:none;cursor:pointer;background:var(--honey-wash);object-fit:cover}
+.gt-row .gt-emo{flex:none;width:58px;height:58px;font-size:34px;border-radius:16px;background:var(--cream)}
+.gt-msg{flex:1;text-align:center;font-size:13px;color:var(--ink-3);line-height:1.5;padding:0 18px;white-space:normal}
+.gt-foot{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);text-align:right;padding:5px 14px 0}
 .composer{display:flex;gap:9px;align-items:flex-end;padding:10px 12px;border-top:1px solid var(--line);background:var(--paper);padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
 .composer textarea{flex:1;min-height:46px;max-height:110px;border-radius:22px;border:1.5px solid var(--line);background:var(--cream);padding:12px 16px;font-size:15px;resize:none;line-height:1.35}
 .chatintro{text-align:center;padding:22px 24px;color:var(--ink-3);font-size:13.5px}
@@ -1523,10 +1541,11 @@ const PHOTO_MAX_BYTES = 480 * 1024;  // each photo is compressed under ~500 KB
 
 const SHOW_SAMPLE_PROFILES = false;  // fake demo people (they can't be liked in a real database)
 const SHOW_PREVIEW_BUTTON  = false;  // builder shortcut on the login screen
-const APP_VERSION = "1.2.0";
+const APP_VERSION = "1.3.0";
 const ALLOW_TEMP_MAIL = false;     // fallback only. The real switch lives in Supabase: select public.set_temp_mail(true/false);
-const TENOR_KEY = "";             // optional second GIF source (free key: developers.google.com/tenor)
-const GIPHY_KEY = "dc6zaTOxFJmzC"; // GIF search. Replace with your own free key from developers.giphy.com for reliable GIFs
+/* GIF search. Paste your own free key from developers.giphy.com (Create an App -> API -> copy the key).
+   The old public demo key "dc6zaTOxFJmzC" is banned by GIPHY, and Tenor's API has shut down. */
+const GIPHY_KEY = "";
 const MEMBERSHIP_URL = "https://jointhezoogc.vercel.app/";
 const SUPPORT_URL    = "https://wa.me/message/F2JDXVCG2XHBI1";
 const CENTRAL_SUPPORT_URL =
@@ -4485,54 +4504,73 @@ function fmtHead(ms){
   return d.toLocaleDateString("en-GB",{day:"numeric",month:"short",...(d.getFullYear()!==n.getFullYear()?{year:"numeric"}:{})})+", "+tm;
 }
 const STICKERS=["😂","😍","🥰","😘","😎","🤗","😅","😭","🥺","😏","🔥","💖","❤️","💯","👏","🙌","👍","🙏","🎉","✨","🌹","☕","🍕","🐼"];
-function openGifPicker(onPick,onSticker){
-  const b=modal("Send a GIF",`
-    <div class="authtabs" style="margin-bottom:10px"><button data-t="g" class="on">GIFs</button><button data-t="s">Stickers</button></div>
-    <div id="gifPane"></div>
-    <button class="btn ghost" id="gifNo" style="margin-top:10px">Close</button>`);
-  $("#gifNo",b).onclick=closeModal;
-  const pane=$("#gifPane",b);
-  const stickers=()=>{
-    pane.innerHTML=`<div class="stk">${STICKERS.map(e=>`<button data-e="${e}">${e}</button>`).join("")}</div>`;
-    $$("[data-e]",pane).forEach(x=>x.onclick=()=>{ closeModal(); (onSticker||onPick)(x.dataset.e,true); });
+/* ---- GIF tray (Tinder style): opens above the message box, search + mood chips + a sideways row.
+   GIFs come from GIPHY and stay on GIPHY: a sent GIF is only its link in the message,
+   so nothing is uploaded to Supabase. Results are cached so the free key's hourly limit lasts. ---- */
+const GIF_CATS=[["Trending",""],["Hi","hi"],["Love","love"],["LOL","lol"],["Miss you","miss you"],["Good night","good night"],
+  ["Cute","cute"],["Sorry","sorry"],["Yes","yes"],["No","no"],["Dance","dance"],["Panda","panda"],["Emoji",null]];
+const gifCache=new Map();
+async function giphyPage(q,offset){
+  if(!GIPHY_KEY) return {err:"nokey"};
+  const key=q+"|"+offset; if(gifCache.has(key)) return gifCache.get(key);
+  const u=`https://api.giphy.com/v1/gifs/${q?"search":"trending"}?api_key=${GIPHY_KEY}&limit=20&offset=${offset}&rating=pg-13&bundle=messaging_non_clips${q?"&q="+encodeURIComponent(q):""}`;
+  try{
+    const j=await (await fetch(u)).json();
+    if(j.meta&&j.meta.status!==200) return {err:String(j.meta.msg||j.meta.status)};
+    const items=(j.data||[]).map(x=>{ const i=x.images||{}, s=i.fixed_height_small||i.fixed_height, f=i.fixed_height||s;
+      return s&&f?{sm:s.webp||s.url,full:f.webp||f.url,w:+s.width||100,h:+s.height||100}:null; }).filter(Boolean);
+    const p=j.pagination||{}, out={items,next:(p.offset||0)+(p.count||items.length),more:(p.offset||0)+(p.count||0)<(p.total_count||0)};
+    gifCache.set(key,out); return out;
+  }catch(e){ return {err:"network"}; }
+}
+function toggleGifTray(sheet,onPick){
+  const old=$(".giftray",sheet), btn=$("#cGif",sheet);
+  if(old){ old.remove(); btn.classList.remove("on"); return; }
+  btn.classList.add("on");
+  const tray=el("div","giftray");
+  tray.innerHTML=`<div class="gt-top">${I.search}<input id="gtQ" placeholder="Search GIPHY" autocomplete="off" enterkeyhint="search">
+      <button class="gt-x" id="gtX" aria-label="Close GIFs">${I.x}</button></div>
+    <div class="gt-chips">${GIF_CATS.map((c,i)=>`<button data-i="${i}" class="${i?"":"on"}">${esc(c[0])}</button>`).join("")}</div>
+    <div class="gt-row" id="gtRow"></div>
+    <div class="gt-foot">Powered by GIPHY</div>`;
+  $(".composer",sheet).before(tray);
+  const row=$("#gtRow",tray), q=$("#gtQ",tray);
+  const close=()=>{ tray.remove(); btn.classList.remove("on"); };
+  $("#gtX",tray).onclick=close;
+  let cur="", next=0, more=false, busy=false, gen=0;
+  const msg=t=>{ row.innerHTML=`<p class="gt-msg">${t}</p>`; };
+  const add=items=>{
+    row.insertAdjacentHTML("beforeend",items.map(x=>`<img src="${esc(x.sm)}" data-u="${esc(x.full)}" width="${Math.round(132*x.w/x.h)}" height="132" alt="GIF" loading="lazy">`).join(""));
   };
-  const fetchGifs=async q=>{
-    const out=[];
-    try{                                                   /* 1) Giphy */
-      const u=q?`https://api.giphy.com/v1/gifs/search?api_key=${GIPHY_KEY}&q=${encodeURIComponent(q)}&limit=24&rating=pg-13`:`https://api.giphy.com/v1/gifs/trending?api_key=${GIPHY_KEY}&limit=24&rating=pg-13`;
-      const j=await (await fetch(u)).json();
-      (j.data||[]).forEach(x=>{ const im=x.images||{}; const sm=(im.fixed_width_small||im.fixed_width||{}).url, full=(im.fixed_width||{}).url; if(sm&&full) out.push({sm,full}); });
-    }catch(e){}
-    if(!out.length && TENOR_KEY){                          /* 2) Tenor */
-      try{ const u=q?`https://tenor.googleapis.com/v2/search?key=${TENOR_KEY}&q=${encodeURIComponent(q)}&limit=24&media_filter=tinygif,gif`:`https://tenor.googleapis.com/v2/featured?key=${TENOR_KEY}&limit=24&media_filter=tinygif,gif`;
-        const j=await (await fetch(u)).json();
-        (j.results||[]).forEach(x=>{ const f=x.media_formats||{}; if(f.tinygif&&f.gif) out.push({sm:f.tinygif.url,full:f.gif.url}); }); }catch(e){}
-    }
-    return out;
+  const load=async(query,reset)=>{
+    if(busy&&!reset) return; busy=true; const my=++gen;
+    if(reset){ cur=query; next=0; more=false; row.scrollLeft=0; msg("Loading…"); }
+    const r=await giphyPage(cur,next);
+    busy=false; if(my!==gen||!tray.isConnected) return;
+    if(r.err){ msg(r.err==="nokey"||/banned|forbidden|unauthor|401|403/i.test(r.err)
+        ?"GIFs need a GIPHY key. Ask the app owner to add one. Emoji still work."
+        :r.err==="network"?"No connection. Try again in a moment.":"GIFs are busy right now. Try again in a minute."); return; }
+    if(reset) row.innerHTML="";
+    if(!r.items.length&&reset){ msg(cur?"No GIFs found. Try another word.":"Nothing here yet."); return; }
+    add(r.items); next=r.next; more=r.more;
   };
-  const gifs=async()=>{
-    pane.innerHTML=`<div class="search" style="margin-bottom:10px">${I.search}<input id="gifQ" placeholder="Search GIFs" autocomplete="off"></div>
-      <div class="gifgrid" id="gifGrid"><p class="muted small" style="padding:20px;text-align:center">Loading…</p></div>`;
-    let t=0;
-    const load=async q=>{
-      const g=$("#gifGrid",pane); if(!g) return;
-      const items=await fetchGifs(q);
-      if(!items.length){
-        g.style.columns="auto";
-        g.innerHTML=`<p class="muted small" style="padding:14px 6px;text-align:center;line-height:1.6">${q?"No GIFs found.":"GIF search isn't available right now."}<br>Paste a GIF link, or use Stickers.</p>
-          <div style="display:flex;gap:8px"><input class="input" id="gifUrl" placeholder="https://…gif" style="flex:1"><button class="btn sm" id="gifSend" style="flex:none">Send</button></div>`;
-        $("#gifSend",pane).onclick=()=>{ const u=$("#gifUrl",pane).value.trim(); if(!/^https:\/\/\S+$/i.test(u)){ toast("Paste a link that starts with https://"); return; } closeModal(); onPick(u); };
-        return;
-      }
-      g.style.columns="";
-      g.innerHTML=items.map(x=>`<img src="${esc(x.sm)}" data-u="${esc(x.full)}" alt="">`).join("");
-      $$("img",g).forEach(im=>im.onclick=()=>{ closeModal(); onPick(im.dataset.u); });
-    };
-    $("#gifQ",pane).oninput=e=>{ clearTimeout(t); t=setTimeout(()=>load(e.target.value.trim()),350); };
-    load("");
-  };
-  $$(".authtabs button",b).forEach(x=>x.onclick=()=>{ $$(".authtabs button",b).forEach(y=>y.classList.toggle("on",y===x)); x.dataset.t==="s"?stickers():gifs(); });
-  gifs();
+  const emoji=()=>{ gen++; row.innerHTML=STICKERS.map(e=>`<button class="gt-emo" data-e="${e}">${e}</button>`).join(""); };
+  $$(".gt-chips button",tray).forEach(b=>b.onclick=()=>{
+    $$(".gt-chips button",tray).forEach(x=>x.classList.toggle("on",x===b));
+    const c=GIF_CATS[+b.dataset.i]; q.value="";
+    if(c[1]===null) emoji(); else load(c[1],true);
+  });
+  let t=0;
+  q.oninput=()=>{ clearTimeout(t); t=setTimeout(()=>{ const v=q.value.trim();
+    $$(".gt-chips button",tray).forEach((x,i)=>x.classList.toggle("on",!v&&i===0)); load(v,true); },450); };
+  q.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); q.blur(); } };
+  row.addEventListener("scroll",()=>{ if(more&&!busy&&row.querySelector("img")&&row.scrollLeft+row.clientWidth>row.scrollWidth-260) load(cur,false); },{passive:true});
+  row.addEventListener("click",e=>{
+    const im=e.target.closest("img[data-u]"), em=e.target.closest("[data-e]");
+    if(im){ close(); onPick(im.dataset.u,false); }
+    else if(em){ close(); onPick(em.dataset.e,true); }
+  });
+  load("",true);
 }
 async function openChat(pid,other){
   App.openChatPid=pid; { const r=loadRoute(); if(r&&r.n==="app") saveRoute({n:"app",tab:r.tab,chat:pid}); }
@@ -4665,10 +4703,11 @@ async function openChat(pid,other){
   };
   const sendBtn=$("#cSend",sheet);
 sendBtn.onclick=async()=>{ await send(); ta.focus({preventScroll:true}); };
-  $("#cGif",sheet).onclick=()=>openGifPicker(async(url,isEmoji)=>{
+  $("#cGif",sheet).onclick=()=>{ if(ta.readOnly) return; ta.blur(); toggleGifTray(sheet,async(url,isEmoji)=>{
     const {data,error}=await Chat.send(pid,App.me,isEmoji?url:"\u2063gif:"+url,other.code);
-    if(error){ toast("GIF not sent: "+error.message,3200); return; }
-    if(data) addMsg(data); markRead(pid); });
+    if(error){ toast(/pandago_wait/.test(error.message||"")?"Wait for their reply before sending another message":/blocked/.test(error.message||"")?"You can't message this person":"GIF not sent: "+error.message,3200); return; }
+    if(data) addMsg(data); markRead(pid); box.scrollTop=box.scrollHeight; }); };
+  ta.addEventListener("focus",()=>{ const t=$(".giftray",sheet); if(t){ t.remove(); $("#cGif",sheet).classList.remove("on"); } });
   ta.addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&!matchMedia("(pointer:coarse)").matches){ e.preventDefault(); send(); }});
 }
 
@@ -6107,6 +6146,22 @@ const isStandalone = ()=> matchMedia("(display-mode: standalone)").matches || na
 const isIOS = ()=> /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
 const ICO_BELL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 003.4 0"/></svg>';
 const ICO_INSTALL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3M10 18h4"/></svg>';
+/* ---- on-screen keyboard: size the app to the visible area (iPhone Safari ignores
+   interactive-widget, and scrolls the page up instead, which pushed the chat header off screen) ---- */
+(()=>{ const vv=window.visualViewport; if(!vv) return;
+  const mob=matchMedia("(max-width:899px)"), root=document.documentElement;
+  let lastH=0;
+  const sync=()=>{
+    if(!mob.matches){ root.style.removeProperty("--vvh"); root.style.removeProperty("--vvtop"); return; }
+    const h=Math.round(vv.height);
+    root.style.setProperty("--vvh",h+"px");
+    root.style.setProperty("--vvtop",Math.max(0,Math.round(vv.offsetTop))+"px");
+    if(h<lastH){ const a=document.activeElement;            /* keyboard came up while typing: keep the newest messages in view */
+      if(a&&(a.id==="cText"||a.id==="gtQ")){ const m=$("#msgs"); if(m) m.scrollTop=m.scrollHeight; } }
+    lastH=h;
+  };
+  vv.addEventListener("resize",sync); vv.addEventListener("scroll",sync); mob.addEventListener("change",sync); sync();
+})();
 let installEvt=null;
 if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
   navigator.serviceWorker.register("/sw.js").catch(e=>console.warn("[sw]",e));
