@@ -962,7 +962,9 @@ html,body{overscroll-behavior-y:none}
 .callbtn.on svg{color:#15103B}
 .callcol{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:72px}
 .callcol small{font-size:12.5px;opacity:.75}
-.callacts{gap:46px}
+.callacts{gap:26px}
+.vgone{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-style:italic;opacity:.7}
+.vgone svg{width:15px;height:15px}
 .callbtn svg{width:26px;height:26px;color:#fff}
 .pulse{animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
@@ -1548,11 +1550,11 @@ const SUPABASE_KEY = "sb_publishable_oHA_yp5zmT-9x-gTjE40yw_ru_GfIzk";
 const PHOTO_BUCKET   = "avatars";
 const MAX_PHOTOS     = 3;            // 2 required + 1 optional
 const REQ_PHOTOS     = 2;
-const PHOTO_MAX_BYTES = 480 * 1024;  // each photo is compressed under ~500 KB
+const PHOTO_MAX_BYTES = 170 * 1024;  // each photo is compressed under ~170 KB (1080 px): keeps the free 1 GB storage and 5 GB/month bandwidth going much further
 
 const SHOW_SAMPLE_PROFILES = false;  // fake demo people (they can't be liked in a real database)
 const SHOW_PREVIEW_BUTTON  = false;  // builder shortcut on the login screen
-const APP_VERSION = "1.4.0";
+const APP_VERSION = "1.4.1";
 const ALLOW_TEMP_MAIL = false;     // fallback only. The real switch lives in Supabase: select public.set_temp_mail(true/false);
 const MEMBERSHIP_URL = "https://jointhezoogc.vercel.app/";
 const SUPPORT_URL    = "https://wa.me/message/F2JDXVCG2XHBI1";
@@ -1772,7 +1774,7 @@ async function compressPhoto(file){
     const c=document.createElement("canvas"); c.width=Math.round(img.width*s); c.height=Math.round(img.height*s);
     c.getContext("2d").drawImage(img,0,0,c.width,c.height);
     return new Promise(r=>c.toBlob(r,"image/jpeg",q)); };
-  let max=1440,q=.86,blob=null;
+  let max=1080,q=.82,blob=null;
   for(let i=0;i<16;i++){
     blob=await render(max,q);
     if(blob && blob.size<=PHOTO_MAX_BYTES) break;
@@ -4521,7 +4523,7 @@ function fmtHead(ms){
    Calls: WebRTC peer-to-peer audio. Supabase only passes the offer/answer (table zm_calls),
    the voice itself goes phone to phone, so calls cost nothing.
    ========================================================================== */
-const VOICE_PFX="⁣voice:", CALL_PFX="⁣call:", VOICE_MAX=60;
+const VOICE_PFX="⁣voice:", CALL_PFX="⁣call:", VOICE_MAX=60, VOICE_DAYS=30;   /* the server deletes voice files after 30 days so the free storage never fills */
 const parseVoice=t=>{ if(!t||!t.startsWith(VOICE_PFX)) return null; try{ const o=JSON.parse(t.slice(VOICE_PFX.length)); return o&&typeof o.p==="string"?o:null; }catch(e){ return null; } };
 const parseCall=t=>{ if(!t||!t.startsWith(CALL_PFX)) return null; try{ const o=JSON.parse(t.slice(CALL_PFX.length)); return o&&o.s?o:null; }catch(e){ return null; } };
 const fmtDur=s=>{ s=Math.max(0,Math.round(+s||0)); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); };
@@ -4536,7 +4538,8 @@ async function voiceUrl(path){
   const {data,error}=await sb.storage.from("voice").createSignedUrl(path,3600); if(error) throw error;
   voiceUrls.set(path,{u:data.signedUrl,exp:Date.now()+50*60e3}); return data.signedUrl;
 }
-function voiceHTML(v){
+function voiceHTML(v,at){
+  if(at&&Date.now()-at>VOICE_DAYS*864e5) return `<span class="vgone">${I.mic}<span>Voice message expired</span></span>`;
   let h=hashCode(v.p); const bars=[];
   for(let i=0;i<26;i++){ h=(h*1103515245+12345)&0x7fffffff; bars.push(`<i style="height:${28+(h%72)}%"></i>`); }
   return `<button class="vplay" data-vp="${esc(v.p)}" data-vd="${+v.d||0}" aria-label="Play voice message">${ICO_PLAY}</button><span class="vwave">${bars.join("")}</span><span class="vdur">${fmtDur(v.d)}</span>`;
@@ -4588,7 +4591,7 @@ async function startVoiceRec(sheet,onSend){
   bar.innerHTML=`<button class="rec-x" aria-label="Cancel recording">${I.x}</button><i class="rec-dot"></i><b class="rec-t">0:00</b>
     <span class="rec-hint">Recording… max ${VOICE_MAX} s</span><button class="roundbtn rec-send" aria-label="Send voice message">${I.send}</button>`;
   comp.appendChild(bar); buzz(15);
-  let rec; try{ rec=new MediaRecorder(stream,type?{mimeType:type,audioBitsPerSecond:24000}:{audioBitsPerSecond:24000}); }
+  let rec; try{ rec=new MediaRecorder(stream,type?{mimeType:type,audioBitsPerSecond:16000}:{audioBitsPerSecond:16000}); }
   catch(e){ rec=new MediaRecorder(stream); }
   const chunks=[], t0=Date.now(); let send=false, done=false;
   rec.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };
@@ -4635,11 +4638,36 @@ const Call={ cur:null,
       $("#callNo").onclick=()=>this.decline(); $("#callYes").onclick=()=>this.accept();
     } else {
       box.innerHTML=`<div class="callcol"><button class="callbtn" id="callMute" aria-label="Mute">${I.mic}</button><small>Mute</small></div>
-        <div class="callcol"><button class="callbtn end" id="callEnd" aria-label="End call">${I.phoneOff}</button><small>End</small></div>`;
+        <div class="callcol"><button class="callbtn end" id="callEnd" aria-label="End call">${I.phoneOff}</button><small>End</small></div>
+        <div class="callcol"><button class="callbtn" id="callSpk" aria-label="Speaker">${I.spk}</button><small>Speaker</small></div>`;
+      $("#callSpk").onclick=e=>this.speaker(e.currentTarget);
       $("#callEnd").onclick=()=>this.hangup();
       $("#callMute").onclick=e=>{ const c=this.cur; if(!c||!c.stream) return; const tr=c.stream.getAudioTracks()[0]; if(!tr) return;
         tr.enabled=!tr.enabled; e.currentTarget.classList.toggle("on",!tr.enabled); e.currentTarget.innerHTML=tr.enabled?I.mic:ICO_MICOFF; };
     }
+  },
+  /* Speaker: pick the phone's loudspeaker where the browser allows it (setSinkId),
+     otherwise play the call louder through Web Audio (works on every phone) */
+  async speaker(btn){
+    const c=this.cur; if(!c) return; c.spk=!c.spk; btn.classList.toggle("on",c.spk);
+    const a=$("#callAudio"); let routed=false;
+    if(a.setSinkId&&navigator.mediaDevices&&navigator.mediaDevices.enumerateDevices){
+      try{ const outs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="audiooutput");
+        const pick=c.spk?outs.find(d=>/speaker/i.test(d.label)):(outs.find(d=>/earpiece|receiver|handset/i.test(d.label))||outs.find(d=>d.deviceId==="default"));
+        if(pick&&outs.length>1){ await a.setSinkId(pick.deviceId); routed=true; } }catch(e){}
+    }
+    if(!routed) this.boost(c.spk);
+    buzz(10);
+  },
+  boost(on){
+    const c=this.cur, a=$("#callAudio"); if(!c||!a.srcObject) return;
+    try{
+      if(on){
+        if(!c.gain){ const ac=this._ac=this._ac||new (window.AudioContext||window.webkitAudioContext)();
+          const src=ac.createMediaStreamSource(a.srcObject), g=ac.createGain(); src.connect(g).connect(ac.destination); c.gain={src,g}; }
+        this._ac.resume&&this._ac.resume(); c.gain.g.gain.value=3.2; a.muted=true;
+      } else if(c.gain){ c.gain.g.gain.value=0; a.muted=false; }
+    }catch(e){ console.warn("[speaker]",e); }
   },
   /* simple generated tones: no sound files to download */
   tone(kind){
@@ -4742,6 +4770,8 @@ const Call={ cur:null,
   finish(reason,tell=true){
     const c=this.cur; if(!c) return; this.cur=null;
     this.toneStop(); clearTimeout(c.ringT); clearTimeout(c.lost); clearInterval(c.clock); clearInterval(c.poll);
+    if(c.gain) try{ c.gain.src.disconnect(); c.gain.g.disconnect(); }catch(e){}
+    { const a=$("#callAudio"); if(a){ a.muted=false; if(a.setSinkId) a.setSinkId("default").catch(()=>{}); } }
     if(c.ch) try{ sb.removeChannel(c.ch); }catch(e){}
     if(c.stream) c.stream.getTracks().forEach(t=>t.stop());
     if(c.pc) try{ c.pc.close(); }catch(e){}
@@ -4832,7 +4862,7 @@ async function openChat(pid,other){
       const b=el("div","bub "+(m.from===App.me?"me":"them")+(g?" gif":"")+(nt?" notemsg":"")+(vc?" voice":"")+(cl?" calllog":"")+(rn?" hasrx":"")+(seen.has(m.id)?" old":""));
       b.dataset.id=m.id; b.dataset.rn=rn;
       if(!g && !vc && !cl && /^\p{Extended_Pictographic}[\p{Extended_Pictographic}\u200d\ufe0f]{0,5}$/u.test(m.text.trim())) b.classList.add("big");
-      b.innerHTML=vc?voiceHTML(vc):cl?callLogHTML(cl,m.from===App.me):g?`<img class="gifmsg" src="${esc(g)}" alt="GIF" loading="lazy">`:nt?noteHTML(nt,m.from===App.me,other.name,m.at):esc(m.text);
+      b.innerHTML=vc?voiceHTML(vc,m.at):cl?callLogHTML(cl,m.from===App.me):g?`<img class="gifmsg" src="${esc(g)}" alt="GIF" loading="lazy">`:nt?noteHTML(nt,m.from===App.me,other.name,m.at):esc(m.text);
       if(rn) b.insertAdjacentHTML("beforeend",`<span class="rx">♥${rn>1?" 2":""}</span>`);
       box.appendChild(b); seen.add(m.id);
     });
