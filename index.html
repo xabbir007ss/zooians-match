@@ -1550,11 +1550,13 @@ const SUPABASE_KEY = "sb_publishable_oHA_yp5zmT-9x-gTjE40yw_ru_GfIzk";
 const PHOTO_BUCKET   = "avatars";
 const MAX_PHOTOS     = 3;            // 2 required + 1 optional
 const REQ_PHOTOS     = 2;
-const PHOTO_MAX_BYTES = 170 * 1024;  // each photo is compressed under ~170 KB (1080 px): keeps the free 1 GB storage and 5 GB/month bandwidth going much further
+const PHOTO_MAX_SIDE  = 1080;        // longest side in px (sharp on any phone screen)
+const PHOTO_MAX_BYTES = 80 * 1024;   // WebP photos stay under ~80 KB: the free 1 GB holds about 12,000 photos
+const PHOTO_MAX_JPEG  = 120 * 1024;  // older iPhones that can't write WebP send a JPEG under ~120 KB
 
 const SHOW_SAMPLE_PROFILES = false;  // fake demo people (they can't be liked in a real database)
 const SHOW_PREVIEW_BUTTON  = false;  // builder shortcut on the login screen
-const APP_VERSION = "1.4.1";
+const APP_VERSION = "1.5.0";
 const ALLOW_TEMP_MAIL = false;     // fallback only. The real switch lives in Supabase: select public.set_temp_mail(true/false);
 const MEMBERSHIP_URL = "https://jointhezoogc.vercel.app/";
 const SUPPORT_URL    = "https://wa.me/message/F2JDXVCG2XHBI1";
@@ -1766,33 +1768,60 @@ const Auth = {
    =========================================================================== */
 const loadImg = src => new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=src; });
 
-/* shrink a camera photo to JPEG <= PHOTO_MAX_BYTES */
+/* shrink a camera photo: WebP <= PHOTO_MAX_BYTES (about half the size of a JPEG that looks the same).
+   Phones that can't write WebP (older iPhones) get a JPEG <= PHOTO_MAX_JPEG instead. */
+let _webpOK=null;
+function canWebp(){
+  if(_webpOK===null){ try{ const c=document.createElement("canvas"); c.width=c.height=2; _webpOK=c.toDataURL("image/webp",.5).startsWith("data:image/webp"); }catch(e){ _webpOK=false; } }
+  return _webpOK;
+}
 async function compressPhoto(file){
   const u=URL.createObjectURL(file);
   let img; try{ img=await loadImg(u); } finally { URL.revokeObjectURL(u); }
+  const type=canWebp()?"image/webp":"image/jpeg", limit=type==="image/webp"?PHOTO_MAX_BYTES:PHOTO_MAX_JPEG;
   const render=(max,q)=>{ const s=Math.min(1,max/Math.max(img.width,img.height));
     const c=document.createElement("canvas"); c.width=Math.round(img.width*s); c.height=Math.round(img.height*s);
-    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-    return new Promise(r=>c.toBlob(r,"image/jpeg",q)); };
-  let max=1080,q=.82,blob=null;
+    const g=c.getContext("2d"); g.imageSmoothingQuality="high"; g.drawImage(img,0,0,c.width,c.height);
+    return new Promise(r=>c.toBlob(r,type,q)); };
+  let max=PHOTO_MAX_SIDE,q=type==="image/webp"?.78:.8,blob=null;
   for(let i=0;i<16;i++){
     blob=await render(max,q);
-    if(blob && blob.size<=PHOTO_MAX_BYTES) break;
-    if(q>.56) q=+(q-.1).toFixed(2); else max=Math.round(max*.82);
+    if(blob && blob.size<=limit) break;
+    if(q>.5) q=+(q-.08).toFixed(2); else max=Math.round(max*.85);
   }
   return blob;
 }
 
 const Photos = {
-  /* uploads to avatars/<user-id>/<unique>.jpg and returns the public URL */
+  /* uploads to avatars/<user-id>/<unique>.webp (or .jpg) and returns the public URL */
   async upload(blob){
     if(!sb) throw new Error("Supabase isn't loaded");
     const {data}=await sb.auth.getSession(); const s=data&&data.session;
     if(!s) throw new Error("Please log in first");
-    const path=`${s.user.id}/${Date.now().toString(36)}-${Math.random().toString(36).slice(2,6)}.jpg`;
-    const {error}=await sb.storage.from(PHOTO_BUCKET).upload(path,blob,{contentType:"image/jpeg",cacheControl:"31536000",upsert:false});
+    const webp=blob.type==="image/webp";
+    const path=`${s.user.id}/${Date.now().toString(36)}-${Math.random().toString(36).slice(2,6)}.${webp?"webp":"jpg"}`;
+    const {error}=await sb.storage.from(PHOTO_BUCKET).upload(path,blob,{contentType:webp?"image/webp":"image/jpeg",cacheControl:"31536000",upsert:false});
     if(error) throw error;
     return sb.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
+  },
+  /* after my profile is saved: delete my own photo files that no longer appear on it
+     (replaced or removed photos), so old pictures never pile up in storage.
+     Files from the last 15 minutes are left alone, in case an upload is still waiting to be saved. */
+  async tidy(p){
+    try{
+      if(!sb||App.preview||!p||p.code!==App.me||!isUuid(p.code)) return;
+      const saved=await Profiles.get(p.code);                   /* trust only what is really stored on the profile */
+      const urls=((saved&&saved.photos)||[]).filter(Boolean);
+      if(urls.length<REQ_PHOTOS) return;                         /* never clean up a profile that looks incomplete */
+      const keep=new Set(urls.map(u=>String(u).split("?")[0].split("/").pop()));
+      const key=[...keep].sort().join(","); if(Photos._tidied===key) return;
+      const {data:files,error}=await sb.storage.from(PHOTO_BUCKET).list(p.code,{limit:100});
+      if(error||!files) return;
+      const old=Date.now()-15*60*1000;
+      const gone=files.filter(f=>f.name && !keep.has(f.name) && f.id && new Date(f.created_at||0).getTime()<old).map(f=>p.code+"/"+f.name);
+      if(gone.length) await sb.storage.from(PHOTO_BUCKET).remove(gone);
+      Photos._tidied=key;
+    }catch(e){ console.warn("[photos.tidy]",e); }
   }
 };
 
@@ -1873,6 +1902,7 @@ const Profiles = {
     const {error}=await sb.from(TBL("profiles")).upsert(toRow(p),{onConflict:COL.profiles.id});
     if(error){ console.warn("[profiles.save]",error); toast("Couldn't save your profile: "+error.message,4600); return false; }
     p._ph0=(p.photos||[])[0]||null;
+    if(p.done) setTimeout(()=>Photos.tidy(p),4000);           /* clear out my replaced photos (only once the profile is complete) */
     return true;
   },
   /* everyone who finished their profile and isn't disabled */
@@ -2576,11 +2606,7 @@ ROUTES.setup = ({step=0})=>{
     };
   };
   $("#bk").onclick=()=> step>0 ? go("setup",{step:step-1}) : askLeave();
-  /* phone / browser Back button on the first step opens the same question */
-  if(step===0){
-    try{ history.pushState({zmSetup:1},""); }catch(e){}
-    window.onpopstate=()=>{ if(App.screen==="setup" && !$("#contAcc")){ try{ history.pushState({zmSetup:1},""); }catch(e){} askLeave(); } };
-  } else window.onpopstate=null;
+  /* the phone's Back button presses #bk (see BackNav), so on the first step it asks the same question */
   const body=$("#sbody");
   ({0:setupPhotos,1:setupBasics,2:setupLocation,3:setupVibe,4:setupPersonality}[step])(body,d);
   $("#nextBtn").onclick=async()=>{
@@ -3935,7 +3961,7 @@ function openHelpCenter(initialId){
   sheet.classList.add("hc-sheet");
   const list=()=>{
         if(location.hash.startsWith("#help/"))
-      history.replaceState(null,"",location.pathname+location.search);
+      history.replaceState(history.state,"",location.pathname+location.search);
     sheet.innerHTML=`<div class="topbar line" style="background:var(--cream)"><button class="iconbtn" id="hcBack">${I.back}</button><h2>Safety & Help Center</h2><span style="width:44px"></span></div>
       <div class="scroll pad" style="padding-top:14px">
         <p class="muted small" style="line-height:1.6;margin-bottom:16px">Everything you need to know about staying safe, getting verified and reporting problems on ZOOIANS MATCH.</p>
@@ -3950,7 +3976,7 @@ function openHelpCenter(initialId){
   const article=id=>{
     const a=HELP_ARTICLES.find(x=>x.id===id);
     if(!a) return list();
-    history.replaceState(null,"","#help/"+id);
+    history.replaceState(history.state,"","#help/"+id);
     const html=a.body.map(([t,v])=>t==="h"?`<h4>${esc(v)}</h4>`:t==="p"?`<p>${esc(v)}</p>`:t==="note"?`<div class="callout">${esc(v)}</div>`
       :`<${t}>${v.map(i=>`<li>${esc(i)}</li>`).join("")}</${t}>`).join("");
     sheet.innerHTML=`<div class="topbar line" style="background:var(--cream)"><button class="iconbtn" id="hcBack">${I.back}</button><h2>Help Center</h2><span style="width:44px"></span></div>
@@ -5129,7 +5155,7 @@ async function openAdmin(){
   await adLoad(); adRender();
 }
 function closeAdmin(){ $("#admin").classList.remove("on"); $("#admin").innerHTML="";
-  if(location.hash==="#/admin") history.replaceState(null,"","#"); }
+  if(location.hash==="#/admin") history.replaceState(history.state,"","#"); }
 
 async function adLoad(){
   const d=await Admin.load();
@@ -5373,7 +5399,7 @@ async function boot(){
   /* opened from a notification (/?tab=chats) or the home-screen icon (/?source=pwa) */
   const qs=new URLSearchParams(location.search), qTab=qs.get("tab");
   if(qTab && TABS.some(t=>t.k===qTab)) saveRoute({n:"app",tab:qTab});
-  if(location.search) history.replaceState(null,"",location.pathname+location.hash);
+  if(location.search) history.replaceState(history.state,"",location.pathname+location.hash);
 
   const helpMatch=location.hash.match(/^#help\/(safety|verify|terms|report)$/);
   const publicHelpId=helpMatch?helpMatch[1]:null;
@@ -5496,6 +5522,42 @@ window.addEventListener("hashchange",()=>{
 });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ closeModal();
   const s=$("#frame .sheet:last-of-type"); if(s) s.remove(); } });
+
+/* Phone Back button and the Android / iPhone back swipe: step back inside the app
+   (close a popup, close a chat, go to the previous page or tab) instead of leaving it.
+   A spare history entry catches the Back press. On the main People screen the first
+   Back shows a hint and only a second Back within 2.5 s leaves the app. */
+const BackNav=(()=>{
+  let armed=0, rearm=null;
+  const onGuard=()=>!!(history.state&&history.state.zmBack);
+  const guard=()=>{ if(onGuard()) return; try{ history.pushState({zmBack:1},"",location.href); }catch(e){} };
+  const on=id=>{ const x=$(id); return !!(x&&x.classList.contains("on")); };
+  function stepBack(){
+    if(on("#callui")) return true;                                       /* stay put during a call */
+    if(on("#matchui")){ const k=$("#matchKeep"); if(k) k.click(); else $("#matchui").classList.remove("on"); return true; }
+    if($("#modalRoot").innerHTML.trim()){ closeModal(); return true; }
+    if(on("#admin")){ closeAdmin(); if(location.hash==="#/admin") history.replaceState(history.state,"",location.pathname+location.search); return true; }
+    const s=$("#frame .sheet:last-of-type");
+    if(s){ const b=s.querySelector(".topbar .iconbtn"); if(b) b.click(); else s.remove(); return true; }
+    const bk=$("#screen #bk")||$("#screen #eBack"); if(bk){ bk.click(); return true; }
+    if(App.screen==="changepw") return true;                             /* must finish setting a new password */
+    if(App.screen==="app" && App.tab && App.tab!=="people"){ go("app",{tab:"people"}); return true; }
+    return false;
+  }
+  window.addEventListener("popstate",()=>{
+    if(onGuard()) return;                                                /* forward/back onto our own entry: nothing to do */
+    let done=true; try{ done=stepBack(); }catch(e){ console.warn("[back]",e); }
+    clearTimeout(rearm);
+    if(done){ armed=0; guard(); return; }
+    if(armed && Date.now()-armed<2500){ armed=0; history.back(); return; } /* second Back: really leave */
+    armed=Date.now(); toast("Press Back again to exit",2200);
+    rearm=setTimeout(()=>{ armed=0; guard(); },2500);                   /* no second press: catch Back again */
+  });
+  /* Chrome ignores history entries added before the person touches the page, so (re)add ours on a touch too */
+  ["pointerdown","keydown"].forEach(t=>window.addEventListener(t,()=>{ if(!armed) guard(); },{capture:true,passive:true}));
+  guard();
+  return {guard};
+})();
 
 /* ==========================================================================
    PANDAGO — people within 30 m (road view when moving, radar view when still)
