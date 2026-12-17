@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#FFC93C">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Zooians Match">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="/manifest.webmanifest">
 <title>ZOOIANS MATCH — Free Dating App in Bangladesh | The Zoo Community</title>
 <meta name="description" content="ZOOIANS MATCH is a free, premium dating platform in Bangladesh by The Zoo community. Meet genuine people near you, match, and chat safely.">
 <meta name="keywords" content="Zooians Match, ZOOIANS MATCH, The Zoo, dating app Bangladesh, free dating Bangladesh, Bangladeshi dating, match Bangladesh, Dhaka dating, online dating Bangladesh">
@@ -1519,7 +1523,7 @@ const PHOTO_MAX_BYTES = 480 * 1024;  // each photo is compressed under ~500 KB
 
 const SHOW_SAMPLE_PROFILES = false;  // fake demo people (they can't be liked in a real database)
 const SHOW_PREVIEW_BUTTON  = false;  // builder shortcut on the login screen
-const APP_VERSION = "1.0.1";
+const APP_VERSION = "1.1.0";
 const ALLOW_TEMP_MAIL = false;     // fallback only. The real switch lives in Supabase: select public.set_temp_mail(true/false);
 const TENOR_KEY = "";             // optional second GIF source (free key: developers.google.com/tenor)
 const GIPHY_KEY = "dc6zaTOxFJmzC"; // GIF search. Replace with your own free key from developers.giphy.com for reliable GIFs
@@ -2447,7 +2451,7 @@ async function logout(msg){ SUP.unread=false; SUP.open=false; SUP.active=false; 
   App.me=null; App.profile=null; App.preview=false; App.email="";
   Session.clear();
   if(wasPreview && code){ /* preview data was never stored */ }
-  else await Auth.signOut();
+  else { try{ await Push.forget(); }catch(e){} await Auth.signOut(); }
   profileCache.clear();
   go("login");
   if(!wasPreview) setTimeout(()=>{ showAlert("ok",msg||"You've been logged out."); },50);
@@ -2845,6 +2849,7 @@ ROUTES.app = async ({tab})=>{
   const tb=$("#tabbody"); tb.classList.remove("noscroll");
   wirePullRefresh(tb);
   ({people:viewPeople,discover:viewDiscover,chats:viewChats,liked:viewLiked,profile:viewProfile}[App.tab]||viewPeople)(tb);
+  Push.afterLogin();
 };
 
 /* Zoo Member = profiles.is_member true (and member_until empty or in the future). Granted from Supabase only. */
@@ -4710,6 +4715,8 @@ async function viewProfile(root){
 </button>
         <button class="listopt" id="supBtn"><span style="width:20px;flex:none;display:block">${I.chat}</span><span style="flex:1">Get Support<i class="sup-dot hide" id="supDot"></i></span><span id="supBadge">${SUP.badgeHTML()}</span></button>
         <button class="listopt" id="themeBtn">${I.sunmoon}<span style="flex:1">Appearance</span><span class="muted" id="themeNow">${LSget("zm:theme")||"auto"}</span></button>
+        <button class="listopt" id="notifBtn">${ICO_BELL}<span style="flex:1">Notifications</span><span class="muted" id="notifNow">…</span></button>
+        <button class="listopt hide" id="installBtn">${ICO_INSTALL}<span style="flex:1">Install app</span><span class="muted">›</span></button>
         <button class="listopt" id="outBtn">${I.out}<span style="flex:1;color:var(--alert)">Log out</span></button>
       </div>
       <div style="margin-top:34px;text-align:center">
@@ -4767,6 +4774,7 @@ async function viewProfile(root){
     const next=order[(order.indexOf(cur)+1)%3];
     LSset("zm:theme",next); applyTheme(); $("#themeNow").textContent=next;
   };
+  wirePushRows();
 }
 function applyTheme(){
   const t=LSget("zm:theme")||"auto";
@@ -5066,6 +5074,11 @@ async function boot(){
   });
 
   const done=()=>{ const s=$("#splash"); if(!s) return; s.classList.add("out"); setTimeout(()=>s.remove(),700); };
+
+  /* opened from a notification (/?tab=chats) or the home-screen icon (/?source=pwa) */
+  const qs=new URLSearchParams(location.search), qTab=qs.get("tab");
+  if(qTab && TABS.some(t=>t.k===qTab)) saveRoute({n:"app",tab:qTab});
+  if(location.search) history.replaceState(null,"",location.pathname+location.hash);
 
   const helpMatch=location.hash.match(/^#help\/(safety|verify|terms|report)$/);
   const publicHelpId=helpMatch?helpMatch[1]:null;
@@ -6053,6 +6066,142 @@ window.removeEventListener("orientationchange",pgMapResize);
     LSset("zm:pgopen","");
     ui.remove(); };
   $("#pgBack",ui).onclick=close;
+}
+
+/* ==========================================================================
+   PWA + PUSH NOTIFICATIONS
+   sw.js = service worker (install to home screen, offline shell, shows pushes).
+   Supabase: table push_subscriptions, rpc zm_push_subscribe / zm_push_unsubscribe,
+   edge function "push" (VAPID key + sends), triggers on messages/likes/matches.
+   ========================================================================== */
+const PUSH_FN = SUPABASE_URL + "/functions/v1/push";
+const isStandalone = ()=> matchMedia("(display-mode: standalone)").matches || navigator.standalone===true;
+const isIOS = ()=> /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+const ICO_BELL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 003.4 0"/></svg>';
+const ICO_INSTALL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3M10 18h4"/></svg>';
+let installEvt=null;
+if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
+  navigator.serviceWorker.register("/sw.js").catch(e=>console.warn("[sw]",e));
+  navigator.serviceWorker.addEventListener("message",e=>{          /* tapped a notification while the app was open */
+    const u=e.data&&e.data.zmOpen; if(!u||!App.me) return;
+    const tab=new URL(u,location.href).searchParams.get("tab");
+    if(tab&&TABS.some(t=>t.k===tab)) go("app",{tab});
+  });
+}
+window.addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; paintPushRows(); });
+window.addEventListener("appinstalled",()=>{ installEvt=null; paintPushRows(); toast("ZOOIANS MATCH is on your home screen"); });
+
+const b64u=s=>{ const b=atob((s+"=".repeat((4-s.length%4)%4)).replace(/-/g,"+").replace(/_/g,"/")); return Uint8Array.from(b,c=>c.charCodeAt(0)); };
+
+const Push={
+  supported(){ return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window; },
+  async sub(){ if(!this.supported()) return null; const r=await navigator.serviceWorker.ready; return r.pushManager.getSubscription(); },
+  /* "on" | "off" | "denied" | "ios-install" (iPhone: add to home screen first) | "unsupported" */
+  async state(){
+    if(!this.supported()) return isIOS()&&!isStandalone()?"ios-install":"unsupported";
+    if(Notification.permission==="denied") return "denied";
+    return Notification.permission==="granted" && await this.sub() ? "on" : "off";
+  },
+  async save(s){ const j=s.toJSON();
+    const {error}=await sb.rpc("zm_push_subscribe",{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_ua:navigator.userAgent});
+    if(error) throw error; },
+  async enable(){
+    if(App.preview) throw new Error("not available in preview mode");
+    const perm=await Notification.requestPermission();
+    if(perm!=="granted") throw new Error(perm==="denied"?"denied":"dismissed");
+    const reg=await navigator.serviceWorker.ready;
+    let s=await reg.pushManager.getSubscription();
+    if(!s){ const {publicKey}=await (await fetch(PUSH_FN)).json();
+      s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(publicKey)}); }
+    await this.save(s);
+  },
+  async disable(){ const s=await this.sub();
+    if(s){ try{ await sb.rpc("zm_push_unsubscribe",{p_endpoint:s.endpoint}); }catch(e){} await s.unsubscribe(); } },
+  async forget(){ /* on log out: this phone stops getting the old account's notifications */
+    try{ await this.disable(); }catch(e){} },
+  async sync(){ /* make sure this phone is linked to whoever is signed in now */
+    try{ if(App.preview||!this.supported()||Notification.permission!=="granted") return;
+      const s=await this.sub(); if(s) await this.save(s); }catch(e){ console.warn("[push]",e); } },
+  async test(){ const {data}=await sb.auth.getSession(); const t=data&&data.session&&data.session.access_token;
+    const r=await fetch(PUSH_FN,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+t},body:JSON.stringify({test:true})});
+    return r.json(); },
+  /* once per sign-in: relink the device, and ask once (per phone) if they want notifications */
+  async afterLogin(){
+    if(!App.me||this._for===App.me) return; this._for=App.me;
+    await this.sync();
+    if(App.preview||LSget("zm:pushAsked")) return;
+    const st=await this.state(); if(st!=="off"&&st!=="ios-install") return;
+    setTimeout(()=>{ if(App.me&&App.screen==="app"&&!$("#modalRoot").innerHTML) openPushAsk(st); },6000);
+  }
+};
+
+function iosSteps(){ return `<ol class="small" style="text-align:left;line-height:1.75;margin:0 0 16px 18px">
+  <li>Tap the <b>Share</b> button at the bottom of Safari.</li>
+  <li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li>
+  <li>Open ZOOIANS MATCH from your home screen.</li>
+  <li>Go to <b>Profile → Notifications</b> and turn them on.</li></ol>`; }
+
+function openPushAsk(st){
+  LSset("zm:pushAsked","1");
+  if(st==="ios-install"){
+    const b=modal("Get notified on iPhone",`<div style="text-align:center"><div style="width:84px;margin:0 auto 8px">${pandaSVG("m")}</div>
+      <p class="muted small" style="line-height:1.6;margin-bottom:10px">On iPhone, notifications work once ZOOIANS MATCH is on your home screen.</p></div>
+      ${iosSteps()}<button class="btn" id="pqOk">Got it</button>`);
+    $("#pqOk",b).onclick=closeModal; return;
+  }
+  const b=modal("",`<div style="text-align:center;padding:2px 4px 4px">
+      <div style="width:92px;margin:0 auto 6px">${pandaSVG("m")}</div>
+      <h2 style="margin-bottom:8px">Don't miss a match</h2>
+      <p class="muted" style="line-height:1.6;margin-bottom:16px">Get a notification when someone likes you, when you match, and when a new message arrives, even when the app is closed.</p>
+      <button class="btn" id="pqOn">Turn on notifications</button>
+      <button class="btn ghost" id="pqNo" style="margin-top:9px">Not now</button></div>`);
+  $("#pqNo",b).onclick=closeModal;
+  $("#pqOn",b).onclick=async()=>{ const bt=$("#pqOn",b); bt.disabled=true; bt.textContent="Turning on…";
+    await pushTurnOn(); closeModal(); };
+}
+
+async function pushTurnOn(){
+  try{ await Push.enable(); toast("Notifications are on"); }
+  catch(e){ const m=String(e&&e.message||e);
+    toast(m==="denied"?"Notifications are blocked. Allow them in your browser settings.":m==="dismissed"?"Notifications stay off":"Couldn't turn on notifications: "+m,4200); }
+  paintPushRows();
+}
+
+/* the two rows on the Profile tab: Notifications + Install app */
+async function paintPushRows(){
+  const now=$("#notifNow"), ib=$("#installBtn"); if(!now) return;
+  const st=await Push.state();
+  now.textContent={on:"On",off:"Off",denied:"Blocked","ios-install":"Off",unsupported:"Not supported"}[st]||"Off";
+  if(ib) ib.classList.toggle("hide",isStandalone()||!(installEvt||isIOS()));
+}
+function wirePushRows(){
+  const nb=$("#notifBtn"), ib=$("#installBtn"); if(!nb) return;
+  nb.onclick=async()=>{
+    if(App.preview){ toast("Not available in preview mode"); return; }
+    const st=await Push.state();
+    if(st==="off"){ $("#notifNow").textContent="…"; await pushTurnOn(); return; }
+    if(st==="ios-install"){ openPushAsk(st); return; }
+    if(st==="unsupported"){ toast("This browser can't show notifications. Try Chrome, or add the app to your home screen.",4200); return; }
+    if(st==="denied"){
+      const b=modal("Notifications are blocked",`<p class="muted small" style="line-height:1.65;margin-bottom:14px">You blocked notifications for this site earlier. Tap the lock or settings icon next to the address bar, set <b>Notifications</b> to <b>Allow</b>, then come back and tap Notifications again.</p>
+        <button class="btn" id="pdOk">OK</button>`);
+      $("#pdOk",b).onclick=closeModal; return; }
+    const b=modal("Notifications are on",`<p class="muted small" style="line-height:1.65;margin-bottom:14px">You'll get a notification for new likes, matches and messages on this device.</p>
+      <button class="btn" id="ptTest">Send a test notification</button>
+      <button class="btn ghost" id="ptOff" style="margin-top:9px">Turn off on this device</button>
+      <button class="btn ghost" id="ptClose" style="margin-top:9px">Close</button>`);
+    $("#ptClose",b).onclick=closeModal;
+    $("#ptTest",b).onclick=async()=>{ const bt=$("#ptTest",b); bt.disabled=true; bt.textContent="Sending…";
+      try{ const r=await Push.test(); toast(r&&r.sent?"Sent. It should pop up in a moment.":"Couldn't reach this device. Turn notifications off and on again.",4200); }
+      catch(e){ toast("Couldn't send the test",3600); }
+      bt.disabled=false; bt.textContent="Send a test notification"; };
+    $("#ptOff",b).onclick=async()=>{ await Push.disable(); closeModal(); toast("Notifications are off on this device"); paintPushRows(); };
+  };
+  if(ib) ib.onclick=async()=>{
+    if(installEvt){ installEvt.prompt(); const c=await installEvt.userChoice.catch(()=>null); if(c&&c.outcome==="accepted") installEvt=null; paintPushRows(); return; }
+    const b=modal("Add to your home screen",`<p class="muted small" style="line-height:1.6;margin-bottom:10px">ZOOIANS MATCH works like an app once it's on your home screen.</p>${iosSteps()}<button class="btn" id="piOk">Got it</button>`);
+    $("#piOk",b).onclick=closeModal; };
+  paintPushRows();
 }
 
 SUP.start();
