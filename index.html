@@ -1927,7 +1927,7 @@ const PHOTO_MAX_JPEG  = 120 * 1024;  // older iPhones that can't write WebP send
 
 const SHOW_SAMPLE_PROFILES = false;  // fake demo people (they can't be liked in a real database)
 const SHOW_PREVIEW_BUTTON  = false;  // builder shortcut on the login screen
-const APP_VERSION = "1.1.18";
+const APP_VERSION = "1.1.19";
 const ALLOW_TEMP_MAIL = false;     // fallback only. The real switch lives in Supabase: select public.set_temp_mail(true/false);
 const MEMBERSHIP_URL = "https://jointhezoogc.vercel.app/";
 const SUPPORT_URL    = "https://wa.me/message/F2JDXVCG2XHBI1";
@@ -5652,6 +5652,34 @@ async function uploadVoice(pid,blob,mime){
    routes; a free TURN relay can be added here later: {urls:"turn:…", username:"…", credential:"…"} */
 const ICE_SERVERS=[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302","stun:stun2.l.google.com:19302"]}];
 const RING_MS=40000;
+/* The ringtone and what the caller hears. Both are worked out here once (about a tenth of a second) and then loop by themselves:
+   struck notes that die away naturally over soft chords, with a little room around them. No sound file to download. */
+const Ring=(()=>{
+  const SINE=Float32Array.from({length:8192},(_,i)=>Math.sin(i*Math.PI/4096)), SN=x=>SINE[(x*1303.7972938088)&8191];
+  const VOX={
+    mallet:(p,t,k)=>SN(p*t)*Math.exp(-t/(.42*k))+.26*SN(3.93*p*t)*Math.exp(-t/.11)+.07*SN(9.2*p*t)*Math.exp(-t/.035),
+    bell:(p,t,k)=>SN(p*t+1.15*Math.exp(-t/.3)*SN(p*t))*Math.exp(-t/(.75*k))+.12*SN(p*t*3+.5*SN(p*t*7)*Math.exp(-t/.05))*Math.exp(-t/.16),
+    soft:(p,t,k)=>(SN(p*t)+.18*SN(2*p*t))*Math.min(1,t/.02)*Math.exp(-t/(.9*k)) };
+  const seq=(vox,v,list,pan=0)=>list.map(([a,m,g=1,p=pan])=>[a,m,v*g,vox,p]);
+  const TUNE={ring:{bpm:126,len:20,wet:.09,notes:[...seq("mallet",.8,[[0,76],[1.5,80,.8,-.25],[3,83,1],[4,87,.9,.25],[5,83,.7],[6,85,1],[8,80,.9,-.25],[9.5,83,.8,.25],[11,88,1],[12,87,.75],[13,83,.85],[14,80,.7,-.2]]),
+   ...seq("soft",.13,[[0,52],[0,59],[0,64],[3,64,.7],[6,49],[6,56],[6,61],[8,57],[8,61],[11,59],[11,63],[11,66]])]},
+    back:{bpm:120,len:14,wet:.08,peak:.5,notes:[...seq("bell",.5,[[0,69],[.5,76,.8]]),...seq("soft",.2,[[0,57],[0,64]])]}};
+  const kept={}; function render(T,R=24000){
+  const step=60/T.bpm/2, N=Math.round(T.len*step*R), out=[new Float32Array(N),new Float32Array(N)], dry=[new Float32Array(N),new Float32Array(N)];
+  for(const [at,midi,v,vox,pan] of T.notes){
+    const f=440*Math.pow(2,(midi-69)/12), p=2*Math.PI*f, k=Math.pow(600/f,.35), s0=Math.round(at*step*R), n=Math.min(N,Math.round(({mallet:2.1,bell:3.2,pluck:2.4,soft:3})[vox]*k*R)), l=Math.cos((pan+1)*Math.PI/4), r=Math.sin((pan+1)*Math.PI/4);
+    for(let i=0;i<n;i++){ const t=i/R, s=v*VOX[vox](p,t,k)*Math.min(1,t/.003)*Math.min(1,(n-i)/600), j=(s0+i)%N; dry[0][j]+=s*l; dry[1][j]+=s*r; }
+  }
+  for(const c of [0,1]){                                   /* room: four combs, darker each time round; two turns so the end flows into the start */
+    const wet=new Float32Array(N);
+    for(const ms of c?[31.1,37.9,43.7,52.3]:[29.7,37.1,41.1,49.9]){ const d=Math.round(ms/1000*R), b=new Float32Array(d); let q=0,lp=0;
+      for(let i=0;i<2*N;i++){ const y=b[q]; lp+=.45*(y-lp); b[q]=dry[c][i%N]+lp*(T.fb||.74); q=(q+1)%d; if(i>=N) wet[i-N]+=y; } }
+    for(let i=0;i<N;i++) out[c][i]=dry[c][i]+wet[i]*(T.wet||.1);
+  }
+  let m=0; for(const c of out) for(const x of c) m=Math.max(m,Math.abs(x)); for(const c of out) for(let i=0;i<N;i++) c[i]=Math.tanh(1.1*c[i]/m)/Math.tanh(1.1)*(T.peak||.85);
+  return out; }
+  return {get:kind=>kept[kind]=kept[kind]||render(TUNE[kind]),rate:24000};
+})();
 const Call={ cur:null,
   ui(other,state){
     const u=$("#callui");
@@ -5726,21 +5754,21 @@ const Call={ cur:null,
   keepSound(c){ const ac=this._ac; if(!c.mix||!ac) return; if(ac.state==="running"){ c.quiet=0; return; }
     if(ac.resume) ac.resume().catch(()=>{}); if((c.quiet=(c.quiet||0)+1)<3) return;
     try{ c.mix.src.disconnect(); c.mix.g.disconnect(); }catch(e){} c.mix=null; c.quiet=0; const a=$("#callAudio"); a.srcObject=c.remote; a.play().catch(()=>{}); },
-  /* simple generated tones: no sound files to download */
+  /* the ringtone starts softly and grows, like a phone; it stops at once when the call is answered or ends */
   tone(kind){
-    this.toneStop();
+    this.toneStop(); const ring=kind==="ring", my=this._tone={};
+    if(ring){ const shake=()=>{ try{ navigator.vibrate&&navigator.vibrate([420,180,420]); }catch(e){} }; shake(); my.shake=setInterval(shake,2400); }
     try{
-      const ac=this._ac=this._ac||new (window.AudioContext||window.webkitAudioContext)(); ac.resume&&ac.resume();
-      const beep=(f,d)=>{ const o=ac.createOscillator(), g=ac.createGain(); o.frequency.value=f; o.type="sine";
-        g.gain.setValueAtTime(0,ac.currentTime); g.gain.linearRampToValueAtTime(kind==="ring"?.18:.07,ac.currentTime+.03);
-        g.gain.setValueAtTime(kind==="ring"?.18:.07,ac.currentTime+d-.05); g.gain.linearRampToValueAtTime(0,ac.currentTime+d);
-        o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime+d); };
-      const play=()=>{ if(kind==="ring"){ beep(880,.35); setTimeout(()=>beep(660,.35),420); try{ navigator.vibrate&&navigator.vibrate([400,200,400]); }catch(e){} }
-                       else { beep(425,1); } };
-      play(); this._tone=setInterval(play,kind==="ring"?2200:3000);
+      const ac=this.unlock(), pcm=Ring.get(kind), buf=ac.createBuffer(2,pcm[0].length,Ring.rate), src=ac.createBufferSource(), g=ac.createGain(), t=ac.currentTime;
+      pcm.forEach((d,i)=>buf.getChannelData(i).set(d)); src.buffer=buf; src.loop=true;
+      if(ring){ g.gain.setValueAtTime(.3,t); g.gain.linearRampToValueAtTime(.85,t+5); } else g.gain.value=.35;
+      src.connect(g).connect(ac.destination); src.start(); my.src=src; my.g=g;
+      if(ac.state!=="running") addEventListener("pointerdown",()=>{ if(this._tone===my) this.unlock(); },{once:true});      /* the browser wants a touch before it plays sound */
     }catch(e){}
   },
-  toneStop(){ clearInterval(this._tone); this._tone=0; try{ navigator.vibrate&&navigator.vibrate(0); }catch(e){} },
+  toneStop(){ const o=this._tone, ac=this._ac; this._tone=0; if(o) clearInterval(o.shake); try{ navigator.vibrate&&navigator.vibrate(0); }catch(e){}
+    if(o&&o.src) try{ if(ac.state!=="running"){ o.src.stop(); o.src.disconnect(); return; }
+      const t=ac.currentTime; o.g.gain.cancelScheduledValues(t); o.g.gain.setValueAtTime(o.g.gain.value,t); o.g.gain.linearRampToValueAtTime(0,t+.06); o.src.stop(t+.08); }catch(e){ try{ o.src.stop(); }catch(_){} } },
   async media(c){
     let id=await this.micFor(false), s;                        /* names of the microphones are only known after permission was given once */
     try{ s=await this.mic(id); }catch(e){ if(!id) throw e; id=null; s=await this.mic(); }
@@ -6650,6 +6678,7 @@ async function boot(){
 function startRealtime(){
   App.watchers.forEach(u=>{try{u()}catch(e){}}); App.watchers=[];
   const me=App.me; if(!me||App.preview||isPaused(App.profile)) return;
+  setTimeout(()=>{ const go=()=>{ if(App.me===me) Ring.get("ring"); }; window.requestIdleCallback?requestIdleCallback(go,{timeout:8000}):go(); },6000);      /* ready before the first call comes */
   if(sb) App.watchers.push(Call.watch(me));                      /* incoming audio calls */
   const onList=()=>App.screen==="app"&&!$("#frame .sheet");
   let syncing=false;
