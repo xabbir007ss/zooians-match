@@ -1772,7 +1772,7 @@ const PHOTO_MAX_JPEG  = 120 * 1024;  // older iPhones that can't write WebP send
 
 const SHOW_SAMPLE_PROFILES = false;  // fake demo people (they can't be liked in a real database)
 const SHOW_PREVIEW_BUTTON  = false;  // builder shortcut on the login screen
-const APP_VERSION = "1.1.12";
+const APP_VERSION = "1.1.13";
 const ALLOW_TEMP_MAIL = false;     // fallback only. The real switch lives in Supabase: select public.set_temp_mail(true/false);
 const MEMBERSHIP_URL = "https://jointhezoogc.vercel.app/";
 const SUPPORT_URL    = "https://wa.me/message/F2JDXVCG2XHBI1";
@@ -6505,8 +6505,9 @@ function openPandaGo(opts){
   const lp=pgLastPos();
   if(PGLoc.pos){ st.pos={lat:PGLoc.pos.lat,lng:PGLoc.pos.lng,acc:PGLoc.pos.acc||0,t:Date.now()}; st.geo="ok"; st.real=(App.pgNear||[]).slice(); }
 
+  const fly=box=>pgIntroSat(box,()=>st.pos||PGLoc.pos||pgLastPos(),()=>st.geo,()=>st.closed,()=>{ if(st.map) st.map.invalidateSize(true); });
   if((opts&&opts.direct)||!PgIntro.due()) $("#pgIntro",ui).remove();
-  else pgIntroSat($("#pgIntro",ui),()=>st.pos||PGLoc.pos||pgLastPos(),()=>st.geo,()=>st.closed,()=>{ if(st.map) st.map.invalidateSize(true); });
+  else fly($("#pgIntro",ui));
 
   /* ---- status pill ---- */
   const paintCap=()=>{
@@ -6598,7 +6599,12 @@ const refreshPeople=()=>{
   sync(true);
 };
 
-$("#pgRefresh",ui).addEventListener("click",refreshPeople);
+/* the button asked for it, so the flight plays every time; the search runs behind it */
+$("#pgRefresh",ui).addEventListener("click",()=>{
+  refreshPeople();
+  if($("#pgIntro",ui)||st.geo==="denied"||st.geo==="gpsoff") return;
+  const box=el("div","pg-intro"); box.id="pgIntro"; ui.appendChild(box); fly(box);
+});
 
 ui.addEventListener("touchstart",e=>{
   if(e.touches.length!==1) return;
