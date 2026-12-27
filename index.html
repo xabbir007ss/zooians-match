@@ -1799,7 +1799,7 @@ const PHOTO_MAX_JPEG  = 120 * 1024;  // older iPhones that can't write WebP send
 
 const SHOW_SAMPLE_PROFILES = false;  // fake demo people (they can't be liked in a real database)
 const SHOW_PREVIEW_BUTTON  = false;  // builder shortcut on the login screen
-const APP_VERSION = "1.1.15";
+const APP_VERSION = "1.1.16";
 const ALLOW_TEMP_MAIL = false;     // fallback only. The real switch lives in Supabase: select public.set_temp_mail(true/false);
 const MEMBERSHIP_URL = "https://jointhezoogc.vercel.app/";
 const SUPPORT_URL    = "https://wa.me/message/F2JDXVCG2XHBI1";
@@ -2363,7 +2363,7 @@ const Social = {
       const {data:rows,error:e}=await sb.rpc("zm_inbox");
       if(!e&&Array.isArray(rows)){ this.bad=false; return this.last("m",code,this.merge(rows.map(r=>{ const note=r.via_pandago&&parseNote(r.last_msg);      /* a note is not part of a PandaGo chat */
         return {id:r.id,members:[r.user_1,r.user_2],at:toMs(r.created_at),
-        lastMsg:note?"":r.last_msg||"",lastAt:note?0:toMs(r.last_at),lastFrom:note?null:r.last_from||null,pg:!!r.via_pandago,muted:!!r.muted,cleared:toMs(r.cleared_at)||0}; }))); }
+        lastMsg:note?"":r.last_msg||"",lastAt:note?0:toMs(r.last_at),lastFrom:note?null:r.last_from||null,pg:!!r.via_pandago,muted:!!r.muted,cleared:toMs(r.cleared_at)>toMs(r.created_at)?toMs(r.cleared_at):0}; }))); }
       if(e&&/function|schema cache|not exist/i.test(e.message||"")) this._noInbox=true;      /* database without the function: the old way below */
       else { this.bad=true; console.warn("[matches]",e&&e.message); return this.last("m",code); }
     }
@@ -4691,7 +4691,7 @@ function personMenu(p,after){
       const r=await Social.unmatch(App.me,p.code);
       if(!r.ok){ closeModal(); toast("Couldn't unmatch: "+r.message,5200); return; }
       closeModal(); if(threadUnsub){ try{threadUnsub()}catch(e){} threadUnsub=null; }
-      App.openChatPid=null; after&&after(); toast(`Unmatched ${p.name}`); go("app",{tab:"chats"});
+      App.openChatPid=null; forgetPerson(p.code); after&&after(); toast(`Unmatched ${p.name}`); go("app",{tab:"chats"});
     };
   };
 }
@@ -4817,7 +4817,7 @@ function onHold(node,fn){
 }
 /* the two choices that belong to one chat; used by the menu in the chat and by holding a row in the list */
 const chatOpts=p=>{ const m=App.matches.find(x=>x.members.includes(p.code)); return m?`<button class="listopt" id="mMute">${m.muted?I.bell:I.belloff}<span>${m.muted?"Unmute":"Mute"}</span></button>
-    ${m.lastMsg?`<button class="listopt" id="mClear">${I.trash}<span>Delete chat</span></button>`:""}`:""; };
+    ${m.lastMsg||(App.notes||[]).some(n=>n.from===p.code)||(App.openChatPid===m.id&&$("#msgs .bub"))?`<button class="listopt" id="mClear">${I.trash}<span>Delete chat</span></button>`:""}`:""; };
 function wireChatOpts(b,p){
   const m=App.matches.find(x=>x.members.includes(p.code)), mu=$("#mMute",b), cl=$("#mClear",b);
   if(mu) mu.onclick=()=>{ closeModal(); Chat.mute(p,!m.muted); };
@@ -5175,11 +5175,16 @@ async function pgUnblock(code){
   return true;
 }
 /* ---------------- block (works everywhere: People, Discover, chats, notes and PandaGo) ---------------- */
+/* the match ended: nothing of the old chat or its notes may come back if the two match again */
+function forgetPerson(code){
+  App.notes=(App.notes||[]).filter(n=>n.from!==code);
+  (App.matches||[]).forEach(m=>{ if(m.members.includes(code)) threadCache.delete(App.me+"|"+m.id); });
+}
 async function blockUser(p){
   if(!sb||App.preview||!isUuid(p.code)){ toast("Not available in preview mode"); return false; }
   const {error}=await sb.rpc("zm_block_user",{other:p.code});
   if(error){ toast("Couldn't block. Please try again.",3800); console.warn("[block]",error.message); return false; }
-  App.blocks=[...(App.blocks||[]),{from:App.me,to:p.code,at:Date.now()}];
+  App.blocks=[...(App.blocks||[]),{from:App.me,to:p.code,at:Date.now()}]; forgetPerson(p.code);
   App.matches=(App.matches||[]).filter(m=>!m.members.includes(p.code));
   App.likedYou=(App.likedYou||[]).filter(l=>l.from!==p.code); App.myLikes=(App.myLikes||[]).filter(l=>l.to!==p.code);
   Social.last("m",App.me,App.matches); Social.last("b",App.me,App.blocks); Social.last("in",App.me,App.likedYou);
@@ -6291,7 +6296,7 @@ function startRealtime(){
       const fresh=after.filter(m=>!prevIds.has(m.id)), gone=prev.filter(m=>!nowIds.has(m.id));
       const msgChanged=after.some(m=>{ const o=prev.find(x=>x.id===m.id); return o&&o.lastAt!==m.lastAt; });
       App.matches=after;
-      if(gone.length){ App.myLikes=await Social.myLikes(me); App.likedYou=await Social.likedBy(me); }
+      if(gone.length){ gone.forEach(m=>m.members.forEach(c=>{ if(c!==me){ forgetPerson(c); threadCache.delete(me+"|"+m.id); } })); Notes.load(); App.myLikes=await Social.myLikes(me); App.likedYou=await Social.likedBy(me); }
       paintBadges();
       if(App.openChatPid && !nowIds.has(App.openChatPid)){      /* the other person unmatched you while this chat was open */
         if(threadUnsub){ try{threadUnsub()}catch(e){} threadUnsub=null; }
