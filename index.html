@@ -596,6 +596,18 @@ img[data-face]{object-fit:cover;object-position:50% 22%}
 }
 .pgcap2{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:3;width:max-content;max-width:90%;padding:7px 15px;border-radius:99px;background:rgba(255,253,245,.93);box-shadow:0 6px 18px -8px rgba(0,0,0,.35);pointer-events:none}
 .pg-stage .pg-hud{z-index:3}
+.pausedpg{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.pausedpg h1{margin-top:20px;font-size:25px;line-height:1.2;text-wrap:balance}.pausedpg p{margin:10px 0 26px;max-width:310px;line-height:1.55}.pausedpg p b{color:var(--ink);white-space:nowrap}
+.pausedpg .btn{max-width:320px}.pausedpg .btn+.btn{margin-top:10px}.pausedpg .linkbtn{margin-top:18px;color:var(--alert);min-height:44px;padding:0 14px}
+.pz-av{position:relative;width:104px;height:104px;flex:none}.pz-av img{width:100%;height:100%;border-radius:50%;object-fit:cover;filter:grayscale(1);opacity:.75}
+.pz-av i{position:absolute;right:-4px;bottom:-2px;width:38px;height:38px;border-radius:50%;background:var(--accent);color:var(--paper);display:grid;place-items:center;border:3px solid var(--cream)}.pz-av svg{width:18px;height:18px}
+.accpg .acsec+.acsec{margin-top:30px;padding-top:26px;border-top:1px solid var(--line)}
+.accpg h3{font-size:20px}.accpg h4{font-size:14px;font-weight:700;color:var(--ink-2);margin:22px 0 10px;font-family:var(--ff-b);letter-spacing:0}.accpg .muted{margin-top:6px;font-size:14.5px;line-height:1.55}
+.acfacts{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:13px}.acfacts li{display:flex;gap:12px;font-size:14.5px;line-height:1.45;color:var(--ink-2)}.acfacts svg{width:19px;height:19px;flex:none;margin-top:1px;color:var(--accent);fill:none;stroke:currentColor;stroke-width:2}
+.accpg #acDate{margin-top:12px}.accpg #acDate[hidden]{display:none}.acnote{margin:13px 0 16px;font-size:13.5px;line-height:1.5;color:var(--ink-3);min-height:20px}
+.accpg .acdel{margin-top:16px;color:var(--alert)}
+.composer .roundbtn:disabled{opacity:.38;box-shadow:none}
+#delSure{border:0;padding:10px 0}#delSure .tick svg{width:13px;height:13px;color:var(--paper);opacity:0}#delSure.on .tick svg{opacity:1}
 .pggate{margin:0 14px 8px;padding:9px 13px;border-radius:14px;background:var(--paper);border:1px solid var(--line);font-size:12.5px;line-height:1.45;color:var(--ink-3);text-align:center}
 .pgcar{
   width:64px;
@@ -1799,7 +1811,7 @@ const PHOTO_MAX_JPEG  = 120 * 1024;  // older iPhones that can't write WebP send
 
 const SHOW_SAMPLE_PROFILES = false;  // fake demo people (they can't be liked in a real database)
 const SHOW_PREVIEW_BUTTON  = false;  // builder shortcut on the login screen
-const APP_VERSION = "1.1.16";
+const APP_VERSION = "1.1.17";
 const ALLOW_TEMP_MAIL = false;     // fallback only. The real switch lives in Supabase: select public.set_temp_mail(true/false);
 const MEMBERSHIP_URL = "https://jointhezoogc.vercel.app/";
 const SUPPORT_URL    = "https://wa.me/message/F2JDXVCG2XHBI1";
@@ -1871,7 +1883,7 @@ const SCHEMA = {
     gc_member:["gc_member","zoo_member","in_gc"], gc_name:["gc_name","zoo_gc","gc"],
     langs:["languages","langs"], interests:["interests"],
     photo1:["photo_1"], photo2:["photo_2"], photo3:["photo_3"],
-    religion:["religion"], qualities:["qualities"], prompts:["prompts"], drinking:["drinking"], smoking:["smoking"], kids:["kids"], verified:["verified"], is_member:["is_member"], member_until:["member_until"],
+    religion:["religion"], qualities:["qualities"], prompts:["prompts"], drinking:["drinking"], smoking:["smoking"], kids:["kids"], verified:["verified"], is_member:["is_member"], member_until:["member_until"], paused:["paused_until"],
     done:["profile_complete","is_complete","onboarded","done"], status:["status"], is_admin:["is_admin"], is_ai:["is_ai_enabled"],
     last_seen:["last_seen","last_seen_at"], created:["created_at"], updated:["updated_at"] },
   likes:{ table:"likes",
@@ -1936,7 +1948,7 @@ const KNOWN_COL={
   profiles:{id:"id",name:"name",age:"age",gender:"gender",height:"height",bio:"bio",loc_label:"location",lat:"latitude",lng:"longitude",
     radius:"radius_km",loc_mode:"location_mode",work:"work",looking:"looking_for",gc_member:"gc_member",gc_name:"gc_name",langs:"languages",
     interests:"interests",photo1:"photo_1",photo2:"photo_2",photo3:"photo_3",religion:"religion",qualities:"qualities",prompts:"prompts",
-    drinking:"drinking",smoking:"smoking",kids:"kids",verified:"verified",is_member:"is_member",member_until:"member_until",
+    drinking:"drinking",smoking:"smoking",kids:"kids",verified:"verified",is_member:"is_member",member_until:"member_until",paused:"paused_until",
     done:"profile_complete",status:"status",is_admin:"is_admin",is_ai:null,last_seen:"last_seen",created:"created_at",updated:"updated_at"},
   likes:{from:"user_id",to:"target_user_id",super:"is_super",created:"created_at"},
   matches:{id:"id",a:"user_1",b:"user_2",created:"created_at"},
@@ -1961,12 +1973,12 @@ function detectSchema(){
   if(detectSchema._p) return detectSchema._p;
   detectSchema._p=(async()=>{
     if(!sb) return;
-    let c=null; try{ c=JSON.parse(localStorage.getItem("zm:schema:v7")||"null"); }catch(e){}
+    let c=null; try{ c=JSON.parse(localStorage.getItem("zm:schema:v8")||"null"); }catch(e){}
     Object.assign(COL,JSON.parse(JSON.stringify((c&&c.col)||KNOWN_COL)));
     if(c&&c.at&&Date.now()-c.at<7*864e5) return;
     setTimeout(()=>detectColumns().then(col=>{            /* weekly, in the background, after the app has loaded */
       if(!(col.likes&&col.likes.from&&col.likes.to&&col.matches&&col.matches.a&&col.messages&&col.messages.body)) return;
-      try{ localStorage.setItem("zm:schema:v7",JSON.stringify({at:Date.now(),col})); }catch(e){}
+      try{ localStorage.setItem("zm:schema:v8",JSON.stringify({at:Date.now(),col})); }catch(e){}
       const missing=[]; Object.entries(col).forEach(([t,m])=>Object.entries(m).forEach(([f,v])=>{ if(!v) missing.push(t+"."+f); }));
       if(missing.length) console.info("[schema] columns not readable (skipped):",missing.join(", "));
     }).catch(()=>{}),15000);
@@ -2141,6 +2153,8 @@ async function processImage(file){
    photo_1..photo_3 <-> profile.photos[]
    =========================================================================== */
 const BAD_STATUS = ["banned","suspended","disabled","deactive"];
+/* a member can deactivate their own account: until a date, or until they come back (FOREVER). Not a ban. */
+const FOREVER=8.64e15, pausedMs=v=>v==="infinity"?FOREVER:toMs(v), isPaused=p=>!!(p&&p.pausedUntil>Date.now());
 const BANNED_SUPPORT_URL = SUPPORT_URL;   /* placeholder — change when the real support page exists */
 const toArr = v => Array.isArray(v) ? v
   : (typeof v==="string" && v ? v.replace(/^\{|\}$/g,"").split(",").map(s=>s.replace(/^"|"$/g,"").trim()).filter(Boolean) : []);
@@ -2159,7 +2173,7 @@ function fromRow(r){
   prompts=(Array.isArray(prompts)?prompts:[]).filter(x=>x&&x.q&&String(x.a||"").trim());
   return {
     drinking:g("drinking")||"", smoking:g("smoking")||"", kids:g("kids")||"",
-    isMember:!!g("is_member"), memberUntil:toMs(g("member_until"))||0,
+    isMember:!!g("is_member"), memberUntil:toMs(g("member_until"))||0, pausedUntil:pausedMs(g("paused")),
     verified:!!g("verified"), _ph0:(photos&&photos[0])||null,
     religion:normRel(g("religion")||""), qualities:toArr(g("qualities")).slice(0,3), prompts,
     code:r[COL.profiles.id], name:g("name")||"", age:g("age")??null, gender:g("gender")||"", height:normHeight(g("height")),
@@ -2234,7 +2248,7 @@ const Profiles = {
     if(C.last_seen) q=q.order(C.last_seen,{ascending:false,nullsFirst:false});
     const {data,error}=await q.order(C.id).range(from,from+n-1);
     if(error){ console.warn("[profiles.page]",error.message); return null; }
-    return {end:data.length<n, list:data.map(fromRow).filter(p=>p.done && !BAD_STATUS.includes(String(p.status).toLowerCase()))};
+    return {end:data.length<n, list:data.map(fromRow).filter(p=>p.done && !isPaused(p) && !BAD_STATUS.includes(String(p.status).toLowerCase()))};
   },
   /* several people in one request */
   async many(codes){
@@ -2253,7 +2267,10 @@ const Members = {
   /* only the one column: this is asked every minute */
   async status(code){ if(!isUuid(code)) return "active"; await detectSchema(); const c=COL.profiles.status; if(!c||!sb) return "active";
     try{ const {data}=await sb.from(TBL("profiles")).select(c).eq(COL.profiles.id,code).maybeSingle(); return (data&&data[c])||"active"; }catch(e){ return "active"; } },
-  async isActive(code){ return !BAD_STATUS.includes(String(await Members.status(code)).toLowerCase()); },
+  async isActive(code){ return !BAD_STATUS.includes(String(await Members.status(code)).toLowerCase()); },
+  /* deactivated until when (0 = active, null = no answer) */
+  async paused(code){ await detectSchema(); const c=COL.profiles.paused; if(!c||!sb||!isUuid(code)) return null;
+    try{ const {data,error}=await sb.from(TBL("profiles")).select(c).eq(COL.profiles.id,code).maybeSingle(); return error||!data?null:pausedMs(data[c]); }catch(e){ return null; } },
   async setStatus(code,status){
     await detectSchema(); const c=COL.profiles.status; if(!c) return false;
     const {error}=await sb.from(TBL("profiles")).update({[c]:status}).eq(COL.profiles.id,code);
@@ -2444,6 +2461,11 @@ const Social = {
 
 /* ======================= account.js ======================= */
 const Account = {
+  async pause(until){
+    try{ const {data,error}=await inTime(sb.rpc("zm_pause_account",{p_until:until?new Date(until).toISOString():null}),15000); if(error) throw error;
+      return {ok:true,until:pausedMs(data)||until||FOREVER}; }catch(e){ console.warn("[pause]",e&&e.message); return {ok:false}; }
+  },
+  async resume(){ try{ const {error}=await inTime(sb.rpc("zm_resume_account"),15000); if(error) throw error; return true; }catch(e){ console.warn("[resume]",e&&e.message); return false; } },
   /* deletes the login, profile, likes, matches, chats (database function) + the photo files */
   async deleteMine(){
     if(!sb) return {ok:false,message:"you're offline"};
@@ -2725,11 +2747,12 @@ function render(html){ Screen.innerHTML = html; }
 function saveRoute(r){ try{ if(r) localStorage.setItem("zm:route",JSON.stringify(r)); else localStorage.removeItem("zm:route"); }catch(e){} }
 function loadRoute(){ try{ return JSON.parse(localStorage.getItem("zm:route")||"null"); }catch(e){ return null; } }
 function go(name,opts){
+  if(["app","edit","interests","setup"].includes(name)&&isPaused(App.profile)) name="paused";      /* deactivated: only the "come back" screen */
   App.screen=name; opts=opts||{};
   if(name==="app") saveRoute({n:"app",tab:opts.tab||App.tab||"people"});
   else if(name==="edit"||name==="changepw") saveRoute({n:name});
   else if(name==="interests"&&!opts.setup) saveRoute({n:"interests"});
-  else if(name==="login"||name==="banned") saveRoute(null);
+  else if(name==="login"||name==="banned"||name==="paused") saveRoute(null);
   return (ROUTES[name]||ROUTES.login)(opts);
 }
 
@@ -2900,6 +2923,56 @@ function previewNewMember(){
   go("setup",{step:0});
 }
 
+/* ---------- deactivate or delete my account ---------- */
+function openAccount(){
+  if(App.preview){ toast("Not available in preview mode"); return; }
+  const s=el("div","sheet accpg"), day=n=>{ const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()+n); return d; }, iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  const OPT=[["","Until I come back"],["7","1 week"],["30","1 month"],["90","3 months"],["date","Pick a date"]]; let pickd="", date="";
+  const fact=(i,t)=>`<li>${i}<span>${t}</span></li>`;
+  s.innerHTML=`<div class="topbar line"><button class="iconbtn" id="acBack" aria-label="Back">${I.back}</button><h2 style="flex:1;font-size:18px">Your account</h2></div>
+    <div class="scroll pad">
+      <section class="acsec"><h3>Take a break</h3><p class="muted">Deactivate your account for as long as you like. Nothing is deleted.</p>
+        <ul class="acfacts">${fact(ICO_MOON,"You disappear from People, Liked You and PandaGo")}${fact(I.chat,"Your matches and chats stay. Your matches can still open your profile, but they can't message or call you")}${fact(ICO_BELL,"You get no notifications")}</ul>
+        <h4>How long?</h4><div class="chips" id="acOpt">${OPT.map(([k,t])=>`<button type="button" class="chip${k===pickd?" on":""}" data-k="${k}" aria-pressed="${k===pickd}">${t}</button>`).join("")}</div>
+        <input type="date" class="input" id="acDate" aria-label="Come back on" min="${iso(day(1))}" max="${iso(day(730))}" hidden>
+        <p class="acnote" id="acNote" aria-live="polite"></p>
+        <button class="btn" id="acOff">Deactivate account</button></section>
+      <section class="acsec"><h3>Leave for good</h3><p class="muted">Your profile, photos, likes, matches and chats are deleted right away. This can't be undone.</p>
+        <button class="btn ghost acdel" id="delBtn">${ICO_BIN}Delete account</button></section></div>`;
+  $("#frame").appendChild(s);
+  const until=()=>pickd===""?0:pickd==="date"?(date?new Date(date+"T00:00:00").getTime():NaN):day(+pickd).getTime();
+  const paint=()=>{ $$("#acOpt .chip",s).forEach(c=>{ const on=c.dataset.k===pickd; c.classList.toggle("on",on); c.setAttribute("aria-pressed",on); });
+    $("#acDate",s).hidden=pickd!=="date"; const u=until(), ok=u===0||u>Date.now()+36e5;
+    $("#acNote",s).textContent=u===0?"Log in and tap Reactivate whenever you're ready.":ok?`Your account comes back by itself on ${fmtDay(new Date(u))}. You can also come back earlier.`:"Choose the day you want to be back.";
+    $("#acOff",s).disabled=!ok; };
+  $$("#acOpt .chip",s).forEach(c=>c.onclick=()=>{ pickd=c.dataset.k; paint(); if(pickd==="date"&&!date) try{ $("#acDate",s).showPicker(); }catch(e){} });
+  $("#acDate",s).oninput=$("#acDate",s).onchange=e=>{ date=e.target.value; paint(); };
+  $("#acBack",s).onclick=()=>s.remove();
+  $("#acOff",s).onclick=async e=>{ const u=until(); if(!(u===0||u>Date.now())) return;
+    if(Call.cur){ toast("End your call first"); return; }
+    const b=e.currentTarget, me=App.me; b.disabled=true; b.textContent="Deactivating…";
+    const r=await Account.pause(u); if(App.me!==me) return;
+    if(!r.ok){ b.textContent="Deactivate account"; paint(); toast("Couldn't deactivate. Check your connection and try again.",3600); return; }
+    pauseHere(r.until); };
+  $("#delBtn",s).onclick=deleteDialog;
+  paint();
+}
+function deleteDialog(){
+  const b=modal("Delete your account?",`<p class="muted small" style="margin-bottom:12px;line-height:1.6">Your profile, photos, likes, matches and chats are deleted right away, also for the people you chatted with.${isMember()?" Your remaining Pro time ends too.":""}</p>
+    <button type="button" class="listopt" id="delSure" aria-pressed="false"><span class="tick">${I.check}</span><span>I understand this can't be undone</span></button>
+    <button class="btn danger" id="okDelAcc" style="margin-top:12px" disabled>Delete my account</button>
+    <button class="btn ghost" id="noDelAcc" style="margin-top:10px">Cancel</button>`);
+  $("#noDelAcc",b).onclick=closeModal;
+  $("#delSure",b).onclick=e=>{ const on=e.currentTarget.classList.toggle("on"); e.currentTarget.setAttribute("aria-pressed",on); $("#okDelAcc",b).disabled=!on; };
+  $("#okDelAcc",b).onclick=async()=>{
+    const btn=$("#okDelAcc",b); btn.disabled=true; btn.textContent="Deleting…";
+    const r=await Account.deleteMine();
+    if(!r.ok){ closeModal(); console.warn("[delete]",r.message); toast("Couldn't delete your account. Check your connection and try again.",4200); return; }
+    closeModal(); $$("#frame .sheet").forEach(x=>x.remove());
+    try{ Object.keys(localStorage).filter(k=>k.startsWith("zm:")&&k!=="zm:theme").forEach(k=>localStorage.removeItem(k)); }catch(e){}
+    await logout("Your account and all its data have been deleted. Goodbye.");
+  };
+}
 const isBannedProfile=p=>BAD_STATUS.includes(String((p&&p.status)||"active").toLowerCase());
 async function startSession(user){
   const code=codeOf(user);
@@ -2907,6 +2980,7 @@ async function startSession(user){
   if(isBannedProfile(p)){ go("banned"); return; }
   App.preview=false; App.me=code; App.email=user.email||"";
   Session.set(code);
+  if(isPaused(p)){ App.profile=p; keepStorage(); go("paused"); return; }
   startGuard(); startRealtime();
   keepStorage();
   Members.touch(code);                               /* last-seen update doesn't need to hold up the screen */
@@ -2942,6 +3016,40 @@ window.addEventListener("offline",paintNet);
 window.addEventListener("online",()=>{ paintNet(); if(App.me&&!App.preview&&App.screen==="app"&&!$("#frame .sheet")){ App._all=null; startRealtime(); quietSync(); if(App.tab==="people"&&!App.deck.length||App.tab==="discover") go("app",{tab:App.tab}); } });
 
 /* ------------------------- no connection on start ------------------------ */
+/* stop everything that runs for an active member and show the "come back" screen */
+function pauseHere(until){
+  clearInterval(startGuard._t); App.watchers.forEach(u=>{try{u()}catch(e){}}); App.watchers=[];
+  try{ PGLoc.stop(); LSset("zm:pgopen",""); }catch(e){}
+  closeModal(); $$("#frame .sheet").forEach(x=>x.remove()); $("#matchui").classList.remove("on"); App.openChatPid=null;
+  App.profile.pausedUntil=until; Profiles.remember(App.profile);
+  go("paused");
+}
+/* active again: start like after signing in */
+function comeBack(msg){
+  App.profile.pausedUntil=0; Profiles.remember(App.profile); profileCache.set(App.me,App.profile);
+  App.deck=[]; App._deckAt=0; App._all=null; App._socialFor=null; App._socialAt=0;
+  startGuard(); startRealtime(); Members.touch(App.me);
+  go("app",{tab:"people"}); if(msg) toast(msg,2600);
+}
+const ICO_MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.200A8.500 8.500 0 1 1 9.800 3.500a7 7 0 0 0 10.700 10.700z"/></svg>';
+const ICO_BIN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4.500h6V7M6.500 7l.8 12.500h9.400L17.500 7M10 11v5M14 11v5"/></svg>';
+ROUTES.paused = ()=>{
+  const nav=$("#nav"); if(nav) nav.classList.add("hide");
+  const p=App.profile||{}, u=p.pausedUntil||FOREVER, me=App.me;
+  render(`<div class="page"><div class="scroll pad pausedpg">
+    <span class="pz-av"><img src="${esc((p.photos&&p.photos[0])||artFor(p.code,p.name))}" alt=""><i>${ICO_MOON}</i></span>
+    <h1>Your account is deactivated</h1>
+    <p class="muted">No one new can find you${u>=FOREVER?"":` until <b>${esc(fmtDay(new Date(u)))}</b>`}. Your profile, matches and chats are kept.</p>
+    <button class="btn" id="pzOn">Reactivate account</button>
+    <button class="btn ghost" id="pzOut">Log out</button>
+    <button class="linkbtn" id="pzDel">Delete account</button></div></div>`);
+  const t=setInterval(()=>{ if(App.screen!=="paused"||App.me!==me){ clearInterval(t); return; } if(!isPaused(App.profile)){ clearInterval(t); comeBack("Your account is active again"); } },15000);
+  $("#pzOn").onclick=async e=>{ const b=e.currentTarget; b.disabled=true; b.textContent="Reactivating…";
+    const ok=await Account.resume(); if(App.me!==me||App.screen!=="paused") return;
+    if(ok) comeBack("Welcome back"); else { b.disabled=false; b.textContent="Reactivate account"; toast("Couldn't reactivate. Check your connection and try again.",3600); } };
+  $("#pzOut").onclick=()=>logout("You've been logged out. Your account stays deactivated.");
+  $("#pzDel").onclick=deleteDialog;
+};
 ROUTES.offline = ({retry})=>{
   $("#nav").classList.add("hide");
   render(`<div class="page"><div class="scroll pad" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
@@ -4367,7 +4475,7 @@ const HELP_ARTICLES=[
  ["h","Zero tolerance for harassment"],
  ["p","We do not accept harassment, abuse, stalking, threats, unwanted sexual messages or repeated contact after someone has said stop. Reports of this behaviour are treated as serious. Depending on what happened, an account can receive a warning, be suspended, or be permanently banned. A banned member cannot log back in with the same account, and serious cases can be passed on to the authorities where the law requires it."],
  ["h","Your profile privacy"],
- ["ul",["Only signed-in members can see profile photos and details. Nothing is public on the open internet.","Your email address and password are never shown to other members.","We show your area (for example “Dhanmondi, Dhaka”) and an approximate distance, never your exact address. PandaGo shows people very close to you only a distance in metres, never a point on a map.","You decide who you talk to: a chat opens only after you both like each other. Before that, someone can send one short photo note with their like. People near you on PandaGo can say hi while you have it on.","You can unmatch or block anyone at any time, and you can delete your account in Profile → Settings, which removes your profile, photos, matches and chats."]],
+ ["ul",["Only signed-in members can see profile photos and details. Nothing is public on the open internet.","Your email address and password are never shown to other members.","We show your area (for example “Dhanmondi, Dhaka”) and an approximate distance, never your exact address. PandaGo shows people very close to you only a distance in metres, never a point on a map.","You decide who you talk to: a chat opens only after you both like each other. Before that, someone can send one short photo note with their like. People near you on PandaGo can say hi while you have it on.","You can unmatch or block anyone at any time, and you can deactivate your account for a while or delete it in Profile → Deactivate or delete account. Deleting removes your profile, photos, matches and chats."]],
  ["h","Photo verification"],
  ["p","Members can earn a Photo verified badge by taking a quick selfie that is compared automatically with their profile photos. The check runs on your own device, the selfie is not uploaded or stored, and the badge helps others see that a real person is behind the profile. Read “Verifying with ID / Photo Verification” for the full details."],
  ["h","Safety tips for meeting people"],
@@ -5079,7 +5187,7 @@ const PGLoc={
     clearInterval(this.timer); this.wid=null; this.timer=null; this.fine=false; this.state="nofix"; this.armed=true;
     if(this.can()) this.start(); this.refresh();
   },
-  can(){ return !!(sb&&App.me&&!App.preview&&App.profile&&App.profile.done&&!["login","setup","banned","offline"].includes(App.screen)); },
+  can(){ return !!(sb&&App.me&&!App.preview&&App.profile&&App.profile.done&&!["login","setup","banned","offline","paused"].includes(App.screen)); },
   refresh(){ if(viewChats.near) viewChats.near(); },
   start(){
     if(this.wid!=null) return;
@@ -5723,7 +5831,7 @@ async function openChat(pid,other){
 
   const ta=$("#cText",sheet);
   /* hold a message: edit (your own text, 15 minutes) or copy */
-  const EDIT_MS=15*6e4, plain=m=>!!m&&!m.pending&&!m.failed&&!String(m.id).startsWith("tmp")&&!String(m.text).startsWith("\u2063"), canEdit=m=>plain(m)&&m.from===App.me&&Date.now()-m.at<EDIT_MS-5000;
+  const EDIT_MS=15*6e4, plain=m=>!!m&&!m.pending&&!m.failed&&!String(m.id).startsWith("tmp")&&!String(m.text).startsWith("\u2063"), canEdit=m=>!away&&plain(m)&&m.from===App.me&&Date.now()-m.at<EDIT_MS-5000;
   let editing=null;
   const msgOf=e=>{ const b=e.target.closest&&e.target.closest(".bub"); return b?list.find(x=>x.id===b.dataset.id):null; };
   const hold=e=>{ const m=msgOf(e); if(!plain(m)) return;
@@ -5745,7 +5853,13 @@ async function openChat(pid,other){
     if(!error){ m.edited=toMs(data)||m.edited; top(); return; }
     Object.assign(m,was); if(sheet.isConnected) paint(); toast(/too_late/.test(error.message||"")?"You can edit a message for 15 minutes after sending it":"Your change wasn't saved. Check your connection and try again.",3600); };
   /* PandaGo rule: after your first message you can't send another until they reply (they have 3 days) */
+  let away=isPaused(other);
   const gate=()=>{
+    let off=$("#offGate",sheet);
+    if(away){ if(editing) editEnd();
+      if(!off){ off=el("div","pggate"); off.id="offGate"; off.textContent=`${other.name} has deactivated their account for now. You can write again when they're back.`; $(".composer",sheet).before(off); }
+      ta.readOnly=true; ["#cSend","#cMic","#cCall"].forEach(k=>$(k,sheet).disabled=true); ta.placeholder="Not available right now"; return; }
+    if(off){ off.remove(); ta.readOnly=false; ["#cSend","#cMic","#cCall"].forEach(k=>$(k,sheet).disabled=false); ta.placeholder="Message "+other.name; }
     if(!(mm&&mm.pg)) return;
     const real=list.filter(x=>!parseRx(x.text)&&!parseUn(x.text));
     const mine=real.filter(x=>x.from===App.me&&!parseNote(x.text)), theirs=real.filter(x=>x.from!==App.me);
@@ -5761,6 +5875,7 @@ async function openChat(pid,other){
     ta.readOnly=locked; $("#cSend",sheet).disabled=locked; $("#cMic",sheet).disabled=locked; $("#cCall",sheet).disabled=locked;
     ta.placeholder=locked?"Waiting for their reply…":"Message "+other.name;
   };
+  if(isUuid(other.code)&&!App.preview) Members.paused(other.code).then(v=>{ if(v===null||!sheet.isConnected) return; other.pausedUntil=v; const was=away; away=isPaused(other); if(was!==away) gate(); });
   gate(); pull();                                            /* the screen is usable while this loads; the timer above tries again */
   ta.addEventListener("input",()=>{ ta.style.height="auto"; ta.style.height=Math.min(ta.scrollHeight,110)+"px"; });
   /* the bubble shows at once; messages leave one after the other, so the order never changes */
@@ -5769,7 +5884,8 @@ async function openChat(pid,other){
     const {data,error}=await Chat.send(pid,App.me,m.text,other.code).catch(e=>({error:e||{}}));
     if(!error){ if(data){ settle(m,data); const x=App.matches.find(k=>k.id===pid||k.members.includes(other.code)); if(x&&data.at>=(x.lastAt||0)){ x.lastMsg=data.text; x.lastAt=data.at; x.lastFrom=App.me; } } else m.pending=false;
       sortList(); if(sheet.isConnected){ paint(); markRead(pid); gate(); } return; }
-    const e=error.message||"", rule=/pandago_wait/.test(e)?"Wait for their reply before sending another message":/blocked/.test(e)?"You can't message this person":/row-level|policy|foreign key/i.test(e)?"This chat is closed":"";
+    const e=error.message||"", rule=/^paused/.test(e)?`${other.name} has deactivated their account for now`:/pandago_wait/.test(e)?"Wait for their reply before sending another message":/blocked/.test(e)?"You can't message this person":/row-level|policy|foreign key/i.test(e)?"This chat is closed":"";
+    if(/^paused/.test(e)) away=true;
     if(rule){ list=list.filter(x=>x!==m); if(!ta.value) ta.value=m.text; } else { m.pending=false; m.failed=true; }
     if(sheet.isConnected){ paint(); gate(); }
     toast(rule||(sheet.isConnected?"Message not sent. Tap it to try again.":`Your message to ${other.name} wasn't sent.`),3800);
@@ -5853,7 +5969,7 @@ async function viewProfile(root){
         ${row("installBtn",ICO_INSTALL,"Install app","","","hide")}
         <button class="pf-row" id="supBtn"><span class="pf-ico">${I.chat}</span><span class="tx"><b>Support<i class="sup-dot hide" id="supDot"></i></b></span><span id="supBadge">${SUP.badgeHTML()}</span>${chev}</button></div>
       <div class="pf-sec"><button class="pf-row" id="outBtn"><span class="pf-ico">${I.out}</span><span class="tx"><b>Log out</b></span></button>
-        <button class="pf-row" id="delBtn"><span class="pf-ico bad">${I.x}</span><span class="tx"><b style="color:var(--alert)">Delete account</b></span></button></div>
+        ${row("accBtn",ICO_MOON,"Deactivate or delete account")}</div>
       <p class="tiny muted" style="text-align:center">Zooians Match ${APP_VERSION}</p>
     </div>`;
   setTimeout(()=>{ const r=$("#pcBar"); if(r) r.style.strokeDashoffset=C*(1-pct/100); },60);
@@ -5881,21 +5997,7 @@ async function viewProfile(root){
     <button class="btn danger" id="okOut">Log out</button><button class="btn ghost" id="noOut" style="margin-top:10px">Stay</button>`);
     $("#okOut",b).onclick=()=>{closeModal();logout()}; $("#noOut",b).onclick=closeModal; };
   $("#helpBtn").onclick=openHelpCenter;
-  $("#delBtn").onclick=()=>{
-    if(App.preview){ toast("Not available in preview mode"); return; }
-    const b=modal("Delete your account?",`<p class="muted small" style="margin-bottom:14px;line-height:1.6">This permanently deletes your profile, photos, likes, matches and chats. Nothing about you stays in the app, and it can't be undone.</p>
-      <button class="btn danger" id="okDelAcc">Yes, delete everything</button>
-      <button class="btn ghost" id="noDelAcc" style="margin-top:10px">Cancel</button>`);
-    $("#noDelAcc",b).onclick=closeModal;
-    $("#okDelAcc",b).onclick=async()=>{
-      const btn=$("#okDelAcc",b); btn.disabled=true; btn.textContent="Deleting…";
-      const r=await Account.deleteMine();
-      if(!r.ok){ closeModal(); toast("Couldn't delete: "+r.message,5200); return; }
-      closeModal();
-      try{ Object.keys(localStorage).filter(k=>k.startsWith("zm:")&&k!=="zm:theme").forEach(k=>localStorage.removeItem(k)); }catch(e){}
-      await logout("Your account and all its data have been deleted. Goodbye.");
-    };
-  };
+  $("#accBtn").onclick=openAccount;
   $("#themeBtn").onclick=()=>{
     const order=["auto","light","dark"]; const cur=LSget("zm:theme")||"auto";
     const next=order[(order.indexOf(cur)+1)%3];
@@ -6239,7 +6341,9 @@ async function boot(){
     if(saved){
       Profiles.mine(saved.code).then(f=>{
         if(!f||App.me!==f.code) return;
-        if(isBannedProfile(f)){ startGuard.kick(); return; }
+        if(isBannedProfile(f)){ startGuard.kick?startGuard.kick():go("banned"); return; }
+        if(isPaused(f)){ App.profile=f; if(App.screen!=="paused") pauseHere(f.pausedUntil); return; }
+        if(App.screen==="paused"){ App.profile=f; comeBack(); return; }            /* reactivated on another phone */
         const was=isMember(); App.profile=f; profileCache.set(f.code,f);
         if(was!==isMember()&&App.screen==="app"&&!$("#frame .sheet")) go("app",{tab:App.tab});
       }).catch(()=>{});
@@ -6250,6 +6354,7 @@ async function boot(){
     if(!isBannedProfile(p)){
       const code=codeOf(s.user);
       App.me=code; App.email=s.user.email||""; App.preview=false;
+      if(isPaused(p)){ App.profile=p; setTimeout(done,Math.max(0,SPLASH_MS-performance.now())); go("paused"); if(publicHelpId) openHelpCenter(publicHelpId); return; }
       Members.touch(code);
       App.profile=p||blankProfile(code);
       setTimeout(done,Math.max(0,SPLASH_MS-performance.now()));
@@ -6281,7 +6386,7 @@ async function boot(){
 /* live updates: new messages (unread badge + inbox order), new likes, new matches */
 function startRealtime(){
   App.watchers.forEach(u=>{try{u()}catch(e){}}); App.watchers=[];
-  const me=App.me; if(!me||App.preview) return;
+  const me=App.me; if(!me||App.preview||isPaused(App.profile)) return;
   if(sb) App.watchers.push(Call.watch(me));                      /* incoming audio calls */
   const onList=()=>App.screen==="app"&&!$("#frame .sheet");
   let syncing=false;
@@ -6339,7 +6444,7 @@ function startRealtime(){
 
 /* a disabled member loses access within a minute, even mid-session */
 function startGuard(){
-  clearInterval(startGuard._t);
+  clearInterval(startGuard._t); if(isPaused(App.profile)) return;
   startGuard.kick=()=>{
     clearInterval(startGuard._t);
     App.watchers.forEach(u=>{try{u()}catch(e){}}); App.watchers=[];
@@ -6352,6 +6457,8 @@ function startGuard(){
     if(!App.me || App.preview || document.hidden) return;
     const me=App.me, ok=await Members.isActive(me); if(App.me!==me) return;
     if(!ok){ startGuard.kick(); return; }
+    const pz=await Members.paused(me); if(App.me!==me||!App.profile) return;
+    if(pz>Date.now()){ if(App.screen!=="paused") pauseHere(pz); return; }                 /* deactivated on another phone */
     if(Date.now()-(startGuard._seen||0)>180000){ startGuard._seen=Date.now(); Members.touch(me); }
   };
   startGuard._check=check;
