@@ -855,15 +855,22 @@ img[data-face]{object-fit:cover;object-position:50% 22%}
 /* ================= bottom nav ================= */
 #nav{position:relative;display:flex;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(18px);
   border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);flex:none;z-index:20}
-#nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 8px;color:var(--ink-3);font-size:10.5px;font-weight:700;position:relative;transition:color .16s}
-#nav .navav{width:26px;height:26px;border-radius:50%;object-fit:cover;border:2px solid transparent;transition:transform .2s var(--ease),border-color .2s}
-#nav button.on .navav{border-color:var(--ink);transform:translateY(-2px)}
+#nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 0 8px;color:var(--ink-3);font-size:11px;font-weight:600;position:relative;transition:color .16s}
+#nav .navav{width:26px;height:26px;border-radius:50%;object-fit:cover;box-sizing:border-box;box-shadow:0 0 0 1px var(--line)}
+#nav button.on .navav{padding:1.5px;border:2px solid transparent;background:linear-gradient(var(--paper),var(--paper)) padding-box,linear-gradient(135deg,var(--pink),var(--accent)) border-box;box-shadow:none}
 html,body{overscroll-behavior-y:none}
-#nav button svg{width:23px;height:23px;transition:transform .2s var(--ease)}
-#nav button.on{color:var(--ink)}
-#nav button.on svg{transform:translateY(-2px)}
-#nav button.on::after{content:"";position:absolute;top:2px;width:22px;height:3px;border-radius:99px;background:var(--accent)}
-.badge{position:absolute;top:4px;right:calc(50% - 20px);min-width:17px;height:17px;padding:0 5px;border-radius:99px;background:var(--pink);color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center;box-shadow:0 0 0 2px var(--paper)}
+#nav button svg{width:26px;height:26px;overflow:visible}
+#nav svg .b,#nav svg .s{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#nav svg .d{fill:currentColor}
+#nav button.on{color:var(--ink);font-weight:700}
+#nav button.on svg .b{fill:url(#navg);stroke:url(#navg)}
+#nav button.on svg .s{stroke:var(--pink);opacity:.55}
+#nav button.on svg .k{fill:var(--paper)}
+#nav button.on svg,#nav button.on .navav{animation:navpop .28s var(--ease)}
+#nav button:active svg,#nav button:active .navav{transform:scale(.9)}
+@keyframes navpop{from{transform:scale(.8)}60%{transform:scale(1.08)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){#nav button.on svg,#nav button.on .navav{animation:none}}
+.badge{position:absolute;top:2px;right:calc(50% - 24px);min-width:17px;height:17px;padding:0 5px;border-radius:99px;background:var(--pink);color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center;box-shadow:0 0 0 2px var(--paper)}
 
 /* ================= liked you ================= */
 .likerow{display:flex;align-items:center;gap:13px;padding:12px 18px;border-bottom:1px solid var(--line)}
@@ -1496,6 +1503,7 @@ code.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var
 
 <div id="frame">
   <div id="screen"></div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="navg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--pink)"/><stop offset="1" style="stop-color:var(--accent)"/></linearGradient></defs></svg>
   <nav id="nav" class="hide"></nav>
 </div>
 
@@ -1718,7 +1726,7 @@ const PHOTO_MAX_JPEG  = 120 * 1024;  // older iPhones that can't write WebP send
 
 const SHOW_SAMPLE_PROFILES = false;  // fake demo people (they can't be liked in a real database)
 const SHOW_PREVIEW_BUTTON  = false;  // builder shortcut on the login screen
-const APP_VERSION = "1.1.4";
+const APP_VERSION = "1.1.5";
 const ALLOW_TEMP_MAIL = false;     // fallback only. The real switch lives in Supabase: select public.set_temp_mail(true/false);
 const MEMBERSHIP_URL = "https://jointhezoogc.vercel.app/";
 const SUPPORT_URL    = "https://wa.me/message/F2JDXVCG2XHBI1";
@@ -2461,21 +2469,33 @@ function distKm(a,b){
   const h=Math.sin(dLat/2)**2+Math.cos(rad(x[0]))*Math.cos(rad(y[0]))*Math.sin(dLng/2)**2;
   return Math.round(2*R*Math.asin(Math.sqrt(h)));
 }
+/* only a name that is really true: inside the area (2.5 km) or the city (7 km). Otherwise nothing. */
 function nearestPlace(lat,lng){
-  let best=null,bd=1e9;
-  for(const [k,[a,b]] of Object.entries(LOC_COORDS)){ const d=(a-lat)**2+(b-lng)**2; if(d<bd){bd=d;best=k} }
-  if(bd<0.12) return HUBS.includes(best)?best+", Dhaka":best;
-  return `Near ${lat.toFixed(2)}, ${lng.toFixed(2)}`;
+  let best="",bd=1e9;
+  for(const [k,[a,b]] of Object.entries(LOC_COORDS)){ const city=k==="Dhaka"||CITIES_FAR.includes(k), d=geoM(a,b,lat,lng);
+    if(d<=(city?7000:2500)&&d+(city?20000:0)<bd){ bd=d+(city?20000:0); best=k; } }
+  return HUBS.includes(best)?best+", Dhaka":best;
 }
+const CITIES_FAR=["Chattogram","Sylhet","Rajshahi","Khulna","Barishal","Rangpur","Mymensingh"];
+/* real area name for a spot, remembered while you stay within 400 m of it */
+const PlaceName={
+  busy:null,
+  saved(lat,lng){ try{ const x=JSON.parse(LSget("zm:place")||"null"); return x&&x.name&&geoM(x.lat,x.lng,lat,lng)<400?x.name:""; }catch(e){ return ""; } },
+  async get(lat,lng){
+    const old=this.saved(lat,lng); if(old) return old;
+    if(this.busy) return this.busy;
+    this.busy=reverseGeocode(lat,lng).then(n=>{ if(n) LSset("zm:place",JSON.stringify({lat,lng,name:n})); return n||""; }).finally(()=>{ this.busy=null; });
+    return this.busy; }
+};
 async function reverseGeocode(lat,lng){
   try{
     const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(),7000);
-    const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&addressdetails=1&lat=${lat}&lon=${lng}`,
+    const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&addressdetails=1&lat=${(+lat).toFixed(3)}&lon=${(+lng).toFixed(3)}`,
       {signal:ctl.signal,headers:{"Accept-Language":"en"}});
     clearTimeout(t); if(!r.ok) return null;
     const j=await r.json(), a=j.address||{};
     const area=a.suburb||a.neighbourhood||a.quarter||a.city_district||a.town||a.village;
-    const city=a.city||a.state_district||a.county||a.state;
+    const city=a.city||a.town||a.state_district||a.county||a.state;
     const parts=[area,city].filter(Boolean).filter((v,i,arr)=>arr.indexOf(v)===i);
     return parts.length?parts.join(", "):null;
   }catch(e){ return null; }
@@ -2764,7 +2784,7 @@ async function startSession(user){
   else { go("app",{tab:"people"}); }
 }
 
-async function logout(msg){ SUP.unread=false; SUP.open=false; SUP.active=false; try{ PGLoc.stop(); LSset("zm:pgopen",""); }catch(e){}
+async function logout(msg){ SUP.unread=false; SUP.open=false; SUP.active=false; try{ PGLoc.stop(); LSset("zm:pgopen",""); localStorage.removeItem("zm:lastpos"); localStorage.removeItem("zm:place"); }catch(e){}
   const wasPreview=App.preview, code=App.me;
   App.watchers.forEach(u=>{try{u()}catch(e){}}); App.watchers=[];
   clearInterval(startGuard._t);
@@ -3032,6 +3052,7 @@ function setupLocation(body,d){
       st.textContent="Found you — finding the area name…";
       const name=await reverseGeocode(lat,lng);
       const label=name||nearestPlace(lat,lng);
+      if(!label){ st.textContent="Found you, but couldn't get the area name. Try again, or type your area below."; btn.disabled=false; return; }
       setLoc(label,"gps",[lat,lng]);
       const acc=pos.coords.accuracy;
       st.textContent="Located: "+label+(acc?` (±${acc>1000?(acc/1000).toFixed(1)+" km":Math.round(acc)+" m"})`:"");
@@ -3184,8 +3205,18 @@ ROUTES.interests = ({setup})=>{
 /* ==========================================================================
    MAIN APP SHELL
    ========================================================================== */
-const TABS=[{k:"profile",l:"Profile",i:I.user},{k:"discover",l:"Discover",i:I.compass},{k:"people",l:"People",i:I.people},
-            {k:"liked",l:"Liked You",i:I.heart},{k:"chats",l:"Chats",i:I.chat}];
+/* bottom menu icons, one family: thin rounded lines at rest, filled with the logo colours when open.
+   .s = line, .d = small solid detail, .b = body that fills, .k = detail cut out of the filled body */
+const navIc=h=>`<svg viewBox="0 0 24 24" aria-hidden="true">${h}</svg>`;
+const NAVI={
+  user:navIc('<circle class="b" cx="12" cy="7.9" r="4.1"/><path class="b" d="M4.3 20.4c.5-3.9 3.7-6.1 7.7-6.1s7.2 2.2 7.7 6.1z"/>'),
+  discover:navIc('<circle class="b" cx="12" cy="12" r="9.1"/><path class="d k" d="M16.2 7.8l-2.1 5.4a1.6 1.6 0 01-.9.9l-5.4 2.1 2.1-5.4a1.6 1.6 0 01.9-.9z"/>'),
+  people:navIc('<path class="s" d="M5.1 5.9l-.7.2a2.7 2.7 0 00-1.9 3.3l2 7.5a2.7 2.7 0 00.8 1.3"/><rect class="b" x="7.9" y="3" width="13.2" height="18" rx="3.7"/><circle class="d k" cx="14.5" cy="9.5" r="2.25"/><path class="d k" d="M10.7 16.9c.2-2.2 1.8-3.5 3.8-3.5s3.6 1.3 3.8 3.5z"/>'),
+  liked:navIc('<path class="b" d="M12 20.6l-1.3-1.15C6 15.2 2.9 12.4 2.9 8.9c0-2.85 2.2-5.05 5-5.05 1.6 0 3.1.75 4.1 1.95 1-1.2 2.5-1.95 4.1-1.95 2.8 0 5 2.2 5 5.05 0 3.5-3.1 6.3-7.8 10.55z"/>'),
+  chats:navIc('<path class="b" d="M12 3.3c5.1 0 9.2 3.6 9.2 8.1s-4.1 8.1-9.2 8.1c-1 0-2-.14-2.9-.4l-4 1.6c-.6.2-1.1-.3-.9-.9l1-3.2c-1.5-1.4-2.4-3.2-2.4-5.2 0-4.5 4.1-8.1 9.2-8.1z"/><circle class="d k" cx="8.2" cy="11.5" r="1.2"/><circle class="d k" cx="12" cy="11.5" r="1.2"/><circle class="d k" cx="15.8" cy="11.5" r="1.2"/>')
+};
+const TABS=[{k:"profile",l:"Profile",i:NAVI.user},{k:"discover",l:"Discover",i:NAVI.discover},{k:"people",l:"People",i:NAVI.people},
+            {k:"liked",l:"Liked You",i:NAVI.liked},{k:"chats",l:"Chats",i:NAVI.chats}];
 
 /* ask for likes, matches and limits without touching the screen, then update only what changed */
 async function quietSync(){
@@ -4896,7 +4927,7 @@ const PGLoc={
     this.fine=false;
     const got=(p,fine)=>{ if(fine) this.fine=true; else if(this.fine) return;
       this.pos={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy||0,speed:p.coords.speed};
-      LSset("zm:lastpos",JSON.stringify({lat:this.pos.lat,lng:this.pos.lng}));
+      LSset("zm:lastpos",JSON.stringify({lat:this.pos.lat,lng:this.pos.lng,acc:this.pos.acc,t:Date.now()}));
       this.granted();
       if(this.state!=="setup") this.state="ok";
       this.tick(!this.sent);
@@ -5021,7 +5052,7 @@ async function pgBlockedProfilesDialog(){
   };
   paint();
 }
-const pgLastPos=()=>{ try{ const x=JSON.parse(LSget("zm:lastpos")||"null"); return x&&isFinite(x.lat)&&isFinite(x.lng)?x:null; }catch(e){ return null; } };
+const pgLastPos=()=>{ try{ const x=JSON.parse(LSget("zm:lastpos")||"null"); return x&&isFinite(x.lat)&&isFinite(x.lng)&&Date.now()-(x.t||0)<600000?x:null;      /* older than 10 minutes: you may be somewhere else by now */ }catch(e){ return null; } };
 /* ------------------------------ thread ----------------------------------- */
 let threadUnsub=null;
 const parseRx=t=>{ const m=/^\u2063rx:(.+)$/.exec(t||""); return m?m[1]:null; };
@@ -6280,11 +6311,13 @@ function pgIntroSat(box,getPos,getGeo,isClosed,done){
   const Z0=again?14.3:8.1, ZA=14.35, ZB=14.6, Z1=18.35;
   const T1=again?0:2500, T2=again?250:900, T3=2000, END=T1+T2+T3;
   const zoomAt=t=>t<T1?mix(Z0,ZA,eio(t/T1)):t<T1+T2?mix(ZA,ZB,(t-T1)/T2):mix(ZB,Z1,eio(Math.min(1,(t-T1-T2)/T3)));
-  let t=0,last=0,landed=false,place="",phase="";
+  let t=0,last=0,landed=false,place="",phase="",at=null;
   const say=(k,h)=>{ if(phase===k) return; phase=k; lab.style.opacity=0; setTimeout(()=>{ lab.innerHTML=h; lab.style.opacity=1; },180); };
   const frame=n=>{
     if(ended) return;
     if(!box.isConnected||(isClosed&&isClosed())){ finish(); return; }
+    const now=getPos&&getPos();                                /* a better fix says you are somewhere else: don't land on the wrong spot */
+    if(now&&at&&geoM(now.lat,now.lng,at.lat,at.lng)>Math.max(400,at.acc||0)){ finish(); return; }
     const dt=last?Math.min(50,n-last):16; last=n;
     const Z=zoomAt(t), need=levels.find(l=>l.z<=Z+.9&&l.z>Z-1.1&&!l.ok&&l.left>0);
     t+=dt*(need?.3:1);                                         /* photo still on its way: glide slower instead of showing a blur */
@@ -6298,7 +6331,7 @@ function pgIntroSat(box,getPos,getGeo,isClosed,done){
       g.setTransform(dpr,0,0,dpr,W/2*dpr,cy*dpr); g.rotate(rot); g.scale(s,s); g.globalAlpha=a; g.drawImage(L.c,-L.ox,-L.oy); }
     g.globalAlpha=1;
     air.style.opacity=again?0:(Math.max(0,1-(z-8)/4.5)*.34).toFixed(3);
-    if(!landed){ if(t<T1*.72) say("a","Finding where you are"); else if(t<T1+T2+T3*.35) say("b",place?`Around you<b>${esc(place)}</b>`:"Around you"); else if(t<END) say("c","Zooming in to you"); }
+    if(!landed){ if(t<T1*.72) say("a","Finding where you are"); else if(t<T1+T2+T3*.35) say("b"+place,place?`Around you<b>${esc(place)}</b>`:"Around you"); else if(t<END) say("c","Zooming in to you"); }
     if(t>=END&&!landed){ landed=true; pgIntroSat._seen=App.me; box.classList.add("land"); say("d","<b>You're here</b>"); buzz(18); setTimeout(finish,1150); }
     raf=requestAnimationFrame(frame);
   };
@@ -6308,7 +6341,9 @@ function pgIntroSat(box,getPos,getGeo,isClosed,done){
     if(ended||(isClosed&&isClosed())){ clearInterval(wait); finish(); return; }
     const p=getPos&&getPos(), geo=getGeo&&getGeo();
     if(!started){
-      if(p&&isFinite(p.lat)&&isFinite(p.lng)){ started=Date.now(); const near=nearestPlace(p.lat,p.lng); place=/^Near /.test(near)?"":near; load(p); }
+      if(p&&isFinite(p.lat)&&isFinite(p.lng)&&(p.acc||0)<=2000){ started=Date.now(); at={lat:p.lat,lng:p.lng,acc:p.acc||0}; load(p);
+        place=PlaceName.saved(p.lat,p.lng); if(!place) PlaceName.get(p.lat,p.lng).then(x=>{ place=x; }); }
+      else if(p&&(p.acc||0)>2000&&Date.now()-t0>5000){ clearInterval(wait); finish(); }      /* only a rough guess of the area: no landing */
       else if(geo==="denied"||geo==="gpsoff"||Date.now()-t0>9000){ clearInterval(wait); finish(); }
       return; }
     if(levels[0].ok){ clearInterval(wait); raf=requestAnimationFrame(frame); }
@@ -6576,14 +6611,15 @@ st.mk=L.marker([c.lat,c.lng],{
     iconAnchor:[32,32]
   }),
   interactive:false,
-  zIndexOffset:1000
+  zIndexOffset:1000,
+  opacity:(st.pos||PGLoc.pos||lp)?1:0
 }).addTo(st.map);
     setTimeout(()=>st.map&&st.map.invalidateSize(),60);
     setTimeout(()=>st.map&&st.map.invalidateSize(),2000);   /* after the pop-in animation settles */
   };
   const follow=()=>{
     if(!st.map||!st.pos||!st.mk) return; const ll=[st.pos.lat,st.pos.lng], z=st.moving?17:18;
-    st.mk.setLatLng(ll);
+    st.mk.setLatLng(ll); st.mk.setOpacity(1);
     const car=st.mk.getElement();
     if(st.moving){ st.trail.addLatLng(ll); const tr=st.trail.getLatLngs(); if(tr.length>60) st.trail.setLatLngs(tr.slice(-60)); }
     else if(st.trail.getLatLngs().length) st.trail.setLatLngs([]);
@@ -6601,7 +6637,7 @@ st.mk=L.marker([c.lat,c.lng],{
     if(st.last){ const dE=(c.longitude-st.last.lng)*Math.cos(c.latitude*Math.PI/180);
       if(Math.abs(dE)>1e-6) st.flip=dE>0; }                       /* the car faces left by default; flip when heading right */
     st.last={lat:c.latitude,lng:c.longitude,t}; st.pos={lat:c.latitude,lng:c.longitude,acc:c.accuracy||0,t};
-    LSset("zm:lastpos",JSON.stringify({lat:c.latitude,lng:c.longitude})); PGLoc.granted();
+    LSset("zm:lastpos",JSON.stringify({lat:c.latitude,lng:c.longitude,acc:c.accuracy||0,t:Date.now()})); PGLoc.granted();
     st.speed=st.speed*.55+(sp||0)*.45;
     if(st.speed>1.8){ st.fast++; st.slow=0; } else if(st.speed<.9){ st.slow++; st.fast=0; }
     if(st.fast>=2) st.moving=true; if(st.slow>=4) st.moving=false;
@@ -6788,7 +6824,10 @@ const Push={
     await this.sync();
     if(App.preview||LSget("zm:pushAsked")) return;
     const st=await this.state(); if(st!=="off"&&st!=="ios-install") return;
-    setTimeout(()=>{ if(App.me&&App.screen==="app"&&!$("#modalRoot").innerHTML) openPushAsk(st); },6000);
+    /* only on a quiet tab: never on top of PandaGo, a chat, a call or the match screen. Busy now = look again a little later */
+    const ask=()=>{ if(!App.me||LSget("zm:pushAsked")) return;
+      if(App.screen==="app"&&!$("#modalRoot").innerHTML&&!$("#frame .sheet")&&!$("#matchui.on")&&!$("#callui.on")) openPushAsk(st); else setTimeout(ask,5000); };
+    setTimeout(ask,6000);
   }
 };
 
