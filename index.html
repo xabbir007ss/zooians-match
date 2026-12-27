@@ -1747,7 +1747,7 @@ const PHOTO_MAX_JPEG  = 120 * 1024;  // older iPhones that can't write WebP send
 
 const SHOW_SAMPLE_PROFILES = false;  // fake demo people (they can't be liked in a real database)
 const SHOW_PREVIEW_BUTTON  = false;  // builder shortcut on the login screen
-const APP_VERSION = "1.1.7";
+const APP_VERSION = "1.1.9";
 const ALLOW_TEMP_MAIL = false;     // fallback only. The real switch lives in Supabase: select public.set_temp_mail(true/false);
 const MEMBERSHIP_URL = "https://jointhezoogc.vercel.app/";
 const SUPPORT_URL    = "https://wa.me/message/F2JDXVCG2XHBI1";
@@ -4765,7 +4765,7 @@ async function viewChats(root){
       const hasTop=D.waitN||D.rows.some(r=>!r.m.lastMsg&&!r.m.pg);
       if(convo.length) list.innerHTML='<p class="muted small" style="padding:28px;text-align:center">No chats found.</p>';
       else if(pg){ list.innerHTML=`<div class="chempty"><h2>No PandaGo chats yet</h2><p class="muted small">Say hi to someone near you and the chat shows up here.</p><button class="btn sm" id="chGo">Open PandaGo</button></div>`;
-        q("#chGo").onclick=openPandaGo; }
+        q("#chGo").onclick=()=>openPandaGo({direct:true}); }
       else if(hasTop) list.innerHTML='<p class="muted small" style="padding:28px;text-align:center">No conversations yet. Say hi to a new match!</p>';
       else { list.innerHTML=`<div class="chempty"><div style="width:220px;margin:0 auto;position:relative;height:120px" class="pandas">
           <div class="p m">${pandaSVG("m")}</div><div class="p f">${pandaSVG("f")}</div></div>
@@ -4835,7 +4835,7 @@ const PG_SIL={
 const pgSilhouette=()=>PG_SIL[(App.profile&&App.profile.gender)==="Female"?"Male":"Female"];
 
 /* read-only: who is near my last PandaGo position (this does NOT publish my location) */
-const PG_KEEP_MS=45000;
+const PG_KEEP_MS=90000;
 async function pgIngest(rows){
   App.pgSeen=App.pgSeen||new Map();
   const want=(App.profile&&App.profile.gender)==="Female"?"Male":"Female", nowT=Date.now();
@@ -4845,11 +4845,10 @@ async function pgIngest(rows){
   for(const r of rows){
     if(blocked.has(r.user_id)) continue;
     const p=await profileOf(r.user_id);
-    if(p&&p.done&&p.gender===want) App.pgSeen.set(r.user_id,{p,d:r.dist_m,t:nowT});
+    if(p&&p.done&&p.gender===want) App.pgSeen.set(r.user_id,{p,d:r.dist_m,a:!!r.approx,t:nowT});
   }
   for(const [k,v] of Array.from(App.pgSeen)) if(blocked.has(k)||nowT-v.t>PG_KEEP_MS) App.pgSeen.delete(k);
-  const matched=new Set((App.matches||[]).flatMap(m=>m.members||[]));
-  App.pgNear=Array.from(App.pgSeen.values()).filter(v=>!matched.has(v.p.code)).map(v=>({p:v.p,d:v.d})).sort((a,b)=>a.d-b.d);
+  App.pgNear=Array.from(App.pgSeen.values()).map(v=>({p:v.p,d:v.d,a:v.a})).sort((a,b)=>a.d-b.d);
   return App.pgNear;
 }
 async function pgNearLoad(){
@@ -4868,7 +4867,7 @@ function pgNearHTML(list){
 
   const real=shown.map(it=>{
     const ph=(it.p.photos&&it.p.photos[0])||"";
-    return `<div class="nmt pgc" data-pgopen="1"><div class="ph pgph"><img data-face="${ph}" src="${ph||img(it.p)}" alt=""><b class="dist">${it.d} m</b></div><span>${esc((it.p.name||"").split(" ")[0])}</span></div>`;
+    return `<div class="nmt pgc" data-pgopen="1"><div class="ph pgph"><img data-face="${ph}" src="${ph||img(it.p)}" alt=""><b class="dist">${pgDist(it)}</b></div><span>${esc((it.p.name||"").split(" ")[0])}</span></div>`;
   }).join("");
 
   let slots="";
@@ -4883,7 +4882,7 @@ function pgNearHTML(list){
     <div class="nmrow pgrow">${logoBox}${real}${slots}</div>${PGLoc.note()}</div>`;
 }
 function wirePgNear(box){
-  $$("[data-pgopen],#pgSee",box).forEach(n=>n.onclick=()=>openPandaGo());   /* opens straight away, over whatever screen you are on */
+  $$("[data-pgopen],#pgSee",box).forEach(n=>n.onclick=()=>openPandaGo({direct:true}));   /* from the inbox: straight to the map, no fly-in */
   $$("[data-pgloc]",box).forEach(n=>n.onclick=()=>pgAskLocation(()=>PGLoc.restart()));
 }
 /* ---------------- PandaGo location (works app-wide while the app is open) ---------------- */
@@ -4939,15 +4938,17 @@ const PGLoc={
     clearInterval(this.timer); this.wid=null; this.timer=null; this.fine=false; this.state="nofix"; this.armed=true;
     if(this.can()) this.start(); this.refresh();
   },
-  can(){ return !!(sb&&App.me&&!App.preview&&App.profile&&App.screen==="app"); },
+  can(){ return !!(sb&&App.me&&!App.preview&&App.profile&&App.profile.done&&!["login","setup","banned","offline"].includes(App.screen)); },
   refresh(){ if(viewChats.near) viewChats.near(); },
   start(){
     if(this.wid!=null) return;
     if(!navigator.geolocation){ this.state="unsupported"; this.refresh(); return; }
-    this.state="nofix";
+    this.state=this.pos?"ok":"nofix"; this.seen=Date.now();
     this.fine=false;
     const got=(p,fine)=>{ if(fine) this.fine=true; else if(this.fine) return;
-      this.pos={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy||0,speed:p.coords.speed};
+      this.seen=Date.now();
+      const nu={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy||0,speed:p.coords.speed,t:Date.now()};
+      if(pgBetter(this.pos,nu)) this.pos=nu;
       LSset("zm:lastpos",JSON.stringify({lat:this.pos.lat,lng:this.pos.lng,acc:this.pos.acc,t:Date.now()}));
       this.granted();
       if(this.state!=="setup") this.state="ok";
@@ -4956,14 +4957,16 @@ const PGLoc={
     this.lo=false; const wErr=e=>{ if(e&&e.code===1) this.state="denied"; else if(e&&e.code===2&&!this.pos&&this.lo) this.state="gpsoff"; else { if(this.wid!=null&&!this.lo){ this.lo=true; navigator.geolocation.clearWatch(this.wid); this.wid=navigator.geolocation.watchPosition(p=>got(p,true),wErr,{enableHighAccuracy:false,maximumAge:60000,timeout:30000}); } if(!this.pos&&this.state!=="gpsoff") this.state="nofix"; } this.refresh(); };
     this.wid=navigator.geolocation.watchPosition(p=>got(p,true),wErr,
     {enableHighAccuracy:true,maximumAge:5000,timeout:20000});
-    navigator.geolocation.getCurrentPosition(p=>got(p,false),()=>{},{enableHighAccuracy:false,maximumAge:300000,timeout:12000});   /* quick coarse fix while GPS warms up */
+    navigator.geolocation.getCurrentPosition(p=>got(p,false),()=>{},{enableHighAccuracy:false,maximumAge:60000,timeout:12000});   /* quick coarse fix while GPS warms up */
     this.timer=setInterval(()=>this.tick(false),7000);
   },
-  stop(){
+  /* keep = the app only went to the background: the server forgets the spot by itself after 3 minutes */
+  stop(keep){
     if(this.wid!=null&&navigator.geolocation) navigator.geolocation.clearWatch(this.wid);
     clearInterval(this.timer); this.wid=null; this.timer=null;
-    if(this.sent&&sb&&!$("#pgui")) sb.rpc("zm_pandago_stop").then(()=>{},()=>{});
-    this.sent=false; this.pos=null; this.state="idle"; App.pgNear=[]; App.pgSeen=new Map();
+    if(!keep&&this.sent&&sb&&!$("#pgui")) sb.rpc("zm_pandago_stop").then(()=>{},()=>{});
+    if(!keep){ this.sent=false; App.pgNear=[]; App.pgSeen=new Map(); }
+    this.pos=null; this.state="idle";
   },
   async tick(force){
     if(!this.pos||this.busy||!this.can()) return;
@@ -4974,10 +4977,8 @@ const PGLoc={
     if(this.pos.acc>PG_ACC_MAX) return;
     this.busy=true; this.last=Date.now();
     try{
-      const a=await sb.rpc("zm_pandago_ping",{p_lat:this.pos.lat,p_lng:this.pos.lng,p_speed:this.pos.speed});
-      if(a.error) throw a.error;
+      await pgSync(this.pos,this.pos.speed);
       this.sent=true; this.state="ok";
-      if(this.wid!=null) await pgNearLoad();
     }catch(e){ console.warn("[pandago-loc]",e&&e.message||e);
       if(/function|schema cache|not exist/i.test(String(e&&e.message))) this.state="setup"; }
     this.busy=false; this.refresh();
@@ -4987,11 +4988,13 @@ const PGLoc={
     if(!this.can()){ if(this.wid!=null) this.stop(); return; }
     if(document.hidden){
       if(!this.hiddenAt) this.hiddenAt=Date.now();
-      if(Date.now()-this.hiddenAt>20000&&this.wid!=null) this.stop();   // app in background for >20 s
+      if(Date.now()-this.hiddenAt>20000&&this.wid!=null) this.stop(true);   // app in background for >20 s
       return;
     }
     this.hiddenAt=0;
     if(this.state==="denied") return;                          /* wait for the member (or a changed permission), never ask in a loop */
+    /* no news from the GPS for a minute (some phones go quiet after the screen was off): ask again */
+    if(this.wid!=null&&!$("#pgui")&&Date.now()-(this.seen||0)>60000){ try{ navigator.geolocation.clearWatch(this.wid); }catch(e){} clearInterval(this.timer); this.wid=null; }
     if(this.wid==null&&this.mayStart()) this.start();
   },
   init(){
@@ -6184,8 +6187,42 @@ const BackNav=(()=>{
    PANDAGO — people within 30 m, 70 m with Pro (road view when moving, radar view when still)
    ========================================================================== */
 /* reach in metres comes from the server: 30 m for everyone, 70 m with Pro */
-/* PCs only know their position from Wi-Fi/IP (100 m – few km); phones use GPS, so they keep the strict limit */
-const PG_ACC_MAX=(window.matchMedia&&matchMedia("(pointer:coarse)").matches)?150:5000;
+/* every spot is sent with how exact it is, and the server allows for that. Only a guess of the whole area (over 1 km) is useless. */
+const PG_ACC_MAX=1000, PG_ACC_WEAK=150;
+const inTime=(p,ms=10000)=>Promise.race([p,sleep(ms).then(()=>{ throw new Error("slow connection"); })]);
+/* a phone standing still jumps between good and bad fixes: keep the good one for a minute unless you really moved */
+const pgBetter=(old,nu)=>!old||!old.t||Date.now()-old.t>60000||nu.acc<=Math.max(old.acc*1.6,old.acc+15)||geoM(old.lat,old.lng,nu.lat,nu.lng)>=nu.acc;
+const pgDist=it=>(it.a?"~":"")+it.d+" m";
+const pgWeakText=()=>isIOS()?"Location is too rough. Turn on Precise Location for Safari in iPhone Settings":matchMedia("(pointer:coarse)").matches?"Location is too rough. Turn on GPS or go near a window":"This computer only knows its rough area. Open PandaGo on your phone";
+/* save my spot and read who is close, in one call. Never waits longer than 10 seconds, so a bad connection can't freeze the search. */
+async function pgSync(pos,speed){
+  if(!pgSync.old){
+    const {data,error}=await inTime(sb.rpc("zm_pandago_sync",{p_lat:pos.lat,p_lng:pos.lng,p_acc:pos.acc||null,p_speed:speed==null?null:speed}));
+    if(!error) return inTime(pgIngest(data||[]));
+    if(!/function|schema cache|not exist/i.test(error.message||"")) throw error;
+    pgSync.old=true;                                         /* database without the new function: the two old calls */
+  }
+  const a=await inTime(sb.rpc("zm_pandago_ping",{p_lat:pos.lat,p_lng:pos.lng,p_speed:speed==null?null:speed})); if(a.error) throw a.error;
+  const {data,error}=await inTime(sb.rpc("zm_pandago_nearby")); if(error) throw error;
+  return inTime(pgIngest(data||[]));
+}
+/* "Message sent" at the top; a tap opens the chat */
+async function pgOpenChat(p,mid){
+  const back=$("#pgBack"); if(back) back.click();
+  App.chatTab="pandago"; LSset("zm:chatTab","pandago");
+  await go("app",{tab:"chats"});
+  const m=(App.matches||[]).find(x=>x.id===mid||x.members.includes(p.code));
+  if(m) openChat(m.id,p);
+}
+function pgSentBanner(p,mid){
+  $$(".pgsent").forEach(n=>n.remove());
+  const ph=(p.photos&&p.photos[0])||artFor(p.code,p.name), b=el("button","pgsent");
+  b.innerHTML=`<img src="${esc(ph)}" alt=""><span class="t"><b>Message sent to ${esc((p.name||"").split(" ")[0])}</b><small>Tap to open chat</small></span><span class="go">\u203a</span>`;
+  document.body.appendChild(b);
+  requestAnimationFrame(()=>b.classList.add("on"));
+  const kill=()=>{ b.classList.remove("on"); setTimeout(()=>b.remove(),350); }, timer=setTimeout(kill,4500);
+  b.onclick=()=>{ clearTimeout(timer); kill(); pgOpenChat(p,mid); };
+}
 /* PandaGo picture (styles: .pgl): the painted layers are stored here as text and handed to the styles once */
 for(const [k,v] of Object.entries({
   Bus:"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",
@@ -6342,8 +6379,8 @@ function pgIntroSat(box,getPos,getGeo,isClosed,done){
     else if(Date.now()-started>4500||levels[0].left===0){ clearInterval(wait); finish(); }   /* no connection to the photos: go straight to the map */
   },80);
 }
-const pgFootText=()=>App.plan?`You scan ${Plan.reach()} m around you. While the app is open, people within ${PLAN.reachFree} m can see you, and Pro members within ${PLAN.reachPro} m.`:`You're visible only to people within ${PLAN.reachFree} m while the app is open.`;
-function openPandaGo(){
+const pgFootText=()=>App.plan?`You scan about ${Plan.reach()} m around you, a little more where GPS is weak. People about ${PLAN.reachFree} m away can see you, Pro members about ${PLAN.reachPro} m, until 3 minutes after you leave the app.`:`Only people about ${PLAN.reachFree} m away can see you, until 3 minutes after you leave the app.`;
+function openPandaGo(opts){
   if($("#pgui")) return;
   LSset("zm:pgopen","1");                         /* so a refresh brings you straight back here */
   const me=App.profile||{}, want=me.gender==="Female"?"Male":"Female";
@@ -6381,7 +6418,8 @@ function openPandaGo(){
   const lp=pgLastPos();
   if(PGLoc.pos){ st.pos={lat:PGLoc.pos.lat,lng:PGLoc.pos.lng,acc:PGLoc.pos.acc||0,t:Date.now()}; st.geo="ok"; st.real=(App.pgNear||[]).slice(); }
 
-  pgIntroSat($("#pgIntro",ui),()=>st.pos||PGLoc.pos||pgLastPos(),()=>st.geo,()=>st.closed,()=>{ if(st.map) st.map.invalidateSize(true); });
+  if(opts&&opts.direct) $("#pgIntro",ui).remove();
+  else pgIntroSat($("#pgIntro",ui),()=>st.pos||PGLoc.pos||pgLastPos(),()=>st.geo,()=>st.closed,()=>{ if(st.map) st.map.invalidateSize(true); });
 
   /* ---- status pill ---- */
   const paintCap=()=>{
@@ -6394,7 +6432,7 @@ function openPandaGo(){
       if(rf) rf.style.display="none";
     }else{
       if(rf) rf.style.display="";
-      t.textContent=st.weak?"Location too imprecise — try on your phone":"Scanning for people";
+      t.textContent=st.weak?pgWeakText():!st.pos&&st.geo==="err"?"Still looking for your location. Go near a window or turn on Wi-Fi":st.pos&&st.pos.acc>PG_ACC_WEAK?"Weak GPS here. Near a window it works better":"Scanning for people";
     }
   };
   const paintLive=()=>{ const b=$("#pgLive",ui); if(!b) return;
@@ -6402,6 +6440,7 @@ function openPandaGo(){
     if(st.geo==="denied"||st.geo==="gpsoff"){ t="Location off"; c="off"; }
     else if(st.pos&&st.srv===false){ t="Setup needed"; c="off"; }
     else if(st.pos&&st.weak){ t="Weak location"; c="off"; }
+    else if(st.pos&&st.fail>1){ t="Reconnecting…"; c=""; }
     else if(st.pos){ t="Live"; c="on"; }
     b.className="pg-live "+c; $("em",b).textContent=t; paintCap(); };
 
@@ -6409,14 +6448,13 @@ function openPandaGo(){
   const hashA=s=>{ let h=0; for(const ch of s) h=(h*31+ch.charCodeAt(0))|0; return Math.abs(h%628)/100; };
   const bubble=it=>{ const p=it.p, b=el("button","pgb"); b.dataset.c=p.code;
     const ph=(p.photos&&p.photos[0])||"";
-    b.innerHTML=`<img data-face="${ph}" src="${ph||artFor(p.code,p.name)}" alt=""><small>${esc(p.name)} · ${it.d} m</small>`;
+    b.innerHTML=`<img data-face="${ph}" src="${ph||artFor(p.code,p.name)}" alt=""><small>${esc(p.name)} · ${pgDist(it)}</small>`;
     b.onclick=()=>pgCard(it); return b; };
     const paintNear=()=>{
-    const matched=new Set((App.matches||[]).flatMap(m=>m.members||[]));
-    const list=st.real.filter(x=>!matched.has(x.p.code)).sort((a,b)=>a.d-b.d), room=$("#pgBub",ui); if(!room) return;
+    const list=st.real.slice().sort((a,b)=>a.d-b.d), room=$("#pgBub",ui); if(!room) return;
     const n=list.length;
     $("#pgFoot",ui).textContent=(n?`${n} nearby · `:"")+pgFootText();
-    const sig=list.map(i=>i.p.code+":"+i.d).join();
+    const sig=list.map(i=>i.p.code+":"+pgDist(i)).join();
     if(sig===st.sig&&room.children.length===n) return;
     st.sig=sig; room.innerHTML="";
     const base=n?hashA(list[0].p.code):0;
@@ -6430,17 +6468,16 @@ function openPandaGo(){
   /* ---- server: publish my spot, read who's close ---- */
   let lastPing=0, busy=false;
   const sync=async(force)=>{
-    if(st.closed||!sb||!st.pos||busy) return; if(!force&&(document.hidden||Date.now()-lastPing<(st.moving?6500:14000))) return;
+    if(st.closed||!sb||!st.pos||busy) return; if(!force&&(document.hidden||Date.now()-lastPing<(st.moving?5000:9000))) return;
     if(st.pos.acc>PG_ACC_MAX){ st.weak=true; paintLive(); return; }
     st.weak=false;
     busy=true; lastPing=Date.now();
     try{
-      const a=await sb.rpc("zm_pandago_ping",{p_lat:st.pos.lat,p_lng:st.pos.lng,p_speed:st.speed});
-      if(a.error) throw a.error;
-      const {data,error}=await sb.rpc("zm_pandago_nearby"); if(error) throw error;
-      st.srv=true;
-           st.real=(await pgIngest(data||[])).slice(); paintNear();
-    }catch(e){ console.warn("[pandago]",e&&e.message||e); if(/function|schema cache|not exist/i.test(String(e&&e.message))) st.srv=false; }
+      const near=await pgSync(st.pos,st.speed);
+      if(st.closed) return;
+      st.srv=true; st.fail=0; PGLoc.sent=true;
+      st.real=near.slice(); paintNear();
+    }catch(e){ console.warn("[pandago]",e&&e.message||e); if(/function|schema cache|not exist/i.test(String(e&&e.message))) st.srv=false; st.fail=(st.fail||0)+1; lastPing=0; }
     busy=false;
     paintLive();
 
@@ -6465,6 +6502,7 @@ const refreshPeople=()=>{
   pgIndicator.classList.add("show","refreshing");
     setTimeout(()=>pgIndicator.classList.remove("show","refreshing"),4000);
 
+  if(!st.pos&&st.geo!=="denied") startGeo();
   if(busy){
     refreshQueued=true;
     return;
@@ -6622,13 +6660,14 @@ st.mk=L.marker([c.lat,c.lng],{
   /* ---- GPS: standing still = one spot; running/driving = the map moves the way you go ---- */
   let wid=null, firstFix=true;
   const onPos=p=>{
-    const c=p.coords, t=p.timestamp||Date.now(); st.geo="ok";
+    const c=p.coords, t=p.timestamp||Date.now(); st.geo="ok"; st.seen=Date.now();
+    if(!pgBetter(st.pos,{lat:c.latitude,lng:c.longitude,acc:c.accuracy||0})){ paintLive(); sync(); return; }
     let sp=(c.speed!=null&&isFinite(c.speed))?c.speed:null;
     if(sp===null&&st.last){ const dt=(t-st.last.t)/1000, d=geoM(st.last.lat,st.last.lng,c.latitude,c.longitude);
       if(dt>=1&&dt<30&&d>Math.max(6,(c.accuracy||0)*.7)) sp=d/dt; else sp=0; }
     if(st.last){ const dE=(c.longitude-st.last.lng)*Math.cos(c.latitude*Math.PI/180);
       if(Math.abs(dE)>1e-6) st.flip=dE>0; }                       /* the car faces left by default; flip when heading right */
-    st.last={lat:c.latitude,lng:c.longitude,t}; st.pos={lat:c.latitude,lng:c.longitude,acc:c.accuracy||0,t};
+    st.last={lat:c.latitude,lng:c.longitude,t}; st.pos={lat:c.latitude,lng:c.longitude,acc:c.accuracy||0,t:Date.now()};
     LSset("zm:lastpos",JSON.stringify({lat:c.latitude,lng:c.longitude,acc:c.accuracy||0,t:Date.now()})); PGLoc.granted();
     st.speed=st.speed*.55+(sp||0)*.45;
     if(st.speed>1.8){ st.fast++; st.slow=0; } else if(st.speed<.9){ st.slow++; st.fast=0; }
@@ -6674,31 +6713,35 @@ initMap().then(()=>{
     if(!navigator.geolocation){ st.geo="denied"; paintLive(); return; }
     if(wid!=null){ try{ navigator.geolocation.clearWatch(wid); }catch(e){} wid=null; }
     st.lo=false; st.fine=false; PGLoc.armed=true;
-    navigator.geolocation.getCurrentPosition(p=>{ if(!st.closed&&!st.fine) onPos(p); },()=>{},{enableHighAccuracy:false,maximumAge:300000,timeout:12000});
+    navigator.geolocation.getCurrentPosition(p=>{ if(!st.closed&&!st.fine) onPos(p); },()=>{},{enableHighAccuracy:false,maximumAge:60000,timeout:12000});
     wid=navigator.geolocation.watchPosition(p=>{ st.fine=true; onPos(p); },geoErr,{enableHighAccuracy:true,maximumAge:2000,timeout:20000});
   };
-  startGeo();
-  T(()=>sync(),7000);
+  startGeo(); st.seen=Date.now();
+  T(()=>sync(),3500);
+  /* phones often stop the GPS while the screen is off, and some just go quiet: start it again by itself */
+  const wake=()=>{ if(document.hidden||st.closed) return; if(st.geo!=="denied"&&Date.now()-st.seen>8000){ st.seen=Date.now(); startGeo(); } sync(true); };
+  document.addEventListener("visibilitychange",wake); window.addEventListener("online",wake);
+  T(()=>{ if(!document.hidden&&st.geo!=="denied"&&Date.now()-st.seen>40000){ st.seen=Date.now(); startGeo(); } },5000);
   paintLive();
   if(st.pos){ paintNear(); sync(true); }
 
   /* ---- a nearby person's PandaGo card (not the swipe card) ---- */
   function pgCard(it){
-    const p=it.p, mine=me.interests||[], com=commonInterests(p.interests||[],mine).slice(0,3);
+    const p=it.p, mine=me.interests||[], com=commonInterests(p.interests||[],mine).slice(0,3), chat=(App.matches||[]).find(m=>(m.members||[]).includes(p.code));
     const ph=(p.photos&&p.photos[0])||"";
     const box=el("div","pgcard");
     box.innerHTML=`<div class="bk"></div><div class="sh">
       <button class="x" aria-label="Close">✕</button>
       <div class="pgface"><i></i><i></i><img data-face="${ph}" src="${ph||artFor(p.code,p.name)}" alt=""></div>
       <h3>${esc(p.name)}${p.age?`, ${p.age}`:""}</h3>
-      <p class="dd">${it.d} m away${p.verified?" · Photo verified":""}${p.work?" · "+esc(plain(p.work)):""}</p>
+      <p class="dd">${it.a?"About ":""}${it.d} m away${p.verified?" · Photo verified":""}${p.work?" · "+esc(plain(p.work)):""}</p>
       ${com.length?`<div class="cm">${com.map(c=>`<span>${esc(c)}</span>`).join("")}</div>`:""}
       ${p.bio?`<p class="bio">${esc(p.bio.length>110?p.bio.slice(0,108)+"…":p.bio)}</p>`:""}
-      <div class="qk">${["Hi!","Hey, you're nearby","Coffee?"].map(t=>`<button>${t}</button>`).join("")}</div>
-      <div class="snd"><input id="pgMsg" maxlength="200" placeholder="Say hi to ${esc(p.name)}…" autocomplete="off"><button id="pgSend" aria-label="Send">${I.send}</button></div>
+      ${chat?`<button class="btn" id="pgChat" style="margin-top:14px">Open chat</button>`:`<div class="qk">${["Hi!","Hey, you're nearby","Coffee?"].map(t=>`<button>${t}</button>`).join("")}</div>
+      <div class="snd"><input id="pgMsg" maxlength="200" placeholder="Say hi to ${esc(p.name)}…" autocomplete="off"><button id="pgSend" aria-label="Send">${I.send}</button></div>`}
       <button class="linkbtn" id="pgProf" style="margin-top:10px;font-size:13px">View full profile</button>
       <button class="linkbtn" id="pgBlk" style="margin-top:2px;font-size:13px;color:var(--pink)">Block</button>
-      <p class="hint">Messages from PandaGo go to Chats → PandaGo.</p></div>`;
+      ${chat?"":'<p class="hint">Messages from PandaGo go to Chats → PandaGo.</p>'}</div>`;
     ui.appendChild(box);
     requestAnimationFrame(()=>box.classList.add("on"));
     const close=()=>{ box.classList.remove("on"); setTimeout(()=>box.remove(),260); };
@@ -6706,28 +6749,31 @@ initMap().then(()=>{
     $$(".qk button",box).forEach(b=>b.onclick=()=>{ $("#pgMsg",box).value=b.textContent; $("#pgMsg",box).focus(); });
     $("#pgProf",box).onclick=()=>openProfileSheet(p,{readonly:true});
     $("#pgBlk",box).onclick=()=>{ if(it.test){ toast("Test person"); return; } pgBlockDialog(p,()=>{ st.real=st.real.filter(x=>x.p.code!==p.code); paintNear(); close(); }); };
+    if(chat){ $("#pgChat",box).onclick=()=>pgOpenChat(p,chat.id); return; }
+    let sending=false;
     const send=async()=>{
-      const t=$("#pgMsg",box).value.trim(); if(!t) return;
+      const t=$("#pgMsg",box).value.trim(); if(!t||sending) return;
       if(it.test){ toast("Test person — message not sent",2600); return; }
-      const btn=$("#pgSend",box); btn.disabled=true;
+      const btn=$("#pgSend",box); btn.disabled=true; sending=true; let mid;
       try{
-        const r=await sb.rpc("zm_pandago_start",{other:p.code});
+        const r=await inTime(sb.rpc("zm_pandago_start",{other:p.code}),15000);
         if(r.error) throw r.error;
-        const mid=r.data, res=await Chat.send(mid,App.me,t,p.code);
+        mid=r.data; const res=await Chat.send(mid,App.me,t,p.code);
         if(res.error) throw res.error;
-        App.matches=await Social.matches(App.me); paintBadges();
-        close(); pgSentBanner(p,mid);
-      }catch(e){ btn.disabled=false; const m=String(e&&e.message||e);
-        toast(/pandago_wait/.test(m)?"Wait for their reply — you can message again once they answer":/not_nearby/.test(m)?"They moved out of range":/blocked/.test(m)?"You can't message this person":/function/i.test(m)?"PandaGo isn't set up yet (run zm-pandago.sql)":"Couldn't send: "+m,3600); }
+      }catch(e){ btn.disabled=false; sending=false; const m=String(e&&e.message||e); console.warn("[pandago send]",m);
+        toast(/pandago_wait/.test(m)?"Wait for their reply — you can message again once they answer":/not_nearby/.test(m)?"They moved out of range":/blocked/.test(m)?"You can't message this person":"Couldn't send. Check your connection and try again.",3600); return; }
+      /* it is sent: nothing after this point may say that it failed */
+      close(); pgSentBanner(p,mid);
+      try{ App.matches=await Social.matches(App.me); paintBadges(); }catch(e){ console.warn(e); }
     };
-    const sendBtn=$("#pgSend",box);
-sendBtn.onclick=send;
+    $("#pgSend",box).onclick=send;
     $("#pgMsg",box).addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); send(); } });
   }
 
   const close=()=>{ st.closed=true; st.ids.forEach(clearInterval);
     if(wid!=null&&navigator.geolocation) navigator.geolocation.clearWatch(wid);
     clearTimeout(pgMapResizeTimer);
+document.removeEventListener("visibilitychange",wake); window.removeEventListener("online",wake);
 window.removeEventListener("resize",pgMapResize);
 window.removeEventListener("orientationchange",pgMapResize);
     if(st.map){ const m=st.map; st.map=null; try{ m.stop(); }catch(e){} setTimeout(()=>{ try{ m.remove(); }catch(e){} },500); }   /* removing it mid-zoom throws */
