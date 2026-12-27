@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Zooians Match">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="/manifest.webmanifest">
+<link rel="manifest" href="manifest.webmanifest">
 <title>ZOOIANS MATCH — Free Dating App in Bangladesh | The Zoo Community</title>
 <meta name="description" content="ZOOIANS MATCH is a free, premium dating platform in Bangladesh by The Zoo community. Meet genuine people near you, match, and chat safely.">
 <meta name="keywords" content="Zooians Match, ZOOIANS MATCH, The Zoo, dating app Bangladesh, free dating Bangladesh, Bangladeshi dating, match Bangladesh, Dhaka dating, online dating Bangladesh">
@@ -20,15 +20,15 @@
 <meta property="og:url" content="https://zooians-match.vercel.app/"><meta property="og:image" content="https://zooians-match.vercel.app/og-image.png">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="ZOOIANS MATCH — Free Dating App in Bangladesh | The Zoo Community"><meta name="twitter:description" content="ZOOIANS MATCH is a free, premium dating platform in Bangladesh by The Zoo community. Meet genuine people near you, match, and chat safely."><meta name="twitter:image" content="https://zooians-match.vercel.app/og-image.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"The Zoo","alternateName":"Zooians","url":"https://zooians-match.vercel.app/","logo":"https://zooians-match.vercel.app/og-image.png"},{"@type":"WebSite","name":"ZOOIANS MATCH","alternateName":["Zooians Match","The Zoo Match"],"url":"https://zooians-match.vercel.app/","inLanguage":"en-BD"},{"@type":"WebApplication","name":"ZOOIANS MATCH","url":"https://zooians-match.vercel.app/","applicationCategory":"SocialNetworkingApplication","operatingSystem":"Any","description":"ZOOIANS MATCH is a free, premium dating platform in Bangladesh by The Zoo community. Meet genuine people near you, match, and chat safely.","offers":{"@type":"Offer","price":"0","priceCurrency":"BDT"},"publisher":{"@type":"Organization","name":"The Zoo"}}]}</script>
-<link rel="icon" type="image/png" sizes="64x64" href="/icons/favicon-64.png">
-<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://atdajsyefekkwzxnjfvt.supabase.co" crossorigin>
-<link rel="preload" href="/fonts/baloo2-v23.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/jakarta-v12.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/baloo2-v23.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/jakarta-v12.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:'Baloo 2';font-weight:500 800;font-display:swap;src:url(/fonts/baloo2-v23.woff2) format('woff2')}
-@font-face{font-family:'Plus Jakarta Sans';font-weight:400 800;font-display:swap;src:url(/fonts/jakarta-v12.woff2) format('woff2')}
-@font-face{font-family:'Plus Jakarta Sans';font-weight:400 800;font-display:swap;src:url(/fonts/jakarta-ext-v12.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Baloo 2';font-weight:500 800;font-display:swap;src:url(fonts/baloo2-v23.woff2) format('woff2')}
+@font-face{font-family:'Plus Jakarta Sans';font-weight:400 800;font-display:swap;src:url(fonts/jakarta-v12.woff2) format('woff2')}
+@font-face{font-family:'Plus Jakarta Sans';font-weight:400 800;font-display:swap;src:url(fonts/jakarta-ext-v12.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 /* ============================================================
    ZOOIANS MATCH — design tokens
    ink #15103B · honey #FFC93C · amber accent #F4AB18 · cream #FFFCF3
@@ -1531,7 +1531,7 @@ code.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var
 <div id="modalRoot"></div>
 <div id="admin"></div>
 
-<script src="/vendor/supabase-2.121.0.js"></script>
+<script src="vendor/supabase-2.121.0.js"></script>
 <script>
 /* ==========================================================================
    ZOOIANS MATCH — open dating web app
@@ -1546,9 +1546,9 @@ code.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var
 "use strict";
 
 /* logo + pandas: small files, kept on the phone by the service worker */
-const ICON = "/img/icon-1.webp";
-const PANDA_HAPPY = "/img/panda-happy-1.webp";
-const PANDA = "/img/panda-1.webp";
+const ICON = "img/icon-1.webp";
+const PANDA_HAPPY = "img/panda-happy-1.webp";
+const PANDA = "img/panda-1.webp";
 
 /* TEMPORARY builder shortcut — set to false (or delete the button) when you go live */
 /* SHOW_PREVIEW_BUTTON lives in config.js */
@@ -1718,7 +1718,7 @@ const PHOTO_MAX_JPEG  = 120 * 1024;  // older iPhones that can't write WebP send
 
 const SHOW_SAMPLE_PROFILES = false;  // fake demo people (they can't be liked in a real database)
 const SHOW_PREVIEW_BUTTON  = false;  // builder shortcut on the login screen
-const APP_VERSION = "1.1.3";
+const APP_VERSION = "1.1.4";
 const ALLOW_TEMP_MAIL = false;     // fallback only. The real switch lives in Supabase: select public.set_temp_mail(true/false);
 const MEMBERSHIP_URL = "https://jointhezoogc.vercel.app/";
 const SUPPORT_URL    = "https://wa.me/message/F2JDXVCG2XHBI1";
