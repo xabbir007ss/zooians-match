@@ -470,11 +470,16 @@ img[data-face]{object-fit:cover;object-position:50% 22%}
 @keyframes pgEmit{0%{transform:scale(.54);opacity:.75}100%{transform:scale(1);opacity:0}}      /* transform and opacity only: anything else stops on iPhones while the page is busy */
 .pg-net b{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--honey-deep);opacity:0;animation:pgNode 3.4s ease-in-out infinite}
 @keyframes pgNode{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:.7;transform:scale(1)}}
-.pgav{position:relative;flex:none;display:block;line-height:0}
-.pgm{position:absolute;right:-5px;bottom:-5px;width:22px;height:22px;border-radius:50%;overflow:hidden;background:linear-gradient(145deg,#FFD9EC,#DCD2FF);box-shadow:0 0 0 2px var(--paper),0 3px 8px -2px rgba(60,20,120,.45)}
-.pgm img{position:absolute;width:38px;height:auto;left:-8px;top:0;max-width:none}
-.pgav.hd .pgm{width:19px;height:19px;right:-4px;bottom:-3px}
-.pgav.hd .pgm img{width:33px;left:-7px}
+/* a chat that began on PandaGo: soft evening colours and a faint drawing of paws, bamboo and map pins. It never moves, so it costs nothing while scrolling. */
+.pgchat{--pgA:#FFE3F1;--pgB:#E9E2FF;--pgC:#FDFBFF;--pgInk:.11}
+.pgchat::before,.pgchat::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+.pgchat::before{background:radial-gradient(120% 46% at 0 6%,var(--pgA),transparent 72%),radial-gradient(120% 52% at 100% 96%,var(--pgB),transparent 74%),var(--pgC)}
+.pgchat::after{opacity:var(--pgInk);background:linear-gradient(160deg,#FF2E8B,#7B3BFF 60%,#5B32FF);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22260%22 height=%22260%22 viewBox=%220 0 260 260%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.7%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cg transform=%22translate(44 40) rotate(-18) scale(1)%22%3E%3Cpath d=%22M0 4c4 0 8 4 8 8s-4 5-8 5-8-1-8-5 4-8 8-8z%22/%3E%3Cellipse cx=%22-9%22 cy=%221%22 rx=%222.6%22 ry=%223.6%22/%3E%3Cellipse cx=%22-3.6%22 cy=%22-4%22 rx=%222.6%22 ry=%223.8%22/%3E%3Cellipse cx=%223.6%22 cy=%22-4%22 rx=%222.6%22 ry=%223.8%22/%3E%3Cellipse cx=%229%22 cy=%221%22 rx=%222.6%22 ry=%223.6%22/%3E%3C/g%3E%3Cg transform=%22translate(204 150) rotate(22) scale(1)%22%3E%3Cpath d=%22M0 4c4 0 8 4 8 8s-4 5-8 5-8-1-8-5 4-8 8-8z%22/%3E%3Cellipse cx=%22-9%22 cy=%221%22 rx=%222.6%22 ry=%223.6%22/%3E%3Cellipse cx=%22-3.6%22 cy=%22-4%22 rx=%222.6%22 ry=%223.8%22/%3E%3Cellipse cx=%223.6%22 cy=%22-4%22 rx=%222.6%22 ry=%223.8%22/%3E%3Cellipse cx=%229%22 cy=%221%22 rx=%222.6%22 ry=%223.6%22/%3E%3C/g%3E%3Cg transform=%22translate(72 222) rotate(-30) scale(.8)%22%3E%3Cpath d=%22M0 4c4 0 8 4 8 8s-4 5-8 5-8-1-8-5 4-8 8-8z%22/%3E%3Cellipse cx=%22-9%22 cy=%221%22 rx=%222.6%22 ry=%223.6%22/%3E%3Cellipse cx=%22-3.6%22 cy=%22-4%22 rx=%222.6%22 ry=%223.8%22/%3E%3Cellipse cx=%223.6%22 cy=%22-4%22 rx=%222.6%22 ry=%223.8%22/%3E%3Cellipse cx=%229%22 cy=%221%22 rx=%222.6%22 ry=%223.6%22/%3E%3C/g%3E%3Cg transform=%22translate(130 32) rotate(8)%22%3E%3Cpath d=%22M0 14s8-7.4 8-14a8 8 0 1 0-16 0c0 6.600 8 14 8 14z%22/%3E%3Ccircle r=%222.800%22/%3E%3C/g%3E%3Cg transform=%22translate(36 138) rotate(-10)%22%3E%3Cpath d=%22M0 14s8-7.4 8-14a8 8 0 1 0-16 0c0 6.600 8 14 8 14z%22/%3E%3Ccircle r=%222.800%22/%3E%3C/g%3E%3Cg transform=%22translate(206 56) rotate(16)%22%3E%3Cpath d=%22M0 26V8M0 5V-14M0-17V-32M-3 6.500h6M-3-15.500h6%22/%3E%3Cpath d=%22M1-6c8-9 15-9 21-7-5 6-12 9-21 7zM-1 12c-8-8-15-8-20-5 5 6 12 8 20 5z%22/%3E%3C/g%3E%3Cg transform=%22translate(118 160) rotate(-14)%22%3E%3Cpath d=%22M0 26V8M0 5V-14M0-17V-32M-3 6.500h6M-3-15.500h6%22/%3E%3Cpath d=%22M1-6c8-9 15-9 21-7-5 6-12 9-21 7zM-1 12c-8-8-15-8-20-5 5 6 12 8 20 5z%22/%3E%3C/g%3E%3Cpath transform=%22translate(84 92) rotate(-12)%22 d=%22M0 8C-9 1-8-6-4-6-2-6 0-4 0-3 0-4 2-6 4-6 8-6 9 1 0 8z%22/%3E%3Cpath transform=%22translate(160 226) rotate(14)%22 d=%22M0 8C-9 1-8-6-4-6-2-6 0-4 0-3 0-4 2-6 4-6 8-6 9 1 0 8z%22/%3E%3Cpath transform=%22translate(238 104) rotate(10)%22 d=%22M0 8C-9 1-8-6-4-6-2-6 0-4 0-3 0-4 2-6 4-6 8-6 9 1 0 8z%22/%3E%3Cpath stroke-dasharray=%22.1 7%22 stroke-width=%222.4%22 d=%22M136 52C158 74 128 92 152 108S188 118 194 138M46 156C60 178 84 170 88 200%22/%3E%3Ccircle cx=%2224%22 cy=%2286%22 r=%222%22/%3E%3Ccircle cx=%22170%22 cy=%2218%22 r=%222%22/%3E%3Ccircle cx=%22232%22 cy=%22206%22 r=%222%22/%3E%3Ccircle cx=%2222%22 cy=%22196%22 r=%222%22/%3E%3C/svg%3E") 50% 0/260px;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22260%22 height=%22260%22 viewBox=%220 0 260 260%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.7%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cg transform=%22translate(44 40) rotate(-18) scale(1)%22%3E%3Cpath d=%22M0 4c4 0 8 4 8 8s-4 5-8 5-8-1-8-5 4-8 8-8z%22/%3E%3Cellipse cx=%22-9%22 cy=%221%22 rx=%222.6%22 ry=%223.6%22/%3E%3Cellipse cx=%22-3.6%22 cy=%22-4%22 rx=%222.6%22 ry=%223.8%22/%3E%3Cellipse cx=%223.6%22 cy=%22-4%22 rx=%222.6%22 ry=%223.8%22/%3E%3Cellipse cx=%229%22 cy=%221%22 rx=%222.6%22 ry=%223.6%22/%3E%3C/g%3E%3Cg transform=%22translate(204 150) rotate(22) scale(1)%22%3E%3Cpath d=%22M0 4c4 0 8 4 8 8s-4 5-8 5-8-1-8-5 4-8 8-8z%22/%3E%3Cellipse cx=%22-9%22 cy=%221%22 rx=%222.6%22 ry=%223.6%22/%3E%3Cellipse cx=%22-3.6%22 cy=%22-4%22 rx=%222.6%22 ry=%223.8%22/%3E%3Cellipse cx=%223.6%22 cy=%22-4%22 rx=%222.6%22 ry=%223.8%22/%3E%3Cellipse cx=%229%22 cy=%221%22 rx=%222.6%22 ry=%223.6%22/%3E%3C/g%3E%3Cg transform=%22translate(72 222) rotate(-30) scale(.8)%22%3E%3Cpath d=%22M0 4c4 0 8 4 8 8s-4 5-8 5-8-1-8-5 4-8 8-8z%22/%3E%3Cellipse cx=%22-9%22 cy=%221%22 rx=%222.6%22 ry=%223.6%22/%3E%3Cellipse cx=%22-3.6%22 cy=%22-4%22 rx=%222.6%22 ry=%223.8%22/%3E%3Cellipse cx=%223.6%22 cy=%22-4%22 rx=%222.6%22 ry=%223.8%22/%3E%3Cellipse cx=%229%22 cy=%221%22 rx=%222.6%22 ry=%223.6%22/%3E%3C/g%3E%3Cg transform=%22translate(130 32) rotate(8)%22%3E%3Cpath d=%22M0 14s8-7.4 8-14a8 8 0 1 0-16 0c0 6.600 8 14 8 14z%22/%3E%3Ccircle r=%222.800%22/%3E%3C/g%3E%3Cg transform=%22translate(36 138) rotate(-10)%22%3E%3Cpath d=%22M0 14s8-7.4 8-14a8 8 0 1 0-16 0c0 6.600 8 14 8 14z%22/%3E%3Ccircle r=%222.800%22/%3E%3C/g%3E%3Cg transform=%22translate(206 56) rotate(16)%22%3E%3Cpath d=%22M0 26V8M0 5V-14M0-17V-32M-3 6.500h6M-3-15.500h6%22/%3E%3Cpath d=%22M1-6c8-9 15-9 21-7-5 6-12 9-21 7zM-1 12c-8-8-15-8-20-5 5 6 12 8 20 5z%22/%3E%3C/g%3E%3Cg transform=%22translate(118 160) rotate(-14)%22%3E%3Cpath d=%22M0 26V8M0 5V-14M0-17V-32M-3 6.500h6M-3-15.500h6%22/%3E%3Cpath d=%22M1-6c8-9 15-9 21-7-5 6-12 9-21 7zM-1 12c-8-8-15-8-20-5 5 6 12 8 20 5z%22/%3E%3C/g%3E%3Cpath transform=%22translate(84 92) rotate(-12)%22 d=%22M0 8C-9 1-8-6-4-6-2-6 0-4 0-3 0-4 2-6 4-6 8-6 9 1 0 8z%22/%3E%3Cpath transform=%22translate(160 226) rotate(14)%22 d=%22M0 8C-9 1-8-6-4-6-2-6 0-4 0-3 0-4 2-6 4-6 8-6 9 1 0 8z%22/%3E%3Cpath transform=%22translate(238 104) rotate(10)%22 d=%22M0 8C-9 1-8-6-4-6-2-6 0-4 0-3 0-4 2-6 4-6 8-6 9 1 0 8z%22/%3E%3Cpath stroke-dasharray=%22.1 7%22 stroke-width=%222.4%22 d=%22M136 52C158 74 128 92 152 108S188 118 194 138M46 156C60 178 84 170 88 200%22/%3E%3Ccircle cx=%2224%22 cy=%2286%22 r=%222%22/%3E%3Ccircle cx=%22170%22 cy=%2218%22 r=%222%22/%3E%3Ccircle cx=%22232%22 cy=%22206%22 r=%222%22/%3E%3Ccircle cx=%2222%22 cy=%22196%22 r=%222%22/%3E%3C/svg%3E") 50% 0/260px}
+.pgchat .topbar{border-bottom-color:transparent;box-shadow:0 1px 0 rgba(123,59,255,.12)}
+.pgchat .bub.me{background:linear-gradient(135deg,#7446F2,#B036C4)}
+.pgchat .bub.them{border-color:rgba(123,59,255,.14)}
+:root[data-theme="dark"] .pgchat{--pgA:#38173F;--pgB:#251C5C;--pgC:#151027;--pgInk:.2}
+:root[data-theme="dark"] .pgchat .bub.them{border-color:rgba(190,160,255,.16)}
 .pgname{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.2}
 .pgmet{display:flex;align-items:center;gap:4px;margin-top:2px;font-family:var(--ff-b,inherit);font-size:12px;font-weight:600;letter-spacing:0;line-height:1.25;color:var(--accent);white-space:nowrap}
 .pgmet svg{width:12px;height:12px;flex:none}
@@ -1767,7 +1772,7 @@ const PHOTO_MAX_JPEG  = 120 * 1024;  // older iPhones that can't write WebP send
 
 const SHOW_SAMPLE_PROFILES = false;  // fake demo people (they can't be liked in a real database)
 const SHOW_PREVIEW_BUTTON  = false;  // builder shortcut on the login screen
-const APP_VERSION = "1.1.11";
+const APP_VERSION = "1.1.12";
 const ALLOW_TEMP_MAIL = false;     // fallback only. The real switch lives in Supabase: select public.set_temp_mail(true/false);
 const MEMBERSHIP_URL = "https://jointhezoogc.vercel.app/";
 const SUPPORT_URL    = "https://wa.me/message/F2JDXVCG2XHBI1";
@@ -2326,8 +2331,9 @@ const Social = {
     const A=COL.matches.a, B=COL.matches.b, M=COL.messages;
     if(!this._noInbox){
       const {data:rows,error:e}=await sb.rpc("zm_inbox");
-      if(!e&&Array.isArray(rows)){ this.bad=false; return this.last("m",code,this.merge(rows.map(r=>({id:r.id,members:[r.user_1,r.user_2],at:toMs(r.created_at),
-        lastMsg:r.last_msg||"",lastAt:toMs(r.last_at),lastFrom:r.last_from||null,pg:!!r.via_pandago})))); }
+      if(!e&&Array.isArray(rows)){ this.bad=false; return this.last("m",code,this.merge(rows.map(r=>{ const note=r.via_pandago&&parseNote(r.last_msg);      /* a note is not part of a PandaGo chat */
+        return {id:r.id,members:[r.user_1,r.user_2],at:toMs(r.created_at),
+        lastMsg:note?"":r.last_msg||"",lastAt:note?0:toMs(r.last_at),lastFrom:note?null:r.last_from||null,pg:!!r.via_pandago}; }))); }
       if(e&&/function|schema cache|not exist/i.test(e.message||"")) this._noInbox=true;      /* database without the function: the old way below */
       else { this.bad=true; console.warn("[matches]",e&&e.message); return this.last("m",code); }
     }
@@ -3483,7 +3489,7 @@ async function viewPeople(root){
     </div>`;
   root.style.paddingBottom="8px"; root.classList.add("noscroll");
   $("#filtBtn").onclick=openFilters; paintFilterDot();
-  $("#pgBtn").onclick=openPandaGo;
+  $("#pgBtn").onclick=()=>openPandaGo();
   { root.style.position="relative"; const em=el("div","pg-emit"); em.innerHTML="<i></i><i></i><i></i>"; root.appendChild(em);
     const place=()=>{ const b=$("#pgBtn",root); if(!b||!em.isConnected) return; const r=root.getBoundingClientRect(), q=b.getBoundingClientRect();
       em.style.setProperty("--x",(q.left+q.width/2-r.left)+"px"); em.style.setProperty("--y",(q.top+q.height/2-r.top)+"px"); };
@@ -4783,9 +4789,9 @@ async function viewChats(root){
       Promise.all(member?waiting.slice(0,8).map(l=>person(l.from)):[])]);
     if(n!==run||!alive()) return;                           /* a newer load is on its way, or the member went to another screen */
     /* someone who wrote before you matched: that message is the start of the chat */
-    const opened=x=>{ if(x.m.lastMsg) return x.m; const nt=(App.notes||[]).find(k=>k.from===x.o); return nt?{...x.m,lastMsg:NOTE_PFX+JSON.stringify({p:nt.ph,t:nt.text}),lastAt:nt.at,lastFrom:nt.from}:x.m; };
+    const opened=x=>{ if(x.m.lastMsg||x.m.pg) return x.m; const nt=(App.notes||[]).find(k=>k.from===x.o); return nt?{...x.m,lastMsg:NOTE_PFX+JSON.stringify({p:nt.ph,t:nt.text}),lastAt:nt.at,lastFrom:nt.from}:x.m; };
     const rows=ms.map((x,i)=>({m:opened(x),p:people[i]})).sort((a,b)=>(b.m.lastAt||b.m.at)-(a.m.lastAt||a.m.at));
-    D={rows,waitN,notes,notePeople,likers}; paintTop(); paintList();
+    D={rows,waitN,notes,notePeople,likers}; paintTop(); paintList(); if(viewChats.near) viewChats.near();
   };
 
   const paintTabs=()=>{ const pg=App.chatTab==="pandago";
@@ -4826,7 +4832,7 @@ async function viewChats(root){
       const hasTop=D.waitN||D.rows.some(r=>!r.m.lastMsg&&!r.m.pg);
       if(convo.length) list.innerHTML='<p class="muted small" style="padding:28px;text-align:center">No chats found.</p>';
       else if(pg){ list.innerHTML=`<div class="chempty"><h2>No PandaGo chats yet</h2><p class="muted small">Say hi to someone near you and the chat shows up here.</p><button class="btn sm" id="chGo">Open PandaGo</button></div>`;
-        q("#chGo").onclick=()=>openPandaGo({direct:true}); }
+        q("#chGo").onclick=()=>openPandaGo(); }
       else if(hasTop) list.innerHTML='<p class="muted small" style="padding:28px;text-align:center">No conversations yet. Say hi to a new match!</p>';
       else { list.innerHTML=`<div class="chempty"><div style="width:220px;margin:0 auto;position:relative;height:120px" class="pandas">
           <div class="p m">${pandaSVG("m")}</div><div class="p f">${pandaSVG("f")}</div></div>
@@ -4846,8 +4852,7 @@ async function viewChats(root){
     if(many){ const b=el("button","asksmore"); b.textContent=`Show ${asks.length-3} more who want to chat`; b.onclick=()=>{ viewChats._all=true; paintList(); }; list.appendChild(b); }
     show.forEach(r=>{
       const unread=isUnread(r), row=el("button","thread");
-      const face=`<img class="av sm" data-face="${(r.p.photos&&r.p.photos[0])||""}" src="${img(r.p)}" alt="">`;
-      row.innerHTML=`${r.m.pg?`<span class="pgav">${face}${pgMark()}</span>`:face}
+      row.innerHTML=`<img class="av sm" data-face="${(r.p.photos&&r.p.photos[0])||""}" src="${img(r.p)}" alt="">
         <div class="t"><b>${esc(r.p.name)}</b>
           <p style="${unread?"color:var(--ink);font-weight:600":""}">${r.m.lastFrom===App.me?"You: ":""}${esc(previewText(r.m.lastMsg))}</p></div>
         <div class="meta">${timeAgo(r.m.lastAt||r.m.at)}${unread?'<div style="margin-top:5px"><span class="udot"></span></div>':""}</div>`;
@@ -4860,10 +4865,11 @@ async function viewChats(root){
   const pn=q("#pgNear"); let sig=null, held=0;
   pn.addEventListener("pointerdown",()=>{ held=Date.now(); },{passive:true});
   const near=()=>{ if(!alive()) return;
-    const s=(App.pgNear||[]).map(x=>x.p.code+":"+x.d).join()+"|"+PGLoc.note(); if(s===sig) return;
+    const chats=new Set(App.matches.filter(m=>m.pg&&m.lastMsg).flatMap(m=>m.members)), ppl=(App.pgNear||[]).filter(x=>!chats.has(x.p.code));
+    const s=ppl.map(x=>x.p.code+":"+x.d).join()+"|"+PGLoc.note(); if(s===sig) return;
     if(Date.now()-held<700){ setTimeout(near,750); return; }
     sig=s; const row=pn.querySelector(".pgrow"), x=row?row.scrollLeft:0;
-    pn.innerHTML=pgNearHTML(App.pgNear||[]); wirePgNear(pn);
+    pn.innerHTML=pgNearHTML(ppl); wirePgNear(pn);
     if(x) pn.querySelector(".pgrow").scrollLeft=x; };
   viewChats.near=near;
   viewChats.soft=()=>{ if(alive()) load(); };
@@ -4944,7 +4950,7 @@ function pgNearHTML(list){
     <div class="nmrow pgrow">${logoBox}${real}${slots}</div>${PGLoc.note()}</div>`;
 }
 function wirePgNear(box){
-  $$("[data-pgopen],#pgSee",box).forEach(n=>n.onclick=()=>openPandaGo({direct:true}));   /* from the inbox: straight to the map, no fly-in */
+  $$("[data-pgopen],#pgSee",box).forEach(n=>n.onclick=()=>openPandaGo({direct:!!n.querySelector(".pgph")}));   /* a person: always straight to the map */
   $$("[data-pgloc]",box).forEach(n=>n.onclick=()=>pgAskLocation(()=>PGLoc.restart()));
 }
 /* ---------------- PandaGo location (works app-wide while the app is open) ---------------- */
@@ -5471,8 +5477,7 @@ async function openChat(pid,other){
   const md=new Date((mm&&mm.at)||Date.now()), nowD=new Date();
   const matchDate=md.toLocaleDateString("en-GB",{day:"numeric",month:"long",...(md.getFullYear()!==nowD.getFullYear()?{year:"numeric"}:{})});
   const pgChat=!!(mm&&mm.pg), metOn=md.toLocaleDateString("en-GB",{day:"numeric",month:"short",...(md.getFullYear()!==nowD.getFullYear()?{year:"numeric"}:{})});
-  if(pgChat){ const av=$("#cAv",sheet), w=el("span","pgav hd"); av.replaceWith(w); w.appendChild(av); w.insertAdjacentHTML("beforeend",pgMark());
-    const h=$("#cName",sheet); h.style.minWidth=0; h.innerHTML=`<span class="pgname">${esc(other.name)}</span><span class="pgmet">${I.pin}Met nearby, ${esc(metOn)}</span>`; }
+  if(pgChat){ sheet.classList.add("pgchat"); const h=$("#cName",sheet); h.style.minWidth=0; h.innerHTML=`<span class="pgname">${esc(other.name)}</span><span class="pgmet">${I.pin}Met nearby, ${esc(metOn)}</span>`; }
   const LCOL=["#FF2E8B","#F2309C","#E030B3","#C82CCB","#A428E8","#8A2CF0","#6B2BFF","#5B32FF"];
   const introHTML=`<div class="matchintro">
       <div class="mi-hearts">${[8,24,40,58,72,86].map((l,i)=>`<i style="left:${l}%;--d:${(i*.9).toFixed(1)}s">${I.heart}</i>`).join("")}</div>
@@ -5499,7 +5504,7 @@ async function openChat(pid,other){
     const rx={};                                                  /* hearts: target message id -> set of senders (a later "un" removes it) */
     list.forEach(m=>{ const r=parseRx(m.text), u=parseUn(m.text);
       if(r) (rx[r]=rx[r]||new Set()).add(m.from); else if(u&&rx[u]) rx[u].delete(m.from); });
-    const real=list.filter(m=>!parseRx(m.text)&&!parseUn(m.text)), want=[], use=new Set(), first=nReal<0;
+    const real=list.filter(m=>!parseRx(m.text)&&!parseUn(m.text)&&!(pgChat&&parseNote(m.text))), want=[], use=new Set(), first=nReal<0;
     if(more) want.push(olderEl=olderEl||Object.assign(el("div","ldg older"),{innerHTML:'<i class="spin"></i>'}));
     else { if(!introEl){ const t=document.createElement("template"); t.innerHTML=introHTML.trim(); introEl=t.content.firstElementChild; } want.push(introEl); }
     let prev=0;
@@ -5597,7 +5602,7 @@ async function openChat(pid,other){
   const gate=()=>{
     if(!(mm&&mm.pg)) return;
     const real=list.filter(x=>!parseRx(x.text)&&!parseUn(x.text));
-    const mine=real.filter(x=>x.from===App.me), theirs=real.filter(x=>x.from!==App.me);
+    const mine=real.filter(x=>x.from===App.me&&!parseNote(x.text)), theirs=real.filter(x=>x.from!==App.me);
     const locked=mine.length>=1&&theirs.length===0;
     let note=$("#pgGate",sheet);
     if(!locked){ if(note) note.remove(); }
@@ -6103,7 +6108,7 @@ async function boot(){
         else if(r.n==="interests"){ await go("app",{tab:"profile"}); go("interests",{setup:false}); }
         else {
           await go("app",{tab:r.n==="app"&&r.tab?r.tab:"people"});
-          if(LSget("zm:pgopen")==="1") openPandaGo({direct:true});      /* refresh while PandaGo was open -> back to PandaGo */
+          if(LSget("zm:pgopen")==="1") openPandaGo();      /* refresh while PandaGo was open -> back to PandaGo */
           if(r.n==="app"&&r.chat){ try{ const m=(App.matches||[]).find(x=>x.id===r.chat);
             if(m){ const o=await profileOf(m.members.find(c=>c!==App.me)); if(o) openChat(r.chat,o); } }catch(e){} }
         }
@@ -6305,7 +6310,6 @@ for(const [k,v] of Object.entries({
   Faces:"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"
 })) document.documentElement.style.setProperty("--pg"+k,`url(${PIC(v)})`);
 const pgLogo=(sz=32,live=true)=>`<i class="pgl${live?" live":""}" style="--u:${sz/80}px" aria-hidden="true"><i class="pv"><i class="far"></i><i class="st"></i><i class="rd"></i><i class="nw"></i><i class="nw b"></i><i class="nw c"></i><i class="pn a"><i></i></i><i class="pn b"><i></i></i><i class="pn c"><i></i></i><i class="sh"></i><i class="bs"><i class="bd"></i><i class="wh"></i><i class="wh"></i></i></i></i>`;
-const pgMark=()=>`<span class="pgm" role="img" aria-label="PandaGo"><img src="${PANDA_HAPPY}" alt="" draggable="false"></span>`;
 const geoM=(a,b,c,d)=>{ const R=6371000,r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b);
   const h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2; return 2*R*Math.asin(Math.sqrt(h)); };
 
@@ -6369,6 +6373,18 @@ function pgMesh(ui){
    picture first and then scaled, so the movement stays smooth while photos are still arriving. =====
    Photos: Esri World Imagery (free tiles, credit shown on screen). */
 const PG_SAT=(z,x,y)=>`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}?blankTile=false`;
+/* The opening flight plays once per visit, like the big apps do it. A visit ends when the app is closed, or after half an hour
+   in the background; someone who keeps using the app sees it again after 4 hours. A refresh is still the same visit. */
+const PgIntro={ K:"zm:pgIntro", AWAY:30*60e3, AGAIN:4*3600e3, mem:null,
+  get(){ try{ return JSON.parse(sessionStorage.getItem(this.K)||"null"); }catch(e){ return this.mem; } },
+  put(v){ this.mem=v; try{ v?sessionStorage.setItem(this.K,JSON.stringify(v)):sessionStorage.removeItem(this.K); }catch(e){} },
+  due(){ const s=this.get(); return !s||s.me!==App.me||Date.now()-s.at>=this.AGAIN; },
+  seen(){ this.put({me:App.me,at:Date.now(),hid:0}); },
+  turn(){ const s=this.get(); if(!s) return;
+    if(document.hidden) this.put({...s,hid:Date.now()});
+    else if(s.hid) this.put(Date.now()-s.hid>=this.AWAY?null:{...s,hid:0}); }
+};
+PgIntro.turn(); document.addEventListener("visibilitychange",()=>PgIntro.turn());
 function pgIntroSat(box,getPos,getGeo,isClosed,done){
   if(!box) return;
   let ended=false, raf=0;
@@ -6387,8 +6403,7 @@ function pgIntroSat(box,getPos,getGeo,isClosed,done){
   cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
   box.onclick=finish;                                          /* tap to skip */
 
-  const again=pgIntroSat._seen===App.me;                       /* second time in one visit: only the last part */
-  const LV=again?[14,15,16,17,18]:[8,10,12,14,15,16,17,18], COLS=3, ROWS=5;
+  const LV=[8,10,12,14,15,16,17,18], COLS=3, ROWS=5;
   const levels=[];
   const load=p=>LV.forEach(z=>{
     const n=2**z, s=Math.sin(p.lat*Math.PI/180);
@@ -6409,8 +6424,8 @@ function pgIntroSat(box,getPos,getGeo,isClosed,done){
   });
 
   const eio=v=>v<.5?4*v*v*v:1-Math.pow(-2*v+2,3)/2, mix=(a,b,v)=>a+(b-a)*v;
-  const Z0=again?14.3:8.1, ZA=14.35, ZB=14.6, Z1=18.35;
-  const T1=again?0:2500, T2=again?250:900, T3=2000, END=T1+T2+T3;
+  const Z0=8.1, ZA=14.35, ZB=14.6, Z1=18.35;
+  const T1=2500, T2=900, T3=2000, END=T1+T2+T3;
   const zoomAt=t=>t<T1?mix(Z0,ZA,eio(t/T1)):t<T1+T2?mix(ZA,ZB,(t-T1)/T2):mix(ZB,Z1,eio(Math.min(1,(t-T1-T2)/T3)));
   let t=0,last=0,landed=false,place="",phase="",at=null;
   const say=(k,h)=>{ if(phase===k) return; phase=k; lab.style.opacity=0; setTimeout(()=>{ lab.innerHTML=h; lab.style.opacity=1; },180); };
@@ -6431,9 +6446,9 @@ function pgIntroSat(box,getPos,getGeo,isClosed,done){
       const a=L.z===LV[0]?1:L.a*Math.min(1,(s-.42)/.25);
       g.setTransform(dpr,0,0,dpr,W/2*dpr,cy*dpr); g.rotate(rot); g.scale(s,s); g.globalAlpha=a; g.drawImage(L.c,-L.ox,-L.oy); }
     g.globalAlpha=1;
-    air.style.opacity=again?0:(Math.max(0,1-(z-8)/4.5)*.34).toFixed(3);
+    air.style.opacity=(Math.max(0,1-(z-8)/4.5)*.34).toFixed(3);
     if(!landed){ if(t<T1*.72) say("a","Finding where you are"); else if(t<T1+T2+T3*.35) say("b"+place,place?`Around you<b>${esc(place)}</b>`:"Around you"); else if(t<END) say("c","Zooming in to you"); }
-    if(t>=END&&!landed){ landed=true; pgIntroSat._seen=App.me; box.classList.add("land"); say("d","<b>You're here</b>"); buzz(18); setTimeout(finish,1150); }
+    if(t>=END&&!landed){ landed=true; box.classList.add("land"); say("d","<b>You're here</b>"); buzz(18); setTimeout(finish,1150); }
     raf=requestAnimationFrame(frame);
   };
   /* wait for a position (the browser may be asking for permission right now), then for the first photo */
@@ -6447,7 +6462,7 @@ function pgIntroSat(box,getPos,getGeo,isClosed,done){
       else if(p&&(p.acc||0)>2000&&Date.now()-t0>5000){ clearInterval(wait); finish(); }      /* only a rough guess of the area: no landing */
       else if(geo==="denied"||geo==="gpsoff"||Date.now()-t0>9000){ clearInterval(wait); finish(); }
       return; }
-    if(levels[0].ok){ clearInterval(wait); raf=requestAnimationFrame(frame); }
+    if(levels[0].ok){ clearInterval(wait); PgIntro.seen(); raf=requestAnimationFrame(frame); }
     else if(Date.now()-started>4500||levels[0].left===0){ clearInterval(wait); finish(); }   /* no connection to the photos: go straight to the map */
   },80);
 }
@@ -6490,7 +6505,7 @@ function openPandaGo(opts){
   const lp=pgLastPos();
   if(PGLoc.pos){ st.pos={lat:PGLoc.pos.lat,lng:PGLoc.pos.lng,acc:PGLoc.pos.acc||0,t:Date.now()}; st.geo="ok"; st.real=(App.pgNear||[]).slice(); }
 
-  if(opts&&opts.direct) $("#pgIntro",ui).remove();
+  if((opts&&opts.direct)||!PgIntro.due()) $("#pgIntro",ui).remove();
   else pgIntroSat($("#pgIntro",ui),()=>st.pos||PGLoc.pos||pgLastPos(),()=>st.geo,()=>st.closed,()=>{ if(st.map) st.map.invalidateSize(true); });
 
   /* ---- status pill ---- */
