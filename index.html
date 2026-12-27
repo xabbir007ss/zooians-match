@@ -465,12 +465,19 @@ img[data-face]{object-fit:cover;object-position:50% 22%}
 @keyframes pgNet{0%{transform:scale(.15);opacity:.65}100%{transform:scale(4.2);opacity:0}}
 .pg-mesh{position:absolute;left:0;top:0}
 .pg-emit{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:8}
-.pg-emit i{position:absolute;left:var(--x,85%);top:var(--y,30px);width:40px;height:40px;transform:translate(-50%,-50%);border-radius:26%;border:1.2px solid rgba(242,165,12,.55);opacity:0;animation:pgEmit 2.1s ease-out infinite}
-.pg-emit i:nth-child(2){animation-delay:.7s}.pg-emit i:nth-child(3){animation-delay:1.4s}
-@keyframes pgEmit{0%{width:42px;height:42px;opacity:.7}100%{width:78px;height:78px;opacity:0}}
+.pg-emit i{position:absolute;left:var(--x,85%);top:var(--y,30px);width:78px;height:78px;margin:-39px 0 0 -39px;box-sizing:border-box;border-radius:26%;border:1.5px solid rgba(242,165,12,.6);opacity:0;will-change:transform,opacity;animation:pgEmit 2.1s ease-out infinite}
+.pg-emit i:nth-child(2){animation-delay:-.7s}.pg-emit i:nth-child(3){animation-delay:-1.4s}
+@keyframes pgEmit{0%{transform:scale(.54);opacity:.75}100%{transform:scale(1);opacity:0}}      /* transform and opacity only: anything else stops on iPhones while the page is busy */
 .pg-net b{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--honey-deep);opacity:0;animation:pgNode 3.4s ease-in-out infinite}
 @keyframes pgNode{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:.7;transform:scale(1)}}
-.pgtag{display:inline-block;margin-left:7px;padding:2px 8px;border-radius:7px;background:linear-gradient(135deg,#FFC93C,#F2A50C);color:#2A1C00;font-size:10px;font-weight:800;letter-spacing:.03em;line-height:1.35;vertical-align:1px;box-shadow:0 0 0 1px rgba(123,59,255,.28)}
+.pgav{position:relative;flex:none;display:block;line-height:0}
+.pgm{position:absolute;right:-5px;bottom:-5px;width:22px;height:22px;border-radius:50%;overflow:hidden;background:linear-gradient(145deg,#FFD9EC,#DCD2FF);box-shadow:0 0 0 2px var(--paper),0 3px 8px -2px rgba(60,20,120,.45)}
+.pgm img{position:absolute;width:38px;height:auto;left:-8px;top:0;max-width:none}
+.pgav.hd .pgm{width:19px;height:19px;right:-4px;bottom:-3px}
+.pgav.hd .pgm img{width:33px;left:-7px}
+.pgname{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.2}
+.pgmet{display:flex;align-items:center;gap:4px;margin-top:2px;font-family:var(--ff-b,inherit);font-size:12px;font-weight:600;letter-spacing:0;line-height:1.25;color:var(--accent);white-space:nowrap}
+.pgmet svg{width:12px;height:12px;flex:none}
 .chhead{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 4px}
 .chhead h3{font-size:15px}
 .pgpill{display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 12px 0 4px;border-radius:999px;border:1.5px solid var(--honey);background:var(--paper);font-family:var(--ff-d);font-weight:800;font-size:13px;color:var(--ink)}
@@ -1078,6 +1085,18 @@ html,body{overscroll-behavior-y:none}
 .mi-title span{display:inline-block;animation:miLetter 2s ease-in-out infinite;animation-delay:calc(var(--i) * .09s)}
 @keyframes miLetter{0%,55%,100%{transform:translateY(0) scale(1)}28%{transform:translateY(-8px) scale(1.14)}}
 .mi-sub{margin-top:6px;font-size:13px;color:var(--ink-3);line-height:1.5}
+.pgmeet{position:relative;width:280px;height:150px;margin:6px auto 0}
+.pgmeet .mi-stage{margin:0 auto}
+.pgway{position:absolute;left:0;top:22px;width:280px;height:120px;overflow:visible}
+.pgway path{stroke:var(--pink);stroke-width:4;stroke-linecap:round;stroke-dasharray:.1 11;animation:pgWay 1.1s linear infinite}
+.pgway path+path{stroke:var(--violet)}
+@keyframes pgWay{to{stroke-dashoffset:-11.1}}
+.pgf{position:absolute;bottom:4px;width:62px;height:62px;border-radius:50%;padding:3px;background:linear-gradient(145deg,var(--pink),var(--violet));box-shadow:0 10px 20px -10px rgba(60,20,120,.55);z-index:1}
+.pgf img{width:100%;height:100%;display:block;border-radius:50%;object-fit:cover;border:2.5px solid var(--paper);box-sizing:border-box;background:var(--honey-wash)}
+.pgf.a{left:6px}.pgf.b{right:6px}
+.pgline{margin:12px 0 0;font-family:var(--ff-d);font-weight:800;font-size:20px;line-height:1.2;color:var(--ink);overflow-wrap:anywhere}
+.pgline+.mi-sub b{color:var(--accent);font-weight:700}
+@media (prefers-reduced-motion:reduce){.pgway path{animation:none}}
 .mi-pg{margin-top:6px}
 .mi-pg small{display:block;font-size:12.5px;font-weight:600;color:var(--ink-3)}
 .mi-pgw{display:flex;justify-content:center;font-family:var(--ff-d);font-weight:800;font-size:46px;line-height:1.05;margin-top:2px}
@@ -1285,6 +1304,7 @@ code.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var
 .syncdot i{width:7px;height:7px;border-radius:50%;background:var(--bamboo)}
 .syncdot.local i{background:var(--honey-deep)}
 /* ===== PandaGo "message sent" banner ===== */
+.zmupd{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9997;border:0;border-radius:99px;padding:12px 20px;font-family:inherit;font-weight:700;font-size:14px;line-height:1.2;color:#fff;background:linear-gradient(100deg,#FF2E8B,#7B3BFF);box-shadow:0 8px 24px rgba(60,20,120,.35);white-space:nowrap}
 .pgsent{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));width:min(92vw,380px);transform:translate(-50%,-140%);opacity:0;z-index:9998;display:flex;align-items:center;gap:11px;padding:9px 14px 9px 9px;border-radius:20px;background:var(--paper);border:1px solid var(--line);box-shadow:0 14px 34px -14px rgba(30,16,60,.45);text-align:left;transition:transform .45s var(--ease),opacity .3s}
 .pgsent.on{transform:translate(-50%,0);opacity:1}
 .pgsent img{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none;border:2px solid var(--honey)}
@@ -1747,7 +1767,7 @@ const PHOTO_MAX_JPEG  = 120 * 1024;  // older iPhones that can't write WebP send
 
 const SHOW_SAMPLE_PROFILES = false;  // fake demo people (they can't be liked in a real database)
 const SHOW_PREVIEW_BUTTON  = false;  // builder shortcut on the login screen
-const APP_VERSION = "1.1.9";
+const APP_VERSION = "1.1.10";
 const ALLOW_TEMP_MAIL = false;     // fallback only. The real switch lives in Supabase: select public.set_temp_mail(true/false);
 const MEMBERSHIP_URL = "https://jointhezoogc.vercel.app/";
 const SUPPORT_URL    = "https://wa.me/message/F2JDXVCG2XHBI1";
@@ -4785,8 +4805,9 @@ async function viewChats(root){
     if(many){ const b=el("button","asksmore"); b.textContent=`Show ${asks.length-3} more who want to chat`; b.onclick=()=>{ viewChats._all=true; paintList(); }; list.appendChild(b); }
     show.forEach(r=>{
       const unread=isUnread(r), row=el("button","thread");
-      row.innerHTML=`<img class="av sm" data-face="${(r.p.photos&&r.p.photos[0])||""}" src="${img(r.p)}" alt="">
-        <div class="t"><b>${esc(r.p.name)}${r.m.pg?pgTag():""}</b>
+      const face=`<img class="av sm" data-face="${(r.p.photos&&r.p.photos[0])||""}" src="${img(r.p)}" alt="">`;
+      row.innerHTML=`${r.m.pg?`<span class="pgav">${face}${pgMark()}</span>`:face}
+        <div class="t"><b>${esc(r.p.name)}</b>
           <p style="${unread?"color:var(--ink);font-weight:600":""}">${r.m.lastFrom===App.me?"You: ":""}${esc(previewText(r.m.lastMsg))}</p></div>
         <div class="meta">${timeAgo(r.m.lastAt||r.m.at)}${unread?'<div style="margin-top:5px"><span class="udot"></span></div>':""}</div>`;
       row.onclick=()=>openChat(r.m.id,r.p);
@@ -5406,15 +5427,23 @@ async function openChat(pid,other){
 
   const box=$("#msgs",sheet);
   const mm=App.matches.find(x=>x.id===pid||x.alias===pid||(x.members||[]).includes(other.code));
-  if(mm&&mm.pg) $("#cName",sheet).insertAdjacentHTML("beforeend",pgTag());
   const md=new Date((mm&&mm.at)||Date.now()), nowD=new Date();
   const matchDate=md.toLocaleDateString("en-GB",{day:"numeric",month:"long",...(md.getFullYear()!==nowD.getFullYear()?{year:"numeric"}:{})});
+  const pgChat=!!(mm&&mm.pg), metOn=md.toLocaleDateString("en-GB",{day:"numeric",month:"short",...(md.getFullYear()!==nowD.getFullYear()?{year:"numeric"}:{})});
+  if(pgChat){ const av=$("#cAv",sheet), w=el("span","pgav hd"); av.replaceWith(w); w.appendChild(av); w.insertAdjacentHTML("beforeend",pgMark());
+    const h=$("#cName",sheet); h.style.minWidth=0; h.innerHTML=`<span class="pgname">${esc(other.name)}</span><span class="pgmet">${I.pin}Met nearby, ${esc(metOn)}</span>`; }
   const LCOL=["#FF2E8B","#F2309C","#E030B3","#C82CCB","#A428E8","#8A2CF0","#6B2BFF","#5B32FF"];
   const introHTML=`<div class="matchintro">
       <div class="mi-hearts">${[8,24,40,58,72,86].map((l,i)=>`<i style="left:${l}%;--d:${(i*.9).toFixed(1)}s">${I.heart}</i>`).join("")}</div>
-      <div class="mi-stage"><img class="mi-panda" src="${PANDA_HAPPY}" alt=""><span class="mi-shadow"></span></div>
-      <div class="mi-title" aria-label="${(mm&&mm.pg)?"PandaGo!":"Matched!"}">${((mm&&mm.pg)?"PandaGo!":"Matched!").split("").map((c,i)=>`<span style="--i:${i};color:${LCOL[i%LCOL.length]}">${c}</span>`).join("")}</div>
-      <p class="mi-sub">${(mm&&mm.pg)?`I found you on PandaGo · ${esc(md.toLocaleDateString("en-GB"))}`:`You matched with ${esc(other.name)} on ${esc(matchDate)} - say hi!`}</p></div>`;
+      ${pgChat?`<div class="pgmeet">
+        <svg class="pgway" viewBox="0 0 280 120" fill="none" aria-hidden="true"><path d="M40 84C54 44 84 50 108 80"/><path d="M240 84C226 44 196 50 172 80"/></svg>
+        <span class="pgf a"><img src="${esc((App.profile&&App.profile.photos&&App.profile.photos[0])||artFor(App.me,(App.profile&&App.profile.name)||""))}" alt=""></span>
+        <div class="mi-stage"><img class="mi-panda" src="${PANDA_HAPPY}" alt=""><span class="mi-shadow"></span></div>
+        <span class="pgf b"><img src="${esc((other.photos&&other.photos[0])||artFor(other.code,other.name))}" alt=""></span></div>
+      <h3 class="pgline">You and ${esc(other.name)} crossed paths</h3>
+      <p class="mi-sub">You found each other on <b>PandaGo</b>, ${esc(matchDate)}</p>`:`<div class="mi-stage"><img class="mi-panda" src="${PANDA_HAPPY}" alt=""><span class="mi-shadow"></span></div>
+      <div class="mi-title" aria-label="Matched!">${"Matched!".split("").map((c,i)=>`<span style="--i:${i};color:${LCOL[i%LCOL.length]}">${c}</span>`).join("")}</div>
+      <p class="mi-sub">You matched with ${esc(other.name)} on ${esc(matchDate)} - say hi!</p>`}</div>`;
   /* every bubble is built once and then kept; a new message, a heart or an older page only touches what changed */
   const key=App.me+"|"+pid, kept=threadCache.get(key), nodes=new Map();
   let more=false, introEl=null, olderEl=null, nReal=-1, stick=true, live=false, lastPull=0;
@@ -6031,7 +6060,7 @@ async function boot(){
         else if(r.n==="interests"){ await go("app",{tab:"profile"}); go("interests",{setup:false}); }
         else {
           await go("app",{tab:r.n==="app"&&r.tab?r.tab:"people"});
-          if(LSget("zm:pgopen")==="1") openPandaGo();      /* refresh while PandaGo was open -> back to PandaGo */
+          if(LSget("zm:pgopen")==="1") openPandaGo({direct:true});      /* refresh while PandaGo was open -> back to PandaGo */
           if(r.n==="app"&&r.chat){ try{ const m=(App.matches||[]).find(x=>x.id===r.chat);
             if(m){ const o=await profileOf(m.members.find(c=>c!==App.me)); if(o) openChat(r.chat,o); } }catch(e){} }
         }
@@ -6233,7 +6262,7 @@ for(const [k,v] of Object.entries({
   Faces:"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"
 })) document.documentElement.style.setProperty("--pg"+k,`url(${PIC(v)})`);
 const pgLogo=(sz=32,live=true)=>`<i class="pgl${live?" live":""}" style="--u:${sz/80}px" aria-hidden="true"><i class="pv"><i class="far"></i><i class="st"></i><i class="rd"></i><i class="nw"></i><i class="nw b"></i><i class="nw c"></i><i class="pn a"><i></i></i><i class="pn b"><i></i></i><i class="pn c"><i></i></i><i class="sh"></i><i class="bs"><i class="bd"></i><i class="wh"></i><i class="wh"></i></i></i></i>`;
-const pgTag=()=>`<span class="pgtag">PandaGo</span>`;
+const pgMark=()=>`<span class="pgm" role="img" aria-label="PandaGo"><img src="${PANDA_HAPPY}" alt="" draggable="false"></span>`;
 const geoM=(a,b,c,d)=>{ const R=6371000,r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b);
   const h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2; return 2*R*Math.asin(Math.sqrt(h)); };
 
@@ -6944,6 +6973,46 @@ function wirePushRows(){
 
 SUP.start();
 PGLoc.init();
+/* iPhones can leave moving pictures frozen after the app was in the background: start them again */
+{ const again=()=>{ if(document.hidden) return; $$(".pg-emit").forEach(e=>{ e.innerHTML="<i></i><i></i><i></i>"; });
+    $$(".pgl.live").forEach(e=>{ e.classList.remove("live"); void e.offsetWidth; e.classList.add("live"); }); };
+  document.addEventListener("visibilitychange",again); addEventListener("pageshow",e=>{ if(e.persisted) again(); }); }
+/* ---------------- the app updates itself ----------------
+   An app that stays open keeps running its old copy. sw.js names the newest version: when it differs from ours, the new page
+   is fetched and saved first, then the app reloads at a moment when nothing can be lost. Otherwise a small button offers it. */
+const Update={ ver:null, last:0, touched:Date.now(), back:false,
+  safe(){
+    const a=document.activeElement, typing=a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)||a&&a.isContentEditable;
+    const text=$$("textarea,input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=file])",$("#frame")).some(x=>x.value&&x.offsetParent);
+    return !typing&&!text&&!Call.cur&&!App.photoBusy&&!App.preview&&["app","login","offline"].includes(App.screen)
+      &&!$("#modalRoot").innerHTML.trim()&&!$$("#frame .sheet").some(s=>s.id!=="pgui")&&!$(".pgcard")&&!$("#callui.on")&&!$("#matchui.on")&&!$(".pgsent"); },
+  async check(){
+    if(!/^https?:$/.test(location.protocol)||document.hidden||Date.now()-this.last<20000) return; this.last=Date.now();
+    try{
+      if(!this.ver){
+        const r=await fetch("/sw.js",{cache:"no-store"}); if(!r.ok) return;
+        const v=((await r.text()).match(/VERSION = "([\d.]+)"/)||[])[1];
+        if(!v||v===APP_VERSION||sessionStorage.getItem("zm:upd")===v) return;
+        const pg=await fetch("/?v="+v,{cache:"no-store"}), html=await pg.clone().text();
+        if(!pg.ok||!html.includes('APP_VERSION = "'+v+'"')) return;         /* the new page isn't everywhere yet: look again later */
+        if(window.caches) for(const k of await caches.keys()) if(k.startsWith("zm-shell")) await (await caches.open(k)).put("/",pg.clone());
+        this.ver=v;
+      }
+      this.apply();
+    }catch(e){}
+  },
+  apply(now){
+    if(!this.ver) return;
+    if(now||(this.safe()&&(this.back||Date.now()-this.touched>20000))){ try{ sessionStorage.setItem("zm:upd",this.ver); }catch(e){ if(!now) return; } location.reload(); return; }
+    if(!$(".zmupd")){ const b=el("button","zmupd"); b.textContent="New version ready. Tap to update"; b.onclick=()=>this.apply(true); document.body.appendChild(b); }
+  },
+  init(){
+    ["pointerdown","keydown"].forEach(n=>addEventListener(n,()=>{ this.touched=Date.now(); this.back=false; },{passive:true,capture:true}));
+    const wake=()=>{ if(document.hidden) return; this.back=true; this.last=0; this.check(); };
+    document.addEventListener("visibilitychange",wake); addEventListener("pageshow",e=>{ if(e.persisted) wake(); });
+    setTimeout(()=>this.check(),8000); setInterval(()=>this.check(),60000); }
+};
+Update.init();
 boot();
 </script>
 </body>
