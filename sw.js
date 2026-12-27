@@ -1,8 +1,8 @@
 /* ZOOIANS MATCH service worker: installable app + push notifications.
    Pages always come from the network first (so updates show up straight away);
    the cached copy is only used when the phone is offline. */
-const CACHE = "zm-shell-v1";
-const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
+const CACHE = "zm-shell-v2";
+const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/vendor/supabase-2.121.0.js"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
