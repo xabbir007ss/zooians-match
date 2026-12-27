@@ -1,10 +1,9 @@
 /* ZOOIANS MATCH service worker: installable app + push notifications.
-   Pages come from the network first, so updates show up straight away. If the network needs longer than
-   2.5 seconds (or there is none) the copy on the phone opens instead, and the new one is ready next time. */
-const VERSION = "1.1.17";      // always the same as APP_VERSION in index.html: open apps look here and update themselves
+   The copy on the phone opens at once, without waiting for the network. The newest page is fetched meanwhile and kept;
+   the app itself notices a new version and changes to it at a quiet moment (see Update in index.html). */
+const VERSION = "1.1.18";      // always the same as APP_VERSION in index.html: open apps look here and update themselves
 const CACHE = "zm-shell-v4";
 const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png"];      // the page holds its own fonts, pictures and library
-const WAIT_MS = 2500;
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -31,10 +30,8 @@ self.addEventListener("fetch", (e) => {
     });
     e.waitUntil(net.then(() => {}, () => {}));
     e.respondWith((async () => {
-      const slow = new Promise((r) => setTimeout(r, WAIT_MS, null));
-      const first = await Promise.race([net.catch(() => null), slow]);
-      if (first) return first;
-      return (url.pathname === "/" && await caches.match("/")) || net.catch(() => caches.match("/"));
+      const kept = url.pathname === "/" && !url.searchParams.has("v") && await caches.match("/");
+      return kept || net.catch(() => caches.match("/"));
     })());
     return;
   }
