@@ -24,15 +24,6 @@
           "value": "frame-ancestors 'none'; object-src 'none'; base-uri 'self'"
         }
       ]
-    },
-    {
-      "source": "/(fonts|img|vendor)/(.*)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=31536000, immutable"
-        }
-      ]
     }
   ]
 }

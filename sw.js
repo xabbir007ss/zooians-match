@@ -1,9 +1,8 @@
 /* ZOOIANS MATCH service worker: installable app + push notifications.
    Pages come from the network first, so updates show up straight away. If the network needs longer than
    2.5 seconds (or there is none) the copy on the phone opens instead, and the new one is ready next time. */
-const CACHE = "zm-shell-v3";
-const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/favicon-64.png", "/vendor/supabase-2.121.0.js",
-  "/fonts/baloo2-v23.woff2", "/fonts/jakarta-v12.woff2", "/img/icon-1.webp", "/img/panda-1.webp", "/img/panda-happy-1.webp"];
+const CACHE = "zm-shell-v4";
+const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png"];      // the page holds its own fonts, pictures and library
 const WAIT_MS = 2500;
 
 self.addEventListener("install", (e) => {
@@ -38,9 +37,9 @@ self.addEventListener("fetch", (e) => {
     })());
     return;
   }
-  /* pictures, fonts and the library have a version in their name, so the saved copy is always right */
+  /* app icons: the saved copy first */
   e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => {
-    if (res.ok && /^\/(img|fonts|vendor|icons)\//.test(url.pathname)) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
+    if (res.ok && /^\/icons\//.test(url.pathname)) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
     return res;
   })));
 });
