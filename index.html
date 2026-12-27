@@ -276,7 +276,7 @@ select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xml
 .gbtn:disabled{opacity:.6}
 .divider{display:flex;align-items:center;gap:12px;margin:18px 0 14px;color:var(--ink-3);font-size:12px;font-weight:600}
 .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
-.linkbtn{font-size:13px;font-weight:700;color:var(--violet);text-decoration:underline;text-underline-offset:3px}
+.linkbtn{font-size:13px;font-weight:700;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 
 /* ================= photo grid ================= */
 .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
@@ -449,9 +449,6 @@ select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xml
 @keyframes pglPing{0%{transform:scale(.78);opacity:.8}100%{transform:scale(1.16);opacity:0}}
 .pgtag{display:inline-block;margin-left:7px;padding:2px 8px;border-radius:7px;background:linear-gradient(135deg,#FFC93C,#F2A50C);color:#2A1C00;font-size:10px;font-weight:800;letter-spacing:.03em;line-height:1.35;vertical-align:1px;box-shadow:0 0 0 1px rgba(123,59,255,.28)}
 .chhead{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 4px}
-.chtabs2{display:flex;gap:16px}
-.chtabs2 button{background:transparent;border:0;padding:4px 0;font-family:var(--ff-d);font-weight:700;font-size:14px;color:var(--ink-3);border-bottom:2px solid transparent;transition:color .15s,border-color .15s}
-.chtabs2 button.on{color:var(--ink);border-bottom-color:var(--ink)}
 .chhead h3{font-size:15px}
 .pgpill{display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 12px 0 4px;border-radius:999px;border:1.5px solid var(--honey);background:var(--paper);font-family:var(--ff-d);font-weight:800;font-size:13px;color:var(--ink)}
 .pgpill.on{background:var(--honey);color:#2A1C00}
@@ -883,21 +880,7 @@ html,body{overscroll-behavior-y:none}
 .thread .meta{text-align:right;font-size:11px;color:var(--ink-3);flex:none}
 .newmatches{padding:12px 0 6px}
 .nmt{width:84px;flex:none;text-align:center;cursor:pointer}
-.nmt .ph{position:relative;width:84px;height:112px;/* PandaGo cards exactly match Your Matches Likes card size */
-.nmrow.pgrow .nmt{
-  width:84px;
-  min-width:84px;
-  max-width:84px;
-  flex:0 0 84px;
-}
-.nmrow.pgrow .nmt .ph{
-  width:84px;
-  height:112px;
-  border-radius:18px;
-}
-.nmrow.pgrow{
-  gap:14px;
-}border-radius:18px;overflow:hidden;background:var(--ink);display:grid;place-items:center}
+.nmt .ph{position:relative;width:84px;height:112px;border-radius:18px;overflow:hidden;background:var(--ink);display:grid;place-items:center}
 .nmt.gold .ph{box-shadow:0 0 0 3px var(--honey)}
 .nmt .ph i{position:absolute;inset:0;background-size:cover;background-position:50% 20%}
 .nmt.lock .ph i{filter:blur(13px);transform:scale(1.25)}
@@ -1075,10 +1058,7 @@ html,body{overscroll-behavior-y:none}
 .pg-signal .pws{opacity:.15}
 .pg-signal .pw1{animation:pgWifi 1.8s ease-in-out infinite;animation-delay:0s}
 .pg-signal .pw2{animation:pgWifi 1.8s ease-in-out infinite;animation-delay:.22s}
-.pg-signal .pw3{animation:pgWifi 1.8s ease-in-out infinite;animation-delay:.44s}{
-  0%,100%{opacity:.35;transform:scale(.85)}
-  50%{opacity:1;transform:scale(1.12)}
-}
+.pg-signal .pw3{animation:pgWifi 1.8s ease-in-out infinite;animation-delay:.44s}
 .pg-signal{
   transform-box:fill-box;
   transform-origin:center;
@@ -1123,10 +1103,7 @@ html,body{overscroll-behavior-y:none}
 .nmrow.pgrow .nmt.pgc:nth-child(4){animation-delay:.6s}
 @media(prefers-reduced-motion:reduce){
   .nmrow.pgrow .nmt.pgc{animation:none}
-}{
-  0%,100%{box-shadow:0 0 2px rgba(255,201,60,.12);opacity:.5}
-  50%{box-shadow:0 0 9px 2px rgba(123,59,255,.22),0 0 5px rgba(255,201,60,.35);opacity:1}
-}{content:"";position:absolute;inset:0;border-radius:18px;padding:3px;pointer-events:none;z-index:3;background:conic-gradient(from var(--pga),#FFC93C,#FFC93C 22%,#7B3BFF 50%,#FFC93C 78%,#FFC93C);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:pgSpinA 2.6s linear infinite}
+}
 .nmt .ph.pgbox{background:#FFC93C}
 .nmt .ph.pgbox .pgl{position:absolute;left:50%;top:50%;width:122px;height:122px;transform:translate(-50%,-50%);display:block}
 .nmt .ph.pgph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%}
@@ -1173,9 +1150,14 @@ html,body{overscroll-behavior-y:none}
     animation:none !important;
   }
 }
-.chhead.chtabrow{padding:12px 22px 4px}
-.chtabrow .chtabs2{width:100%;justify-content:space-between;gap:0}
-.chtabrow .chtabs2 button{font-size:15px}
+.chseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:12px 18px 2px;padding:4px;border-radius:14px;background:var(--accent-soft);position:relative;z-index:2}
+.chseg button{min-height:44px;border:0;border-radius:11px;background:transparent;color:var(--ink-3);font-family:var(--ff-d);font-weight:700;font-size:14.5px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s}
+.chseg button.on{background:var(--paper);color:var(--ink);box-shadow:0 1px 4px rgba(23,18,47,.14)}
+.chseg .dot{display:none;width:8px;height:8px;border-radius:50%;background:var(--pink);margin-left:6px;vertical-align:1px}
+.chseg .new .dot{display:inline-block}
+#notesBox[hidden],#newMatches[hidden],#pgNear[hidden]{display:none}
+.chempty{text-align:center;padding:36px 34px}.chempty h2{margin-top:14px}.chempty p{margin-top:8px}.chempty .btn{margin:16px auto 0}
+.nmrow,.pgrow{touch-action:pan-x pan-y}
 .chsec{padding:10px 18px 0}.chsec h3{font-size:15px}
 /* ---- photo notes ---- */
 .bub.notemsg{background:transparent!important;border:0!important;box-shadow:none!important;padding:0;max-width:88%}
@@ -1194,7 +1176,7 @@ html,body{overscroll-behavior-y:none}
   letter-spacing:0;
   text-transform:none;
   opacity:.75;
-}font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3);margin-bottom:3px}
+}
 .ncard{flex:none;width:218px;display:flex;gap:11px;align-items:center;padding:10px 12px;border-radius:18px;background:var(--honey-wash);border:1.5px solid var(--honey);text-align:left}
 .ncard .pn-ph{width:44px;height:58px}
 .ncard .t{min-width:0;flex:1}
@@ -1482,7 +1464,7 @@ code.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var
 .nmt.lock .ph.q svg{width:20px;height:20px}
 .nmt.gold .ph{box-shadow:0 0 0 2.5px var(--accent)}
 .nmt .cnt{background:var(--accent);color:#fff}
-.pgoff{background:var(--accent-soft);border-color:transparent;color:var(--accent);text-align:left}
+.pgoff{display:inline-block;line-height:1.45;background:var(--accent-soft);border-color:transparent;color:var(--accent);text-align:left}
 
 /* PandaGo: real satellite descent */
 .pg-intro.pgsat{background:#0b1524;cursor:pointer}
@@ -1740,7 +1722,7 @@ const PHOTO_MAX_JPEG  = 120 * 1024;  // older iPhones that can't write WebP send
 
 const SHOW_SAMPLE_PROFILES = false;  // fake demo people (they can't be liked in a real database)
 const SHOW_PREVIEW_BUTTON  = false;  // builder shortcut on the login screen
-const APP_VERSION = "1.1.1";
+const APP_VERSION = "1.1.2";
 const ALLOW_TEMP_MAIL = false;     // fallback only. The real switch lives in Supabase: select public.set_temp_mail(true/false);
 const MEMBERSHIP_URL = "https://jointhezoogc.vercel.app/";
 const SUPPORT_URL    = "https://wa.me/message/F2JDXVCG2XHBI1";
@@ -2206,10 +2188,13 @@ const Social = {
   },
   async unlike(from,to){ await detectSchema();
     if(isUuid(from)&&isUuid(to)) await sb.from(TBL("likes")).delete().eq(COL.likes.from,from).eq(COL.likes.to,to); },
+  /* a request that failed (weak signal) must never look like "you have no matches": keep the last answer the server gave */
+  _known:{}, bad:false,
+  last(k,code,v){ const id=k+":"+code; if(v===undefined) return (this._known[id]||[]).slice(); this._known[id]=v; return v.slice(); },
   async likedBy(code){ await detectSchema(); if(!isUuid(code)) return [];
-    const {data,error}=await sb.from(TBL("likes")).select("*").eq(COL.likes.to,code); return error?[]:data.map(mapLike); },
+    const {data,error}=await sb.from(TBL("likes")).select("*").eq(COL.likes.to,code); return this.last("in",code,error?undefined:data.map(mapLike)); },
   async myLikes(code){ await detectSchema(); if(!isUuid(code)) return [];
-    const {data,error}=await sb.from(TBL("likes")).select("*").eq(COL.likes.from,code); return error?[]:data.map(mapLike); },
+    const {data,error}=await sb.from(TBL("likes")).select("*").eq(COL.likes.from,code); return this.last("out",code,error?undefined:data.map(mapLike)); },
   async hasLiked(from,to){ await detectSchema(); if(!isUuid(from)||!isUuid(to)) return false;
     const {data}=await sb.from(TBL("likes")).select(COL.likes.from).eq(COL.likes.from,from).eq(COL.likes.to,to).limit(1); return !!(data&&data.length); },
 
@@ -2224,11 +2209,12 @@ const Social = {
     await detectSchema(); if(!isUuid(code)) return [];
     const A=COL.matches.a, B=COL.matches.b, M=COL.messages;
     /* matches and my latest messages are fetched together (they used to wait for each other) */
-    const [{data,error},{data:ms}]=await Promise.all([
+    const [{data,error},{data:ms,error:msErr}]=await Promise.all([
       sb.from(TBL("matches")).select("*").or(`${A}.eq.${code},${B}.eq.${code}`),
       sb.from(TBL("messages")).select("*").or(`${M.sender}.eq.${code},${M.receiver}.eq.${code}`)
         .order(M.created,{ascending:false}).limit(400)]);
-    if(error){ console.warn("[matches]",error.message); return []; }
+    this.bad=!!(error||msErr);
+    if(this.bad){ console.warn("[matches]",(error||msErr).message); return this.last("m",code); }
     /* if the database holds two rows for the same two people, treat them as ONE match (oldest wins) */
     const byPair=new Map();
     data.map(mapMatch).sort((x,y)=>(x.at-y.at)||String(x.id).localeCompare(String(y.id))).forEach(m=>{
@@ -2243,7 +2229,7 @@ const Social = {
         const m=list.find(x=>x.alias.includes(pid)); if(!m||seen.has(m.id)) return; seen.add(m.id);
         m.lastMsg=pick(r,"messages","body")||""; m.lastAt=toMs(pick(r,"messages","created")); m.lastFrom=pick(r,"messages","sender"); });
     }
-    return list;
+    return this.last("m",code,list);
   },
   async findMatch(a,b,retry=true){
     await detectSchema(); if(!isUuid(a)||!isUuid(b)) return null;
@@ -2282,9 +2268,9 @@ const Social = {
   async unblock(from,to){ await detectSchema();
     await sb.from(TBL("blocks")).delete().eq(COL.blocks.blocker,from).eq(COL.blocks.blocked,to); },
   async blocks(code){ await detectSchema(); if(!isUuid(code)) return [];
-    const {data,error}=await sb.from(TBL("blocks")).select("*"); if(error) return [];
-    return data.map(r=>({from:pick(r,"blocks","blocker"),to:pick(r,"blocks","blocked"),at:toMs(pick(r,"blocks","created"))}))
-      .filter(b=>b.from===code||b.to===code); },
+    const {data,error}=await sb.from(TBL("blocks")).select("*"); if(error) return this.last("b",code);
+    return this.last("b",code,data.map(r=>({from:pick(r,"blocks","blocker"),to:pick(r,"blocks","blocked"),at:toMs(pick(r,"blocks","created"))}))
+      .filter(b=>b.from===code||b.to===code)); },
   async report(from,to,reason,note){ await detectSchema();
     const {error}=await sb.from(TBL("reports")).insert(put("reports",{reporter:from,reported:to,reason,note:note||"",status:"open"}));
     if(error) toast("Couldn't send report: "+error.message,3600); },
@@ -3167,7 +3153,7 @@ ROUTES.app = async ({tab})=>{
      straight away and refresh them in the background (realtime keeps them current anyway) */
   const quick=App._navQuick && App._socialFor===App.me && Date.now()-(App._socialAt||0)<30000;
   App._navQuick=false;
-  if(quick){ loadSocial().then(()=>{ App._socialAt=Date.now(); paintBadges(); }).catch(e=>console.warn("[social]",e)); }
+  if(quick){ loadSocial().then(()=>{ App._socialAt=Date.now(); paintBadges(); if(viewChats.soft) viewChats.soft(); }).catch(e=>console.warn("[social]",e)); }
   else {
     const box=$("#tabbody"), here=()=>box.isConnected&&!box.dataset.ok;
     setTimeout(()=>{ if(here()) box.innerHTML='<div class="ldg"><i class="spin"></i><p></p></div>'; },350);
@@ -4516,121 +4502,125 @@ async function viewLiked(root){
    ========================================================================== */
 async function viewChats(root){
   const FL={all:"All chats",recent:"Recent",unread:"Unread",older:"Older"};
-  App.chatFilter=App.chatFilter||"all"; App.chatTab=LSget("zm:chatTab")||App.chatTab||"recent";
+  App.chatFilter=FL[App.chatFilter]?App.chatFilter:"all";
+  App.chatTab=(App.chatTab||LSget("zm:chatTab"))==="pandago"?"pandago":"recent";
   root.innerHTML=`<div class="topbar"><h2>Chats</h2><button class="iconbtn" id="chFilter" aria-label="Filter chats">${I.filter}</button></div>
     <div class="searchwrap"><div class="search">${I.search}
-      <input id="chatSearch" placeholder="Search your matches" autocomplete="off"></div></div>
-<div id="chipLine"></div><div id="notesBox"></div><div id="newMatches"></div><div id="pgNear"></div><div id="threadList"></div>`;  const blocked=new Set(App.blocks.map(b=>b.from===App.me?b.to:b.from));
-  const rows=[];
-  for(const m of App.matches){
-    const other=m.members.find(c=>c!==App.me);
-    if(blocked.has(other)) continue;
-    rows.push({m,p:await profileOf(other)});
-  }
-  rows.sort((a,b)=>(b.m.lastAt||b.m.at)-(a.m.lastAt||a.m.at));
-  const waiting=waitingLikes(), waitN=waitingCount();
-  const notePend=pendingNotes(), notePeople=await Promise.all(notePend.map(n=>profileOf(n.from)));
-  $("#notesBox").innerHTML=notePend.length?`<div class="newmatches" style="padding-bottom:0">
-    <div style="padding:0 18px 6px"><h3 style="font-size:16px">Notes for you <span class="st" style="margin-left:4px">${notePend.length}</span></h3></div>
-    <div class="nt-row">${notePend.map((n,i)=>{ const q=notePeople[i]; return `<button class="nt-card ${notePend.length===1?"one":""}" data-i="${i}">
-      <span class="w"><img src="${esc((q.photos&&q.photos[0])||artFor(q.code,q.name))}" alt=""><b>${esc(q.name||"Someone")}${q.age?`, ${q.age}`:""}</b><small>${timeAgo(n.at)}</small></span>
-      <span class="m">${n.ph?`<img src="${esc(n.ph)}" alt="Your photo">`:""}<p>${esc(n.text)}</p></span></button>`; }).join("")}</div></div>`:"";
-  $$("#notesBox .nt-card").forEach(c=>c.onclick=()=>{ const i=+c.dataset.i; notePeek(notePend[i],notePeople[i]); });
-
-  if(!rows.length && !waitN && !notePend.length && App.chatTab!=="pandago"){
-    $("#threadList").innerHTML=`${CHTABS}<div style="text-align:center;padding:44px 34px">
-      <div style="width:220px;margin:0 auto;position:relative;height:120px" class="pandas">
-        <div class="p m">${pandaSVG("m")}</div><div class="p f">${pandaSVG("f")}</div></div>
-      <h2 style="margin-top:14px">No matches yet</h2>
-      <p class="muted small" style="margin-top:8px">When you and someone like each other, your chat opens here.</p>
-      <button class="btn sm" id="goSwipe2" style="margin:16px auto 0">Find people</button></div>`;
-    $("#goSwipe2").onclick=()=>go("app",{tab:"people"});
-    $$("#chTabs button").forEach(b=>b.onclick=()=>{ App.chatTab=b.dataset.t; LSset("zm:chatTab",App.chatTab); viewChats(root); });
-    $$("#chTabs button").forEach(b=>b.onclick=()=>{ App.chatTab=b.dataset.t; viewChats(root); });
-$("#chFilter").style.display="none";    return;
-  }
-  /* ---- New Matches: likes waiting for you (blurred unless Zoo Member) + fresh matches ---- */
-  const fresh=rows.filter(r=>!r.m.lastMsg);
-  const member=isMember();
-  const likers=member?await Promise.all(waiting.slice(0,8).map(l=>profileOf(l.from))):[];
+      <input id="chatSearch" placeholder="Search your chats" autocomplete="off"></div></div>
+    <div class="chseg" id="chTabs" role="tablist">
+      <button type="button" role="tab" data-t="recent">Your matches<i class="dot"></i></button>
+      <button type="button" role="tab" data-t="pandago">PandaGo<i class="dot"></i></button></div>
+    <div id="chipLine"></div>
+    <div id="notesBox"></div><div id="newMatches"></div><div id="pgNear"></div><div id="threadList"></div>`;
+  const q=s=>root.querySelector(s), alive=()=>root.isConnected&&App.screen==="app"&&App.tab==="chats"&&viewChats._root===root;
+  viewChats._root=root;
   const img=p=>(p.photos&&p.photos[0])||artFor(p.code,p.name);
-  if(waitN||fresh.length){
-    $("#newMatches").innerHTML=`<div class="newmatches">
-      <div style="display:flex;justify-content:space-between;align-items:baseline;padding:0 18px 4px">
-        <h3 style="font-size:16px">New Matches</h3>
+  const person=code=>profileOf(code).catch(()=>({code,name:"Member",photos:[],interests:[]}));
+  let D=null, run=0;                                        /* D = what the inbox shows; the tabs only choose which half of it is visible */
+  const isUnread=r=>r.m.lastFrom&&r.m.lastFrom!==App.me&&r.m.lastAt>readMark(r.m.id);
+  const isRecent=r=>Date.now()-(r.m.lastAt||r.m.at)<=48*3600*1000;
+
+  const load=async()=>{
+    const n=++run, blocked=new Set(App.blocks.map(b=>b.from===App.me?b.to:b.from));
+    const ms=App.matches.map(m=>({m,o:m.members.find(c=>c!==App.me)})).filter(x=>x.o&&!blocked.has(x.o));
+    const waiting=waitingLikes(), waitN=waitingCount(), notes=pendingNotes(), member=isMember();
+    const [people,notePeople,likers]=await Promise.all([Promise.all(ms.map(x=>person(x.o))),Promise.all(notes.map(x=>person(x.from))),
+      Promise.all(member?waiting.slice(0,8).map(l=>person(l.from)):[])]);
+    if(n!==run||!alive()) return;                           /* a newer load is on its way, or the member went to another screen */
+    const rows=ms.map((x,i)=>({m:x.m,p:people[i]})).sort((a,b)=>(b.m.lastAt||b.m.at)-(a.m.lastAt||a.m.at));
+    D={rows,waitN,notes,notePeople,likers}; paintTop(); paintList();
+  };
+
+  const paintTabs=()=>{ const pg=App.chatTab==="pandago";
+    root.querySelectorAll("#chTabs button").forEach(b=>{ const k=b.dataset.t, on=k===App.chatTab;
+      b.classList.toggle("on",on); b.setAttribute("aria-selected",on);
+      b.classList.toggle("new",!!D&&D.rows.some(r=>r.m.lastMsg&&!!r.m.pg===(k==="pandago")&&isUnread(r))); });
+    q("#notesBox").hidden=q("#newMatches").hidden=pg; q("#pgNear").hidden=!pg; };
+
+  const paintTop=()=>{
+    const {rows,waitN,notes,notePeople,likers}=D;
+    q("#notesBox").innerHTML=notes.length?`<div class="newmatches" style="padding-bottom:0">
+      <div style="padding:0 18px 6px"><h3 style="font-size:16px">Notes for you <span class="st" style="margin-left:4px">${notes.length}</span></h3></div>
+      <div class="nt-row">${notes.map((n,i)=>{ const p=notePeople[i]; return `<button class="nt-card ${notes.length===1?"one":""}" data-i="${i}">
+        <span class="w"><img src="${esc(img(p))}" alt=""><b>${esc(p.name||"Someone")}${p.age?`, ${p.age}`:""}</b><small>${timeAgo(n.at)}</small></span>
+        <span class="m">${n.ph?`<img src="${esc(n.ph)}" alt="Your photo">`:""}<p>${esc(n.text)}</p></span></button>`; }).join("")}</div></div>`:"";
+    $$("#notesBox .nt-card",root).forEach(c=>c.onclick=()=>{ const i=+c.dataset.i; notePeek(notes[i],notePeople[i]); });
+    const fresh=rows.filter(r=>!r.m.lastMsg&&!r.m.pg);
+    q("#newMatches").innerHTML=waitN||fresh.length?`<div class="newmatches">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;padding:0 18px 4px"><h3 style="font-size:16px">New matches</h3>
         ${waitN?`<button class="linkbtn" id="nmSee" style="font-size:12.5px">See who liked you ›</button>`:""}</div>
       <div class="nmrow">
         ${waitN?`<div class="nmt gold" data-likes="1"><div class="ph likes"><span class="heartbig">${I.heart}</span><b class="cnt">${waitN}</b></div><span>Likes</span></div>`:""}
         ${likers.map(p=>`<div class="nmt" data-likes="1"><div class="ph"><i style="background-image:url('${img(p)}')"></i></div><span>${esc(p.name)}</span></div>`).join("")}
-        ${fresh.map(r=>`<div class="nmt gold" data-c="${r.p.code}"><div class="ph"><i style="background-image:url('${img(r.p)}')"></i></div><span>${esc(r.p.name)}</span></div>`).join("")}
-      </div></div>`;
-    $$(".nmt[data-likes]").forEach(n=>n.onclick=()=>go("app",{tab:"liked"}));
-    const ns=$("#nmSee"); if(ns) ns.onclick=()=>go("app",{tab:"liked"});
-    $$(".nmt[data-c]").forEach(n=>n.onclick=()=>{ const r=rows.find(x=>x.p.code===n.dataset.c); openChat(r.m.id,r.p); });
-  }
-  const convoAll=rows.filter(r=>r.m.lastMsg);
-  const isUnread=r=>r.m.lastFrom&&r.m.lastFrom!==App.me&&r.m.lastAt>readMark(r.m.id);
-  const isRecent=r=>Date.now()-(r.m.lastAt||r.m.at)<=48*3600*1000;
-  const paintChip=()=>{ $("#chipLine").innerHTML=(App.chatFilter!=="all"&&App.chatFilter!=="pandago")?`<div style="padding:6px 18px 0"><button class="chip on" id="chipX" style="font-size:12.5px">${FL[App.chatFilter]} ✕</button></div>`:"";
-    const x=$("#chipX"); if(x) x.onclick=()=>{ App.chatFilter="all"; paintChip(); paint($("#chatSearch").value.trim()); }; };
-  const paint=q=>{
-    const list=$("#threadList"); list.innerHTML="";
-    const convo=convoAll.filter(r=>App.chatTab==="pandago"?!!r.m.pg:!r.m.pg);
-    let headDone=false;
-    const pill=()=>"";
-    const wirePill=()=>{ const b=$("#pgFilt"); if(b) b.onclick=()=>{ App.chatFilter=App.chatFilter==="pandago"?"all":"pandago"; paintChip(); paint($("#chatSearch").value.trim()); }; };
-    let f=convo.filter(r=>!q||r.p.name.toLowerCase().includes(q.toLowerCase()));
-    if(App.chatFilter==="recent") f=f.filter(isRecent);
-    if(App.chatFilter==="unread") f=f.filter(isUnread);
-    if(App.chatFilter==="older") f=f.filter(r=>!isRecent(r));
-    if(App.chatFilter==="pandago") f=f.filter(r=>r.m.pg);
-    if(!f.length){ list.innerHTML=`${CHTABS}<p class="muted small" style="padding:28px;text-align:center">${App.chatTab==="pandago"?"No PandaGo chats yet — open PandaGo in People and say hi to someone nearby.":convo.length?"No chats here.":"No conversations yet — say hi to a new match!"}</p>`; wirePill(); paintTabs(); wireTabs(); return; }
-    const draw=(title,arr)=>{
-      if(!arr.length) return;
-      list.insertAdjacentHTML("beforeend",headDone?"":CHTABS); headDone=true;
-      arr.forEach(r=>{
-        const unread=isUnread(r);
-        const row=el("button","thread");
-        row.innerHTML=`<img class="av sm" data-face="${(r.p.photos&&r.p.photos[0])||""}" src="${img(r.p)}" alt="">
-          <div class="t"><b>${esc(r.p.name)}${r.m.pg?pgTag():""}</b>
-            <p style="${unread?"color:var(--ink);font-weight:600":""}">${esc(r.m.lastFrom===App.me?"You: ":"")}${(typeof parseNote==="function"&&parseNote(r.m.lastMsg))?`<span class="note-preview">${ICO_NOTE}<span>Photo note</span></span>`:esc(previewText(r.m.lastMsg))}</p></div>
-          <div class="meta">${timeAgo(r.m.lastAt||r.m.at)}${unread?'<div style="margin-top:5px"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--pink)"></span></div>':""}</div>`;
-        row.onclick=()=>openChat(r.m.id,r.p);
-        list.appendChild(row);
-      });
-    };
-    if(App.chatTab==="pandago") draw("PandaGo",f);
-    else if(App.chatFilter==="recent") draw("Chats (Recent)",f);
-    else if(App.chatFilter==="older") draw("Older Chats",f);
-    else if(App.chatFilter==="unread") draw("Unread",f);
-    else if(App.chatFilter==="pandago") draw("PandaGo",f);
-    else { draw("Chats (Recent)",f.filter(isRecent)); draw("Older Chats",f.filter(r=>!isRecent(r))); }
-    wirePill(); paintTabs(); wireTabs();
+        ${fresh.map(r=>`<div class="nmt gold" data-c="${esc(r.p.code)}"><div class="ph"><i style="background-image:url('${img(r.p)}')"></i></div><span>${esc(r.p.name)}</span></div>`).join("")}
+      </div></div>`:"";
+    $$("#newMatches [data-likes],#nmSee",root).forEach(n=>n.onclick=()=>go("app",{tab:"liked"}));
+    $$("#newMatches [data-c]",root).forEach(n=>n.onclick=()=>{ const r=fresh.find(x=>x.p.code===n.dataset.c); if(r) openChat(r.m.id,r.p); });
   };
-  $("#chFilter").onclick=()=>{
+
+  const paintList=()=>{
+    paintTabs();
+    const list=q("#threadList"), pg=App.chatTab==="pandago", f=App.chatFilter, s=q("#chatSearch").value.trim().toLowerCase();
+    q("#chipLine").innerHTML=f!=="all"?`<div style="padding:10px 18px 0"><button class="chip on" id="chipX" style="font-size:12.5px">${FL[f]} ✕</button></div>`:"";
+    if(f!=="all") q("#chipX").onclick=()=>{ App.chatFilter="all"; paintList(); };
+    if(!D){ list.innerHTML='<div class="ldg" style="min-height:30vh"><i class="spin"></i></div>'; return; }
+    const convo=D.rows.filter(r=>r.m.lastMsg&&!!r.m.pg===pg);
+    const show=convo.filter(r=>(!s||String(r.p.name||"").toLowerCase().includes(s))&&(f==="all"||(f==="unread"?isUnread(r):isRecent(r)===(f==="recent"))));
+    list.innerHTML="";
+    if(!show.length){
+      if(Social.bad&&!D.rows.length){ list.innerHTML='<div class="chempty"><h2>Couldn\'t load your chats</h2><p class="muted small">Your connection dropped. Your matches are safe.</p><button class="btn sm" id="chGo">Try again</button></div>';
+        q("#chGo").onclick=async e=>{ e.currentTarget.disabled=true; try{ await loadSocial(); }catch(x){} paintBadges(); if(alive()) load(); }; return; }
+      const hasTop=D.waitN||D.notes.length||D.rows.some(r=>!r.m.lastMsg&&!r.m.pg);
+      if(convo.length) list.innerHTML='<p class="muted small" style="padding:28px;text-align:center">No chats found.</p>';
+      else if(pg){ list.innerHTML=`<div class="chempty"><h2>No PandaGo chats yet</h2><p class="muted small">Say hi to someone near you and the chat shows up here.</p><button class="btn sm" id="chGo">Open PandaGo</button></div>`;
+        q("#chGo").onclick=openPandaGo; }
+      else if(hasTop) list.innerHTML='<p class="muted small" style="padding:28px;text-align:center">No conversations yet. Say hi to a new match!</p>';
+      else { list.innerHTML=`<div class="chempty"><div style="width:220px;margin:0 auto;position:relative;height:120px" class="pandas">
+          <div class="p m">${pandaSVG("m")}</div><div class="p f">${pandaSVG("f")}</div></div>
+          <h2>No matches yet</h2><p class="muted small">When you and someone like each other, your chat opens here.</p><button class="btn sm" id="chGo">Find people</button></div>`;
+        q("#chGo").onclick=()=>go("app",{tab:"people"}); }
+      return;
+    }
+    show.forEach(r=>{
+      const unread=isUnread(r), row=el("button","thread");
+      row.innerHTML=`<img class="av sm" data-face="${(r.p.photos&&r.p.photos[0])||""}" src="${img(r.p)}" alt="">
+        <div class="t"><b>${esc(r.p.name)}${r.m.pg?pgTag():""}</b>
+          <p style="${unread?"color:var(--ink);font-weight:600":""}">${r.m.lastFrom===App.me?"You: ":""}${parseNote(r.m.lastMsg)?`<span class="note-preview">${ICO_NOTE}<span>Photo note</span></span>`:esc(previewText(r.m.lastMsg))}</p></div>
+        <div class="meta">${timeAgo(r.m.lastAt||r.m.at)}${unread?'<div style="margin-top:5px"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--pink)"></span></div>':""}</div>`;
+      row.onclick=()=>openChat(r.m.id,r.p);
+      list.appendChild(row);
+    });
+  };
+
+  /* people near you. Only this function draws the strip, only when something changed, and never under a finger */
+  const pn=q("#pgNear"); let sig=null, held=0;
+  pn.addEventListener("pointerdown",()=>{ held=Date.now(); },{passive:true});
+  const near=()=>{ if(!alive()) return;
+    const s=(App.pgNear||[]).map(x=>x.p.code+":"+x.d).join()+"|"+PGLoc.note(); if(s===sig) return;
+    if(Date.now()-held<700){ setTimeout(near,750); return; }
+    sig=s; const row=pn.querySelector(".pgrow"), x=row?row.scrollLeft:0;
+    pn.innerHTML=pgNearHTML(App.pgNear||[]); wirePgNear(pn);
+    if(x) pn.querySelector(".pgrow").scrollLeft=x; };
+  viewChats.near=near;
+  viewChats.soft=()=>{ if(alive()) load(); };
+  viewChats.refresh=()=>alive()?load():go("app",{tab:"chats"});   /* new message or match: update in place, keep the tab, search and scroll */
+
+  $$("#chTabs button",root).forEach(b=>b.onclick=()=>{ if(b.dataset.t===App.chatTab) return;
+    App.chatTab=b.dataset.t; LSset("zm:chatTab",App.chatTab); paintList(); root.scrollTop=0;
+    if(App.chatTab==="pandago") pgNearLoad().then(near); });
+  q("#chFilter").onclick=()=>{
     const b=modal("Filter chats",Object.entries(FL).map(([k,l])=>`<button class="listopt" data-f="${k}"><span style="flex:1;${App.chatFilter===k?"font-weight:800":""}">${l}</span>${App.chatFilter===k?'<span>✓</span>':""}</button>`).join(""));
-    $$("[data-f]",b).forEach(x=>x.onclick=()=>{ App.chatFilter=x.dataset.f; closeModal(); paintChip(); paint($("#chatSearch").value.trim()); });
+    $$("[data-f]",b).forEach(x=>x.onclick=()=>{ App.chatFilter=x.dataset.f; closeModal(); paintList(); });
   };
-  const paintTabs=()=>{ const dot='<i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--pink);margin-left:6px;vertical-align:1px"></i>';
-    $$("#chTabs button").forEach(b=>{ const k=b.dataset.t; b.classList.toggle("on",k===App.chatTab);
-      b.innerHTML=(k==="pandago"?"PandaGo":"Your Matches")+(convoAll.some(r=>(k==="pandago"?!!r.m.pg:!r.m.pg)&&isUnread(r))?dot:""); });
-    const nm=$("#newMatches"); if(nm) nm.style.display=App.chatTab==="pandago"?"none":"";
-    const nbx=$("#notesBox"); if(nbx) nbx.style.display=App.chatTab==="pandago"?"none":"";
-    const pnb=$("#pgNear"); if(pnb) pnb.style.display=App.chatTab==="pandago"?"":"none"; };
-  const wireTabs=()=>{ $$("#chTabs button").forEach(b=>b.onclick=()=>{ App.chatTab=b.dataset.t; LSset("zm:chatTab",App.chatTab); paint($("#chatSearch").value.trim()); }); };
-      const pn=$("#pgNear");
-  const paintPg=()=>{ viewChats._sig=(App.pgNear||[]).map(x=>x.p.code).join(); pn.innerHTML=pgNearHTML(App.pgNear||[]); wirePgNear(pn); };
-  const pgAlive=()=>App.screen==="app"&&App.tab==="chats"&&$("#pgNear")===pn;
-  paintPg();
-  pgNearLoad().then(()=>{ if(pgAlive()) paintPg(); });
+  q("#chatSearch").oninput=paintList;
+
+  near(); paintTabs();
   clearInterval(viewChats._pg);
-  viewChats._pg=setInterval(()=>{
-    if(!pgAlive()){ clearInterval(viewChats._pg); return; }
-    if(App.chatTab!=="pandago"||document.hidden) return;
-    pgNearLoad().then(()=>{ if(pgAlive() && (App.pgNear||[]).map(x=>x.p.code).join()!==viewChats._sig) paintPg(); });
-  },12000);
-  paintChip(); paint("");
-  $("#chatSearch").oninput=e=>paint(e.target.value.trim());
+  viewChats._pg=setInterval(()=>{ if(!alive()){ clearInterval(viewChats._pg); return; }
+    if(App.chatTab==="pandago"&&!document.hidden) pgNearLoad().then(near); },12000);
+  if(App.chatTab==="pandago") pgNearLoad().then(near);
+  const slow=setTimeout(()=>{ if(!D&&alive()) paintList(); },250);
+  await load(); clearTimeout(slow);
 }
 /* ---------------- PandaGo strip (Chats → PandaGo tab) ---------------- */
 const PG_SIL={
@@ -4684,12 +4674,11 @@ function pgNearHTML(list){
   return `<div class="newmatches">
     <div style="display:flex;justify-content:space-between;align-items:baseline;padding:0 18px 4px">
       <h3 style="font-size:16px">Finding for you</h3>
-      <button class="linkbtn" id="pgSee" style="font-size:12.5px">See who nearby you ›</button></div>
+      <button class="linkbtn" id="pgSee" style="font-size:12.5px">See who's near you ›</button></div>
     <div class="nmrow pgrow">${logoBox}${real}${slots}</div>${PGLoc.note()}</div>`;
 }
 function wirePgNear(box){
-  const open=async()=>{ await go("app",{tab:"people"}); openPandaGo(); };
-  $$("[data-pgopen],#pgSee",box).forEach(n=>n.onclick=open);
+  $$("[data-pgopen],#pgSee",box).forEach(n=>n.onclick=()=>openPandaGo());   /* opens straight away, over whatever screen you are on */
   $$("[data-pgloc]",box).forEach(n=>n.onclick=()=>pgAskLocation(()=>PGLoc.restart()));
 }
 /* ---------------- PandaGo location (works app-wide while the app is open) ---------------- */
@@ -4746,12 +4735,7 @@ const PGLoc={
     if(this.can()) this.start(); this.refresh();
   },
   can(){ return !!(sb&&App.me&&!App.preview&&App.profile&&App.screen==="app"); },
-  refresh(){
-    const pn=$("#pgNear"); if(!pn||App.screen!=="app"||App.tab!=="chats") return;
-    const sig=(App.pgNear||[]).map(x=>x.p.code+":"+x.d).join()+"|"+this.state;
-    if(pn._sig===sig) return; pn._sig=sig;
-    pn.innerHTML=pgNearHTML(App.pgNear||[]); wirePgNear(pn);
-  },
+  refresh(){ if(viewChats.near) viewChats.near(); },
   start(){
     if(this.wid!=null) return;
     if(!navigator.geolocation){ this.state="unsupported"; this.refresh(); return; }
@@ -4846,6 +4830,7 @@ async function blockUser(p){
   App.blocks=[...(App.blocks||[]),{from:App.me,to:p.code,at:Date.now()}];
   App.matches=(App.matches||[]).filter(m=>!m.members.includes(p.code));
   App.likedYou=(App.likedYou||[]).filter(l=>l.from!==p.code); App.myLikes=(App.myLikes||[]).filter(l=>l.to!==p.code);
+  Social.last("m",App.me,App.matches); Social.last("b",App.me,App.blocks); Social.last("in",App.me,App.likedYou);
   App.notes=(App.notes||[]).filter(n=>n.from!==p.code); App.deck=(App.deck||[]).filter(x=>x.code!==p.code);
   App.pgNear=(App.pgNear||[]).filter(x=>x.p.code!==p.code); if(App.pgSeen) App.pgSeen.delete(p.code);
   App.pgBlocks=Array.from(new Set([...(App.pgBlocks||[]),p.code]));
@@ -5196,6 +5181,7 @@ async function openChat(pid,other){
       <textarea id="cText" rows="1" placeholder="Message ${esc(other.name)}"></textarea>
       <button class="roundbtn" id="cSend">${I.send}</button></div>`;
   $("#frame").appendChild(sheet);
+  let stopRec=null, list=[];                                 /* set before anything loads, so Back and Send always work */
   $("#cBack",sheet).onclick=()=>{ VPlayer.stop(); if(stopRec) stopRec(); if(threadUnsub){try{threadUnsub()}catch(e){}} App.openChatPid=null; sheet.remove(); go("app",{tab:"chats"}); };
   $("#cAv",sheet).onclick=$("#cName",sheet).onclick=()=>openProfileSheet(other,{readonly:true});
   $("#cMore",sheet).onclick=()=>personMenu(other,()=>sheet.remove());
@@ -5271,14 +5257,18 @@ async function openChat(pid,other){
       finally{ rxBusy=false; }
     } else lastTap={id,t:nowT};
   });
-  let list=await Chat.thread(pid,App.me,other.code); paint(list);
   const addMsg=m=>{ if(list.some(x=>x.id===m.id)) return; list.push(m); list.sort((a,b)=>a.at-b.at); paint(list); markRead(pid); gate(); };
+  let loaded=false, polling=false;
+  const merge=l=>{ if(!sheet.isConnected) return; const add=(l||[]).filter(m=>!list.some(x=>x.id===m.id));
+    if(loaded&&!add.length) return; loaded=true; list.push(...add); list.sort((a,b)=>a.at-b.at); paint(list); if(add.length) markRead(pid); gate(); };
+  box.innerHTML='<div class="ldg"><i class="spin"></i></div>';
   threadUnsub=Chat.subscribe(pid,addMsg,App.me,other.code);          /* live: new messages appear instantly */
   /* safety net: even if the websocket drops, the chat re-syncs every 3 s */
   const poll=setInterval(async()=>{
     if(!document.body.contains(sheet)){ clearInterval(poll); return; }
     if(document.hidden) return;
-    (await Chat.thread(pid,App.me,other.code)).forEach(addMsg);
+    if(polling) return; polling=true;                          /* on a slow connection don't pile up requests */
+    try{ merge(await Chat.thread(pid,App.me,other.code)); }catch(e){} polling=false;
   },3000);
 
   const ta=$("#cText",sheet);
@@ -5300,6 +5290,7 @@ async function openChat(pid,other){
     ta.placeholder=locked?"Waiting for their reply…":"Message "+other.name;
   };
   gate();
+  Chat.thread(pid,App.me,other.code).then(merge).catch(e=>console.warn("[chat]",e));   /* the screen is usable while this loads; the 3 s check retries it */
   ta.addEventListener("input",()=>{ ta.style.height="auto"; ta.style.height=Math.min(ta.scrollHeight,110)+"px"; });
   const send=async()=>{
     const t=ta.value.trim(); if(!t||ta.readOnly) return; ta.focus({preventScroll:true});
@@ -5312,7 +5303,6 @@ async function openChat(pid,other){
   const sendBtn=$("#cSend",sheet);
 sendBtn.onclick=async()=>{ await send(); ta.focus({preventScroll:true}); };
   /* voice message: tap the mic, speak, tap send */
-  let stopRec=null;
   $("#cMic",sheet).onclick=async()=>{
     if(ta.readOnly||stopRec) return; ta.blur();
     stopRec=await startVoiceRec(sheet,async(blob,mime,secs)=>{
@@ -5804,6 +5794,7 @@ function startRealtime(){
     if(syncing||!App.me) return; syncing=true;
     try{
       const prev=App.matches||[], after=await Social.matches(me);
+      if(Social.bad) return;                                   /* no answer: nothing is known to have changed */
       const prevIds=new Set(prev.map(m=>m.id)), nowIds=new Set(after.map(m=>m.id));
       const fresh=after.filter(m=>!prevIds.has(m.id)), gone=prev.filter(m=>!nowIds.has(m.id));
       const msgChanged=after.some(m=>{ const o=prev.find(x=>x.id===m.id); return o&&o.lastAt!==m.lastAt; });
@@ -5818,7 +5809,7 @@ function startRealtime(){
       const fm=fresh.filter(m=>!m.pg);          /* PandaGo chats start as a message, not a "match" */
       if(fm.length){ const other=await profileOf(fm[0].members.find(c=>c!==me)); showMatch(other); }
       if(onList()){
-        if(App.tab==="chats" && (fresh.length||gone.length||msgChanged)) go("app",{tab:"chats"});
+        if(App.tab==="chats" && (fresh.length||gone.length||msgChanged)) viewChats.refresh();
         else if(App.tab==="liked" && (fresh.length||gone.length)) go("app",{tab:"liked"});
         else if(App.tab==="people" && gone.length) go("app",{tab:"people"});   /* they're back in discovery */
       }
@@ -5827,13 +5818,13 @@ function startRealtime(){
 
   App.watchers.push(Chat.watchInbox(m=>{
     if(m.to===me && parseNote(m.text) && !App.matches.some(x=>x.members.includes(m.from))){
-      Notes.load().then(()=>{ paintBadges(); if(onList()&&(App.tab==="chats"||App.tab==="liked")) go("app",{tab:App.tab}); });
+      Notes.load().then(()=>{ paintBadges(); if(onList()){ if(App.tab==="chats") viewChats.refresh(); else if(App.tab==="liked") go("app",{tab:"liked"}); } });
       buzz(20); return; }
     const mt=App.matches.find(x=>x.id===m.pid||(x.alias&&x.alias.includes(m.pid))||(m.from&&m.to&&x.members.includes(m.from)&&x.members.includes(m.to)));
     if(!mt){ syncMatches(); return; }
     mt.lastMsg=m.text; mt.lastAt=m.at; mt.lastFrom=m.from; paintBadges();
     if(m.from!==me) buzz(20);
-    if(App.tab==="chats"&&onList()) go("app",{tab:"chats"});
+    if(App.tab==="chats"&&onList()) viewChats.refresh();
   }));
   App.watchers.push(Social.watch(me,{
     onLike:async()=>{ App.likedYou=await Social.likedBy(me); paintBadges();
@@ -5870,7 +5861,7 @@ function startGuard(){
     if(!App.me||App.preview) return;
     startGuard._check();
     /* back after a while: phones cut the live connection in the background, so reconnect it and refresh quietly */
-    if(away&&Date.now()-away>45000&&!$("#callui").classList.contains("on")){ startRealtime(); loadSocial().then(paintBadges).catch(()=>{}); }
+    if(away&&Date.now()-away>45000&&!$("#callui").classList.contains("on")){ startRealtime(); loadSocial().then(()=>{ paintBadges(); if(viewChats.soft) viewChats.soft(); }).catch(()=>{}); }
     away=0;
   });
 }
@@ -5968,7 +5959,6 @@ const pgLogo=(sz=32,live=true)=>{ const u="pgc"+(pgLogo._n=(pgLogo._n||0)+1);
   </g></g>
   <rect x="4" y="4" width="72" height="72" rx="17" fill="none" stroke="#E09600" stroke-width="1.4"/></svg>`; };
 const pgTag=()=>`<span class="pgtag">PandaGo</span>`;
-const CHTABS=`<div class="chhead chtabrow"><div class="chtabs2" id="chTabs"><button data-t="recent">Your Matches</button><button data-t="pandago">PandaGo</button></div></div>`;
 const geoM=(a,b,c,d)=>{ const R=6371000,r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b);
   const h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2; return 2*R*Math.asin(Math.sqrt(h)); };
 
@@ -6497,9 +6487,10 @@ sendBtn.onclick=send;
     clearTimeout(pgMapResizeTimer);
 window.removeEventListener("resize",pgMapResize);
 window.removeEventListener("orientationchange",pgMapResize);
-    try{ if(st.map) st.map.remove(); }catch(e){}
+    if(st.map){ const m=st.map; st.map=null; try{ m.stop(); }catch(e){} setTimeout(()=>{ try{ m.remove(); }catch(e){} },500); }   /* removing it mid-zoom throws */
     LSset("zm:pgopen","");
-    ui.remove(); };
+    ui.remove();
+    if(App.screen==="app"&&App.tab==="chats"&&viewChats.refresh) viewChats.refresh(); };
   $("#pgBack",ui).onclick=close;
 }
 
