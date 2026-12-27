@@ -1772,7 +1772,7 @@ const PHOTO_MAX_JPEG  = 120 * 1024;  // older iPhones that can't write WebP send
 
 const SHOW_SAMPLE_PROFILES = false;  // fake demo people (they can't be liked in a real database)
 const SHOW_PREVIEW_BUTTON  = false;  // builder shortcut on the login screen
-const APP_VERSION = "1.1.13";
+const APP_VERSION = "1.1.14";
 const ALLOW_TEMP_MAIL = false;     // fallback only. The real switch lives in Supabase: select public.set_temp_mail(true/false);
 const MEMBERSHIP_URL = "https://jointhezoogc.vercel.app/";
 const SUPPORT_URL    = "https://wa.me/message/F2JDXVCG2XHBI1";
@@ -5283,36 +5283,64 @@ const Call={ cur:null,
     } else {
       box.innerHTML=`<div class="callcol"><button class="callbtn" id="callMute" aria-label="Mute">${I.mic}</button><small>Mute</small></div>
         <div class="callcol"><button class="callbtn end" id="callEnd" aria-label="End call">${I.phoneOff}</button><small>End</small></div>
-        <div class="callcol"><button class="callbtn" id="callSpk" aria-label="Speaker">${I.spk}</button><small>Speaker</small></div>`;
-      $("#callSpk").onclick=e=>this.speaker(e.currentTarget);
+        ${this.phone()?`<div class="callcol"><button class="callbtn" id="callSpk" aria-label="Speaker" aria-pressed="false">${I.spk}</button><small>Speaker</small></div>`:""}`;
+      if($("#callSpk")) $("#callSpk").onclick=e=>this.speaker(e.currentTarget);
       $("#callEnd").onclick=()=>this.hangup();
       $("#callMute").onclick=e=>{ const c=this.cur; if(!c||!c.stream) return; const tr=c.stream.getAudioTracks()[0]; if(!tr) return;
-        tr.enabled=!tr.enabled; e.currentTarget.classList.toggle("on",!tr.enabled); e.currentTarget.innerHTML=tr.enabled?I.mic:ICO_MICOFF; };
+        tr.enabled=!tr.enabled; c.muted=!tr.enabled; e.currentTarget.classList.toggle("on",!tr.enabled); e.currentTarget.innerHTML=tr.enabled?I.mic:ICO_MICOFF; };
     }
   },
-  /* Speaker: pick the phone's loudspeaker where the browser allows it (setSinkId),
-     otherwise play the call louder through Web Audio (works on every phone) */
-  async speaker(btn){
-    const c=this.cur; if(!c) return; c.spk=!c.spk; btn.classList.toggle("on",c.spk);
-    const a=$("#callAudio"); let routed=false;
-    if(a.setSinkId&&navigator.mediaDevices&&navigator.mediaDevices.enumerateDevices){
-      try{ const outs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="audiooutput");
-        const pick=c.spk?outs.find(d=>/speaker/i.test(d.label)):(outs.find(d=>/earpiece|receiver|handset/i.test(d.label))||outs.find(d=>d.deviceId==="default"));
-        if(pick&&outs.length>1){ await a.setSinkId(pick.deviceId); routed=true; } }catch(e){}
+  /* Where the voice comes out. A call starts at the ear and the Speaker button makes it loud; with a headset the ear means the headset.
+     Android (Chrome): the chosen microphone also decides the output: "Headset earpiece" or "Speakerphone". Left alone it is always loud.
+     iPhone: the output is chosen on the player (setSinkId). That is ignored for a raw call stream (WebKit bug 320087), so the voice
+     goes through a small mixer first. Phones that offer no choice play it softly until Speaker is on. */
+  phone:()=>isIOS()||/android/i.test(navigator.userAgent),
+  unlock(){ try{ const ac=this._ac=this._ac||new (window.AudioContext||window.webkitAudioContext)(); if(ac.state!=="running"&&ac.resume) ac.resume().catch(()=>{}); return ac; }catch(e){ return null; } },
+  speaker(btn){ const c=this.cur; if(!c) return; c.spk=!c.spk; btn.classList.toggle("on",c.spk); btn.setAttribute("aria-pressed",String(!!c.spk)); buzz(10); return this.route(); },
+  async devices(kind){ try{ return (await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind===kind); }catch(e){ return []; } },
+  /* Android: the microphone to ask for, or null when this phone doesn't offer the choice */
+  async micFor(spk){
+    if(isIOS()) return null; const d=await this.devices("audioinput"), by=re=>d.find(x=>re.test(x.label));
+    const loud=by(/speakerphone/i), ear=by(/earpiece/i), set=by(/wired headset|usb audio|bluetooth headset/i);
+    if(!loud||(!ear&&!set)) return null;
+    return spk?loud.deviceId:set?"default":ear.deviceId; },
+  mic(id){ return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,...(id&&id!=="default"?{deviceId:{exact:id}}:{})},video:false}); },
+  async route(){
+    const c=this.cur; if(!c) return; if(c.routing){ c.reroute=true; return; }
+    c.routing=true;
+    try{ do{ c.reroute=false; await this.routeOnce(c); }while(c.reroute&&this.cur===c); }catch(e){ console.warn("[speaker]",e); }finally{ c.routing=false; }
+  },
+  async routeOnce(c){
+    const a=$("#callAudio"); if(isIOS()) return this.routeIOS(c,a);
+    const id=await this.micFor(c.spk); if(this.cur!==c) return;
+    a.volume=id||c.spk||!this.phone()?1:.3;
+    if(!id||id===c.mic||!c.stream) return;
+    c.stream.getTracks().forEach(t=>t.stop());                 /* Android changes the output when a new microphone opens */
+    let s=null; try{ s=await this.mic(id); c.mic=id; }catch(e){ s=await this.mic().catch(()=>null); c.mic=null; }
+    if(!s){ if(this.cur===c) toast("Your microphone stopped. Please call again",3400); return; }
+    if(this.cur!==c){ s.getTracks().forEach(t=>t.stop()); return; }
+    const t=s.getAudioTracks()[0]; t.enabled=!c.muted; c.stream=s;
+    const snd=c.pc&&c.pc.getSenders().find(x=>x.track&&x.track.kind==="audio"); if(snd) await snd.replaceTrack(t);
+  },
+  async routeIOS(c,a){
+    if(!c.remote) return;
+    if(!c.mix){
+      const ac=this.unlock(); for(let k=0;k<8&&ac&&ac.state!=="running";k++) await sleep(60);
+      if(this.cur!==c) return; if(!ac||ac.state!=="running") return;      /* the plain stream keeps playing */
+      const src=ac.createMediaStreamSource(c.remote), g=ac.createGain(), out=ac.createMediaStreamDestination(); src.connect(g); g.connect(out);
+      c.mix={src,g}; a.srcObject=out.stream; a.play().catch(()=>{});
     }
-    if(!routed) this.boost(c.spk);
-    buzz(10);
+    const outs=await this.devices("audiooutput"), ins=await this.devices("audioinput"); if(this.cur!==c||!c.mix) return;
+    const loud=outs.find(d=>/speaker/i.test(d.label)), ear=outs.find(d=>d!==loud&&/receiver|earpiece|handset/i.test(d.label)), set=outs.find(d=>d!==loud&&d!==ear&&d.label&&d.deviceId&&d.deviceId!=="default");
+    const to=c.spk?loud:loud&&(set||ear); let done=false;
+    if(to&&a.setSinkId) try{ if(a.sinkId!==to.deviceId) await a.setSinkId(to.deviceId); done=true; }catch(e){}
+    const headset=ins.some(d=>d.label&&!/iphone|ipad/i.test(d.label));
+    if(c.mix) c.mix.g.gain.value=done||c.spk||headset?1:.25;
   },
-  boost(on){
-    const c=this.cur, a=$("#callAudio"); if(!c||!a.srcObject) return;
-    try{
-      if(on){
-        if(!c.gain){ const ac=this._ac=this._ac||new (window.AudioContext||window.webkitAudioContext)();
-          const src=ac.createMediaStreamSource(a.srcObject), g=ac.createGain(); src.connect(g).connect(ac.destination); c.gain={src,g}; }
-        this._ac.resume&&this._ac.resume(); c.gain.g.gain.value=3.2; a.muted=true;
-      } else if(c.gain){ c.gain.g.gain.value=0; a.muted=false; }
-    }catch(e){ console.warn("[speaker]",e); }
-  },
+  /* the mixer can be stopped by another app or a phone call: wake it, and if that fails play the voice directly */
+  keepSound(c){ const ac=this._ac; if(!c.mix||!ac) return; if(ac.state==="running"){ c.quiet=0; return; }
+    if(ac.resume) ac.resume().catch(()=>{}); if((c.quiet=(c.quiet||0)+1)<3) return;
+    try{ c.mix.src.disconnect(); c.mix.g.disconnect(); }catch(e){} c.mix=null; c.quiet=0; const a=$("#callAudio"); a.srcObject=c.remote; a.play().catch(()=>{}); },
   /* simple generated tones: no sound files to download */
   tone(kind){
     this.toneStop();
@@ -5328,10 +5356,14 @@ const Call={ cur:null,
     }catch(e){}
   },
   toneStop(){ clearInterval(this._tone); this._tone=0; try{ navigator.vibrate&&navigator.vibrate(0); }catch(e){} },
-  async media(){ return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false}); },
+  async media(c){
+    let id=await this.micFor(false), s;                        /* names of the microphones are only known after permission was given once */
+    try{ s=await this.mic(id); }catch(e){ if(!id) throw e; id=null; s=await this.mic(); }
+    if(!id&&this.cur===c&&(id=await this.micFor(false))&&id!=="default"){ s.getTracks().forEach(t=>t.stop()); const want=id; s=await this.mic(want).catch(()=>{ id=null; return this.mic(); }); }
+    c.mic=id; return s; },
   peer(){
     const pc=new RTCPeerConnection({iceServers:ICE_SERVERS});
-    pc.ontrack=e=>{ const a=$("#callAudio"); a.srcObject=e.streams[0]; a.play().catch(()=>{}); };
+    pc.ontrack=e=>{ const a=$("#callAudio"), c=this.cur; if(!c||c.pc!==pc) return; c.remote=e.streams[0]||new MediaStream([e.track]); a.srcObject=c.remote; a.play().catch(()=>{}); this.route(); };
     pc.onconnectionstatechange=()=>this.onConn(pc);
     return pc;
   },
@@ -5343,7 +5375,7 @@ const Call={ cur:null,
     if(st==="connected"){
       clearTimeout(c.lost); if(c.t0) { this.state(fmtDur((Date.now()-c.t0)/1000)); return; }
       this.toneStop(); c.t0=Date.now(); this.state("0:00"); $("#callAv").classList.remove("pulse");
-      c.clock=setInterval(()=>this.state(fmtDur((Date.now()-c.t0)/1000)),1000);
+      c.clock=setInterval(()=>{ this.state(fmtDur((Date.now()-c.t0)/1000)); this.keepSound(c); },1000); this.route();
     } else if(st==="disconnected"){
       this.state("Reconnecting…"); clearTimeout(c.lost); c.lost=setTimeout(()=>{ if(this.cur===c&&pc.connectionState!=="connected") this.finish("failed"); },10000);
     } else if(st==="failed") this.finish("failed");
@@ -5367,17 +5399,20 @@ const Call={ cur:null,
   async start(pid,other){
     if(this.cur){ toast("You're already on a call",2200); return; }
     if(!window.RTCPeerConnection||!navigator.mediaDevices){ toast("Calls don't work in this browser",3000); return; }
-    const c=this.cur={role:"caller",pid,other,status:"ringing"};
+    const c=this.cur={role:"caller",pid,other,status:"ringing"}; this.unlock();
     this.ui(other,"Calling…"); $("#callAv").classList.add("pulse"); this.buttons("active"); VPlayer.stop();
-    try{ c.stream=await this.media(); }catch(e){ this.cur=null; $("#callui").classList.remove("on"); toast("Allow the microphone to make calls",3400); return; }
+    try{ c.stream=await this.media(c); }catch(e){ if(this.cur!==c) return; this.cur=null; $("#callui").classList.remove("on"); toast("Allow the microphone to make calls",3400); return; }
     if(this.cur!==c){ c.stream.getTracks().forEach(t=>t.stop()); return; }
     try{
       c.pc=this.peer(); c.stream.getTracks().forEach(t=>c.pc.addTrack(t,c.stream));
       await c.pc.setLocalDescription(await c.pc.createOffer()); await this.gathered(c.pc);
       if(this.cur!==c) return;
-      const {data,error}=await sb.from("zm_calls").insert({match_id:pid,caller:App.me,callee:other.code,offer:JSON.stringify(c.pc.localDescription)}).select("id").single();
+      const id=crypto.randomUUID();                            /* chosen here, so we already listen when their phone answers "it rings here" */
+      c.rch=sb.channel("zmring-"+id).on("broadcast",{event:"ring"},()=>this.rang(c)).subscribe();
+      const {error}=await sb.from("zm_calls").insert({id,match_id:pid,caller:App.me,callee:other.code,offer:JSON.stringify(c.pc.localDescription)}).select("id").single();
+      if(this.cur!==c){ if(!error) sb.from("zm_calls").update({status:"missed",ended_at:new Date().toISOString()}).eq("id",id).then(()=>{},()=>{}); return; }     /* hung up meanwhile */
       if(error) throw error;
-      c.id=data.id; this.tone("back"); buzz(20); this.follow(c.id);
+      c.id=id; buzz(20); this.follow(id);
       c.ringT=setTimeout(()=>{ if(this.cur===c&&!c.answered) this.finish("missed"); },RING_MS);
     }catch(e){
       console.warn("[call]",e);
@@ -5385,6 +5420,10 @@ const Call={ cur:null,
       this.finish("x",false); toast(rls?"You can call once you're matched and both of you have messaged":"Couldn't start the call. Check your connection",3600);
     }
   },
+  rang(c){ if(this.cur!==c||c.rang||c.answered||c.role!=="caller") return; c.rang=true; this.state("Ringing…"); this.tone("back"); },
+  /* tell the caller that this phone has the call. Only the two of them know the call's id; nothing else is sent. sw.js does the same when the app is closed. */
+  ringBack(id){ fetch(SUPABASE_URL+"/realtime/v1/api/broadcast",{method:"POST",headers:{apikey:SUPABASE_KEY,"content-type":"application/json"},
+    body:JSON.stringify({messages:[{topic:"zmring-"+id,event:"ring",payload:{},private:false}]})}).catch(()=>{}); },
   async incoming(row){
     if(!row||row.status!=="ringing"||Date.now()-new Date(row.created_at).getTime()>RING_MS) return;
     if(this.cur){ if(this.cur.id!==row.id) sb.from("zm_calls").update({status:"busy",ended_at:new Date().toISOString()}).eq("id",row.id).then(()=>{},()=>{}); return; }
@@ -5392,13 +5431,14 @@ const Call={ cur:null,
     const other=await profileOf(row.caller); if(this.cur||!App.me) return;
     const c=this.cur={role:"callee",id:row.id,row,pid:row.match_id,other,status:"ringing"};
     this.ui(other,"Incoming audio call…"); $("#callAv").classList.add("pulse"); this.buttons("incoming"); this.tone("ring");
+    c.rings=[0,1500,4000,9000,18000].map(ms=>setTimeout(()=>{ if(this.cur===c&&c.status==="ringing") this.ringBack(row.id); },ms));
     this.follow(row.id);
     c.ringT=setTimeout(()=>{ if(this.cur===c&&c.status==="ringing") this.finish("missed",false); },Math.max(1000,RING_MS-(Date.now()-new Date(row.created_at).getTime())));
   },
   async accept(){
     const c=this.cur; if(!c||c.role!=="callee"||c.status!=="ringing") return;
-    c.status="accepting"; this.toneStop(); this.state("Connecting…"); this.buttons("active"); clearTimeout(c.ringT);
-    try{ c.stream=await this.media(); }catch(e){ if(this.cur===c){ toast("Allow the microphone to answer calls",3400); this.decline(); } return; }
+    c.status="accepting"; this.unlock(); this.toneStop(); this.state("Connecting…"); this.buttons("active"); clearTimeout(c.ringT);
+    try{ c.stream=await this.media(c); }catch(e){ if(this.cur===c){ toast("Allow the microphone to answer calls",3400); this.decline(); } return; }
     if(this.cur!==c){ c.stream.getTracks().forEach(t=>t.stop()); return; }                    /* the caller hung up while the phone was asking */
     try{
       c.pc=this.peer(); c.stream.getTracks().forEach(t=>c.pc.addTrack(t,c.stream));
@@ -5416,8 +5456,9 @@ const Call={ cur:null,
   finish(reason,tell=true){
     const c=this.cur; if(!c) return; this.cur=null;
     this.toneStop(); clearTimeout(c.ringT); clearTimeout(c.lost); clearInterval(c.clock); clearInterval(c.poll);
-    if(c.gain) try{ c.gain.src.disconnect(); c.gain.g.disconnect(); }catch(e){}
-    { const a=$("#callAudio"); if(a){ a.muted=false; if(a.setSinkId) a.setSinkId("default").catch(()=>{}); } }
+    if(c.mix) try{ c.mix.src.disconnect(); c.mix.g.disconnect(); }catch(e){}
+    if(c.rch) try{ sb.removeChannel(c.rch); }catch(e){} (c.rings||[]).forEach(clearTimeout);
+    { const a=$("#callAudio"); if(a){ a.volume=1; if(a.setSinkId&&a.sinkId) a.setSinkId("").catch(()=>{}); } }
     if(c.ch) try{ sb.removeChannel(c.ch); }catch(e){}
     if(c.stream) c.stream.getTracks().forEach(t=>t.stop());
     if(c.pc) try{ c.pc.close(); }catch(e){}
@@ -5428,7 +5469,7 @@ const Call={ cur:null,
       const s=c.t0?"done":reason==="failed"?"failed":reason;
       Chat.send(c.pid,App.me,CALL_PFX+JSON.stringify({s,d:secs}),c.other.code).then(()=>{},()=>{});
     }
-    const msg={done:"Call ended · "+fmtDur(secs),missed:c.role==="caller"?"No answer":"Missed call",declined:"Call declined",
+    const msg={done:"Call ended · "+fmtDur(secs),missed:c.role!=="caller"?"Missed call":c.rang||!c.id?"No answer":"Their phone couldn't be reached",declined:"Call declined",
       busy:"Busy on another call",failed:"Call couldn't connect. The network may be blocking calls",ended:"Call ended"}[reason];
     $("#callAv").classList.remove("pulse");
     if(msg&&reason!=="x"){ this.state(msg); $("#callui .callacts").innerHTML=""; setTimeout(()=>{ if(!this.cur) $("#callui").classList.remove("on"); },reason==="failed"?2600:1400); }
@@ -5444,8 +5485,10 @@ const Call={ cur:null,
     return ()=>{ dead=true; if(ch) sb.removeChannel(ch); };
   }
 };
+if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener("devicechange",()=>{ if(Call.cur&&Call.cur.stream) Call.route(); });      /* headset plugged in or out */
 window.addEventListener("pagehide",()=>{ if(Call.cur&&Call.cur.id) Call.finish(Call.cur.t0?"done":"missed"); });
 
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], fmtDay=d=>`${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`;      /* 27 Dec 2026, the same on every phone */
 const threadCache=new Map();                                 /* the last page of the chats opened in this visit */
 async function openChat(pid,other){
   App.openChatPid=pid; { const r=loadRoute(); if(r&&r.n==="app") saveRoute({n:"app",tab:r.tab,chat:pid}); }
@@ -5474,10 +5517,10 @@ async function openChat(pid,other){
 
   const box=$("#msgs",sheet);
   const mm=App.matches.find(x=>x.id===pid||x.alias===pid||(x.members||[]).includes(other.code));
-  const md=new Date((mm&&mm.at)||Date.now()), nowD=new Date();
-  const matchDate=md.toLocaleDateString("en-GB",{day:"numeric",month:"long",...(md.getFullYear()!==nowD.getFullYear()?{year:"numeric"}:{})});
-  const pgChat=!!(mm&&mm.pg), metOn=md.toLocaleDateString("en-GB",{day:"numeric",month:"short",...(md.getFullYear()!==nowD.getFullYear()?{year:"numeric"}:{})});
-  if(pgChat){ sheet.classList.add("pgchat"); const h=$("#cName",sheet); h.style.minWidth=0; h.innerHTML=`<span class="pgname">${esc(other.name)}</span><span class="pgmet">${I.pin}Met nearby, ${esc(metOn)}</span>`; }
+  const md=new Date((mm&&mm.at)||Date.now());
+  const matchDate=fmtDay(md);
+  const pgChat=!!(mm&&mm.pg);
+  if(pgChat){ sheet.classList.add("pgchat"); const h=$("#cName",sheet); h.style.minWidth=0; h.innerHTML=`<span class="pgname">${esc(other.name)}</span><span class="pgmet">${I.pin}Met nearby, ${esc(matchDate)}</span>`; }
   const LCOL=["#FF2E8B","#F2309C","#E030B3","#C82CCB","#A428E8","#8A2CF0","#6B2BFF","#5B32FF"];
   const introHTML=`<div class="matchintro">
       <div class="mi-hearts">${[8,24,40,58,72,86].map((l,i)=>`<i style="left:${l}%;--d:${(i*.9).toFixed(1)}s">${I.heart}</i>`).join("")}</div>

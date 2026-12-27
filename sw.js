@@ -1,7 +1,7 @@
 /* ZOOIANS MATCH service worker: installable app + push notifications.
    Pages come from the network first, so updates show up straight away. If the network needs longer than
    2.5 seconds (or there is none) the copy on the phone opens instead, and the new one is ready next time. */
-const VERSION = "1.1.13";      // always the same as APP_VERSION in index.html: open apps look here and update themselves
+const VERSION = "1.1.14";      // always the same as APP_VERSION in index.html: open apps look here and update themselves
 const CACHE = "zm-shell-v4";
 const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png"];      // the page holds its own fonts, pictures and library
 const WAIT_MS = 2500;
@@ -45,10 +45,19 @@ self.addEventListener("fetch", (e) => {
   })));
 });
 
+/* ---------- calls ----------
+   The caller sees "Calling…" until this phone has the call, then "Ringing…". The key is the public one that is also in the page. */
+const RING_URL = "https://atdajsyefekkwzxnjfvt.supabase.co/realtime/v1/api/broadcast", RING_KEY = "sb_publishable_oHA_yp5zmT-9x-gTjE40yw_ru_GfIzk";
+const ringBack = (id) => fetch(RING_URL, { method: "POST", headers: { apikey: RING_KEY, "content-type": "application/json" },
+  body: JSON.stringify({ messages: [{ topic: "zmring-" + id, event: "ring", payload: {}, private: false }] }) }).catch(() => {});
+const callId = (tag) => (/^call-([0-9a-f-]{36})$/.exec(tag || "") || [])[1];
+
 /* ---------- push ---------- */
 self.addEventListener("push", (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data ? e.data.text() : "" }; }
+  const call = callId(d.tag);
+  if (call) e.waitUntil(ringBack(call).then(() => new Promise((r) => setTimeout(r, 2000))).then(() => ringBack(call)));
   e.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((wins) => {
       const looking = wins.some((w) => w.focused && w.visibilityState === "visible");
