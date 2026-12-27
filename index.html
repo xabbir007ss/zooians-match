@@ -1767,7 +1767,7 @@ const PHOTO_MAX_JPEG  = 120 * 1024;  // older iPhones that can't write WebP send
 
 const SHOW_SAMPLE_PROFILES = false;  // fake demo people (they can't be liked in a real database)
 const SHOW_PREVIEW_BUTTON  = false;  // builder shortcut on the login screen
-const APP_VERSION = "1.1.10";
+const APP_VERSION = "1.1.11";
 const ALLOW_TEMP_MAIL = false;     // fallback only. The real switch lives in Supabase: select public.set_temp_mail(true/false);
 const MEMBERSHIP_URL = "https://jointhezoogc.vercel.app/";
 const SUPPORT_URL    = "https://wa.me/message/F2JDXVCG2XHBI1";
@@ -1863,6 +1863,20 @@ const SCHEMA = {
 /* ===========================================================================
    supabase-client.js — the Supabase client + automatic column detection
    =========================================================================== */
+/* Google sign-in that comes straight back to our own address, so Google shows our site's name and not
+   the database's. Google sends a signed proof in the part of the address after "#"; it is read here, taken out of the
+   address bar at once, and only accepted when it answers a sign-in that this very browser started (state + nonce). */
+const GOOGLE_ID = "267865175587-ih355373gufk8s1ik7p4fqeqc730pehk.apps.googleusercontent.com";
+const GOOGLE_HOME = "https://zooians-match.vercel.app";      /* must be listed in Google Cloud: Authorized redirect URIs (with a / at the end) */
+const GOOGLE_BACK = (()=>{
+  const h=new URLSearchParams(location.hash.slice(1)), st=h.get("state")||"";
+  if(!st.startsWith("zmg-")) return null;
+  let kept=null; try{ kept=JSON.parse(localStorage.getItem("zm:gsign")||"null"); localStorage.removeItem("zm:gsign"); }catch(e){}
+  history.replaceState(history.state,"",location.pathname+location.search);
+  if(!kept||kept.state!==st||Date.now()-kept.at>15*60e3) return {error:"state"};
+  return h.get("id_token") ? {token:h.get("id_token"),nonce:kept.nonce} : {error:h.get("error")||"empty"};
+})();
+
 let sb = null;
 try{
   sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
@@ -1977,9 +1991,36 @@ const Auth = {
     return v&&v.refresh_token&&v.user?v:null; }catch(e){ return null; } },
   signUp:(email,password)=>sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}}),
   signIn:(email,password)=>sb.auth.signInWithPassword({email,password}),
-  /* Continue with Google (Supabase OAuth) — needs the Google provider switched on in Supabase */
-  google:()=>sb.auth.signInWithOAuth({provider:"google",
-    options:{ redirectTo:location.origin+location.pathname, queryParams:{ prompt:"select_account" } }}),
+  /* Continue with Google: on our own address directly, anywhere else (or after a failed try) through Supabase */
+  _viaSupabase:false,
+  async google(){
+    /* a try from the last few minutes that never came back means Google stopped it: take the road that always worked */
+    let stuck=false; try{ const k=JSON.parse(localStorage.getItem("zm:gsign")||"null"); stuck=!!k&&Date.now()-k.at<15*60e3; localStorage.removeItem("zm:gsign"); }catch(e){}
+    if(location.origin===GOOGLE_HOME&&window.crypto&&crypto.subtle&&!Auth._viaSupabase&&!stuck){
+      const url=await Auth.googleUrl();
+      if(url){ location.assign(url); return {error:null}; }
+    }
+    return sb.auth.signInWithOAuth({provider:"google",
+      options:{ redirectTo:location.origin+location.pathname, queryParams:{ prompt:"select_account" } }}); },
+  async googleUrl(){
+    const rnd=()=>[...crypto.getRandomValues(new Uint8Array(24))].map(b=>b.toString(16).padStart(2,"0")).join("");
+    const nonce=rnd(), state="zmg-"+rnd();
+    const hash=[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(nonce)))].map(b=>b.toString(16).padStart(2,"0")).join("");
+    try{ localStorage.setItem("zm:gsign",JSON.stringify({nonce,state,at:Date.now()})); }catch(e){ return null; }
+    return "https://accounts.google.com/o/oauth2/v2/auth?"+new URLSearchParams({client_id:GOOGLE_ID,redirect_uri:location.origin+"/",
+      response_type:"id_token",scope:"openid email profile",nonce:hash,state,prompt:"select_account"}); },
+  /* back from Google: swap Google's proof for our own session. Returns a message when it didn't work. */
+  async googleFinish(){
+    const g=GOOGLE_BACK; if(!g||!sb) return "";
+    if(g.error==="access_denied") return "";                 /* they pressed Cancel */
+    if(g.token) try{
+      const {error}=await Promise.race([sb.auth.signInWithIdToken({provider:"google",token:g.token,nonce:g.nonce}),
+        sleep(20000).then(()=>({error:new Error("slow")}))]);
+      if(!error) return "";
+      console.warn("[google]",error.message);
+    }catch(e){ console.warn("[google]",e); }
+    Auth._viaSupabase=true;                                  /* the next tap takes the other road */
+    return "Google sign-in didn't finish. Please try again."; },
   /* without a connection the library keeps the session, so it is removed from this phone here as well */
   async signOut(){ if(!sb) return;
     try{ await Promise.race([sb.auth.signOut(),sleep(4000)]); }catch(e){ console.warn(e); }
@@ -6030,6 +6071,8 @@ async function boot(){
   /* restore the signed-in user after a refresh. Members who used this phone before go straight in
      with their saved profile, and the fresh copy (and ban check) follows a moment later. */
   /* without a connection the library keeps retrying for a long time, so don't wait for it longer than this */
+  const gMsg=await Auth.googleFinish();
+  if(gMsg) setTimeout(()=>toast(gMsg,4500),SPLASH_MS+300);
   const s=await Promise.race([Auth.session(),sleep(Auth.stored()?1200:6000)])||Auth.stored();
   if(s && s.user){
     keepStorage();
