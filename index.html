@@ -405,9 +405,6 @@ select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xml
 .verchip{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--ink)}
 .pv-hero,.pv-photo{position:relative}
 .pv-hero .notebtn,.pv-photo .notebtn{position:absolute;left:14px;bottom:14px;width:42px;height:42px}
-.vcam{position:relative;width:min(70vw,260px);aspect-ratio:3/4;margin:6px auto 14px;border-radius:50% / 42%;overflow:hidden;background:#111;border:3px solid var(--honey)}
-.vcam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
-.vcam.ok{border-color:#2FE38F}.vcam.bad{border-color:#FF5A78}
 .metaline{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
 .metaline span{background:rgba(255,255,255,.17);backdrop-filter:blur(8px);padding:5px 11px;border-radius:999px;font-size:12.5px;font-weight:600}
 .common{margin-top:11px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -1806,7 +1803,43 @@ code.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var
 .hc-art .callout,.pv-prompt{border-color:var(--line)}
 .livechat{background:var(--cta);color:var(--cta-ink);animation:none}
 .livechat .pulse{display:none}
-.vcam{border-color:var(--accent)}
+.vfs-b{flex:1;min-height:0;display:flex;flex-direction:column}
+.vfs-b .scroll{flex:1;min-height:0}
+.vfs-f{flex:none;padding:12px 20px calc(16px + env(safe-area-inset-bottom,0px));display:grid;gap:10px}
+.vfs-f p{text-align:center;font-size:13px;line-height:1.45;color:var(--ink-3)}
+.vfs-in{text-align:center;padding-top:10px}
+.vfs h1{font-size:25px;line-height:1.25}
+.vfs-in>.muted,.vfs-msg>.muted{margin:8px auto 0;max-width:320px;font-size:15px;line-height:1.5}
+.vfs-ph{display:flex;justify-content:center;gap:10px;margin:26px 0 14px}
+.vfs-ph span{position:relative;flex:0 1 84px;min-width:0;aspect-ratio:3/4;border-radius:16px}
+.vfs-ph img{width:100%;height:100%;object-fit:cover;border-radius:inherit;opacity:.55;transition:opacity .35s,filter .35s}
+.vfs-ph .ok img{opacity:1}
+.vfs-ph .no img{opacity:.4;filter:grayscale(1)}
+.vfs-ph em{position:absolute;right:-5px;bottom:-5px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff;border:2.5px solid var(--cream);transform:scale(0);transition:transform .4s cubic-bezier(.3,1.5,.5,1)}
+.vfs-ph em svg{width:12px;height:12px}
+.vfs-ph .ok em{transform:none}
+.vfs-st{font-size:14.5px;line-height:1.45;font-weight:600;max-width:320px;margin:0 auto}
+.vfs-st.bad{color:#D92D4A}
+[data-theme=dark] .vfs-st.bad{color:#FF8098}
+.vfs-in ul{list-style:none;margin:26px auto 0;padding:0;display:grid;gap:14px;width:fit-content;max-width:100%;text-align:left}
+.vfs-in li{display:flex;align-items:center;gap:12px;font-size:15px;line-height:1.4}
+.vfs-in li svg{flex:none;width:21px;height:21px;color:var(--accent)}
+.vfs-msg{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.vfs-msg .ic{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;margin-bottom:22px;background:color-mix(in srgb,var(--accent) 11%,transparent);color:var(--accent)}
+.vfs-msg .ic svg{width:40px;height:40px}
+.vfs-s{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 20px calc(34px + env(safe-area-inset-bottom,0px));text-align:center}
+.vfs-s h2{font-size:23px;margin-top:22px;min-height:30px}
+.vfs-s p{margin-top:4px;font-size:15px;min-height:23px}
+.vfs-cam{position:relative;height:min(56vh,440px);aspect-ratio:300/380;max-width:86vw}
+.vfs-cam video{position:absolute;left:8.300%;top:6.600%;width:83.400%;height:86.800%;object-fit:cover;border-radius:50%;transform:scaleX(-1);background:color-mix(in srgb,var(--ink) 9%,var(--cream));transition:filter .4s}
+.vfs-cam:not(.live) video{animation:vfsWait 1.4s ease-in-out infinite alternate}
+@keyframes vfsWait{to{opacity:.55}}
+.vfs-cam svg{position:absolute;inset:0;width:100%;height:100%}
+.vfs-cam line{stroke:var(--ink);stroke-opacity:.16;stroke-width:3;stroke-linecap:round;transition:stroke .25s,stroke-opacity .25s}
+.vfs-cam.good line{stroke-opacity:.3}
+.vfs-cam line.on{stroke:var(--accent);stroke-opacity:1}
+.vfs-cam.done line.on{stroke:#1FBF6B}
+@media (prefers-reduced-motion:reduce){.vfs *{animation:none!important;transition:none!important}}
 .notebtn{background:#fff;color:var(--accent)}
 .act.star svg{color:#F2A50C}
 .zoobadge{background:rgba(20,16,40,.72)}
@@ -2117,7 +2150,7 @@ const PHOTO_MAX_JPEG  = 120 * 1024;  // older iPhones that can't write WebP send
 
 const SHOW_SAMPLE_PROFILES = false;  // fake demo people (they can't be liked in a real database)
 const SHOW_PREVIEW_BUTTON  = false;  // builder shortcut on the login screen
-const APP_VERSION = "1.1.27";
+const APP_VERSION = "1.1.28";
 const ALLOW_TEMP_MAIL = false;     // fallback only. The real switch lives in Supabase: select public.set_temp_mail(true/false);
 const MEMBERSHIP_URL = "https://jointhezoogc.vercel.app/";
 const SUPPORT_URL    = "https://wa.me/message/F2JDXVCG2XHBI1";
@@ -4709,67 +4742,131 @@ async function openRequest(p){
 
 /* ---- face verification (runs on this device; the selfie is never uploaded or stored) ---- */
 const FACE_VER="1.7.12", FACE_JS=`https://cdn.jsdelivr.net/npm/@vladmandic/face-api@${FACE_VER}/dist/face-api.js`, FACE_MODELS=`https://cdn.jsdelivr.net/npm/@vladmandic/face-api@${FACE_VER}/model/`;
-const FACE_MIN_MATCH=40;                           /* % — equals the library's standard "same person" distance of 0.6 */
+/* measured on labelled test photos: the same person scores under this, 211 pairs of different people never did (closest 0.56).
+   Before, faces were not turned upright, so a tilted photo of the same person failed and 1 in 8 strangers passed. */
+const FACE_SAME=.55;
 let _faceP=null;
 function loadFace(){
   if(_faceP) return _faceP;
   _faceP=new Promise((res,rej)=>{
-    const done=async()=>{ try{ const f=window.faceapi;
-      await f.nets.tinyFaceDetector.loadFromUri(FACE_MODELS); await f.nets.faceLandmark68Net.loadFromUri(FACE_MODELS); await f.nets.faceRecognitionNet.loadFromUri(FACE_MODELS);
+    const done=async()=>{ try{ const f=window.faceapi, n=f.nets;
+      await Promise.all([n.ssdMobilenetv1,n.faceLandmark68Net,n.faceRecognitionNet].map(x=>x.isLoaded||x.loadFromUri(FACE_MODELS)));
       res(f); }catch(e){ rej(e); } };
     if(window.faceapi) return done();
     const sc=document.createElement("script"); sc.src=FACE_JS; sc.onload=done; sc.onerror=()=>rej(new Error("load")); document.head.appendChild(sc);
   }).catch(e=>{ _faceP=null; throw e; });
   return _faceP;
 }
+/* one face as numbers that can be compared. The face is first turned upright and cut out the same way every time, and also read mirrored */
+const FaceID={
+  mid:p=>({x:p.reduce((s,q)=>s+q.x,0)/p.length,y:p.reduce((s,q)=>s+q.y,0)/p.length}),
+  mean(v){ const o=new Float32Array(128); v.forEach(d=>d.forEach((q,i)=>o[i]+=q/v.length)); return o; },
+  opt:(f,c)=>new f.SsdMobilenetv1Options({minConfidence:c,maxResults:5}),
+  turn(im,a){ const W=im.naturalWidth||im.width,H=im.naturalHeight||im.height,s=Math.min(1,900/Math.max(W,H)),d=Math.ceil(Math.hypot(W,H)*s),c=document.createElement("canvas"); c.width=c.height=d;
+    const x=c.getContext("2d"); x.translate(d/2,d/2); x.rotate(a); x.scale(s,s); x.drawImage(im,-W/2,-H/2); return c; },
+  chip(src,lm,pad,flip){ const p=lm.positions,a=this.mid(lm.getLeftEye()),b=this.mid(lm.getRightEye()),m=this.mid(p),xs=p.map(q=>q.x),ys=p.map(q=>q.y),
+      S=Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys))*pad,c=document.createElement("canvas"); c.width=c.height=150;
+    const x=c.getContext("2d"); x.translate(75,75); if(flip) x.scale(-1,1); x.rotate(-Math.atan2(b.y-a.y,b.x-a.x)); x.scale(150/S,150/S); x.drawImage(src,-m.x,-m.y); return c; },
+  async read(f,src,lm){ const v=[]; for(const [p,m] of [[1.15,0],[1.15,1],[1.35,0],[1.35,1]]) v.push(await f.computeFaceDescriptor(this.chip(src,lm,p,m))); return this.mean(v); },
+  /* a profile photo: also found when the head is tilted, or fills the whole picture */
+  async photo(f,im){ let best=null; for(const a of [null,0,.6,-.6]){ const src=a===null?im:this.turn(im,a), r=await f.detectSingleFace(src,this.opt(f,.5)).withFaceLandmarks();
+      if(r&&(!best||r.detection.score>best.s+.03)) best={s:r.detection.score,src,lm:r.landmarks}; if(best&&best.s>.85) break; }
+    return best&&best.s>=.6?this.read(f,best.src,best.lm):null; }
+};
 const loadFaceImg=src=>new Promise((ok,no)=>{ const im=new Image(); im.crossOrigin="anonymous"; im.onload=()=>ok(im); im.onerror=no; im.src=src; });
+const VFS_CAM={
+  blocked:["Your camera is blocked",()=>isIOS()?"Open iPhone Settings, find your browser, turn on Camera, then come back.":"Tap the icon next to the web address, allow Camera, then try again."],
+  none:["No camera found",()=>"This device has no camera we can use. Open the app on your phone to verify."],
+  busy:["Your camera is in use",()=>"Another app is using it, such as a video call or recorder. Close that app, then try again."],
+  black:["The camera shows no picture",()=>"It may be covered or used by another app. Check it, then try again."],
+  old:["This browser can't open the camera",()=>"Open the app in Chrome or Safari and try again."] };
+const camWhy=e=>{ const n=String(e&&e.name||""); return /NotAllowed|Security|Permission/.test(n)?"blocked":/NotFound|Overconstrained|DevicesNotFound/.test(n)?"none":"busy"; };
+/* Photo verification, one page: your photos are checked first, then a live scan. Any one photo that matches is enough. */
 function openVerify(){
   if(App.preview){ toast("Not available in preview mode"); return; }
-  let stream=null;
-  const stop=()=>{ if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; } };
-  const b=modal("Verify my profile",`
-    <p class="muted small" style="margin-bottom:10px;line-height:1.55;text-align:center">Take a quick selfie. We compare it with your profile photos on this device — it is never uploaded or saved.</p>
-    <div class="vcam" id="vcam"><video id="vvid" autoplay playsinline muted></video></div>
-    <p class="small" id="vmsg" style="text-align:center;min-height:20px;margin-bottom:10px">Look straight at the camera in good light.</p>
-    <button class="btn" id="vgo">Take selfie & verify</button>
-    <button class="btn ghost" id="vno" style="margin-top:9px">Close</button>`,{dismissable:false,onClose:stop});
-  const msg=t=>{ $("#vmsg",b).textContent=t; };
-  $("#vno",b).onclick=()=>{ stop(); closeModal(); };
-  (async()=>{
-    try{ stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:720},height:{ideal:960}},audio:false});
-      if(!b.isConnected){ stop(); return; }
-      $("#vvid",b).srcObject=stream; loadFace().catch(()=>{}); }       /* warm up the models while the camera opens */
-    catch(e){ if(!b.isConnected) return; msg("Couldn't open the camera. Allow camera access in your browser and try again."); $("#vgo",b).disabled=true; }
-  })();
-  $("#vgo",b).onclick=()=>{
-    const vid=$("#vvid",b);
-    if(!vid.videoWidth){ msg("Camera isn't ready yet."); return; }
-    const cv=document.createElement("canvas"); cv.width=vid.videoWidth; cv.height=vid.videoHeight; cv.getContext("2d").drawImage(vid,0,0);
-    stop(); closeModal();                                   /* straight back to Your Profile — the check runs in the background */
-    App.verifyState="review"; go("app",{tab:"profile"}); toast("Selfie received — verification is in review");
-    runVerify(cv);
-  };
-}
-async function runVerify(cv){
-  const done=(state,t)=>{ App.verifyState=state; if(t) toast(t,3800); if(App.screen==="app"&&App.tab==="profile") go("app",{tab:"profile"}); };
-  try{
-    const f=await loadFace();
-    const opt=new f.TinyFaceDetectorOptions({inputSize:416,scoreThreshold:.3});
-    const me=await f.detectSingleFace(cv,opt).withFaceLandmarks().withFaceDescriptor();
-    if(!me){ done("failed","We couldn't see your face in the selfie. Please try again."); return; }
-    let best=0, found=0;
-    for(const src of (App.profile.photos||[]).filter(Boolean)){
-      try{ const im=await loadFaceImg(src); const d=await f.detectSingleFace(im,opt).withFaceLandmarks().withFaceDescriptor();
-        if(d){ found++; best=Math.max(best,Math.max(0,1-f.euclideanDistance(me.descriptor,d.descriptor))*100); } }catch(_){}
+  if($("#frame .vfs")) return;
+  const me=App.me, p=App.profile, pics=(p.photos||[]).filter(Boolean), s=el("div","sheet vfs"); let stream=null, run=0, ref=[], checked=false, broken=0;
+  const CAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.500A2.500 2.500 0 0 1 5.500 6h1.800l1.500-2h6.400l1.500 2h1.800A2.500 2.500 0 0 1 21 8.500v8a2.500 2.500 0 0 1-2.500 2.500h-13A2.500 2.500 0 0 1 3 16.500z"/><circle cx="12" cy="12.500" r="3.600"/></svg>';
+  s.innerHTML=`<div class="topbar"><button class="iconbtn" id="vfBack" aria-label="Back">${I.back}</button><h2>Photo verification</h2><span style="width:44px"></span></div><div class="vfs-b"></div>`;
+  $("#frame").appendChild(s); const B=$(".vfs-b",s), here=()=>s.isConnected&&App.me===me;
+  const stop=()=>{ run++; if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; } };
+  const close=()=>{ stop(); s.remove(); };
+  $("#vfBack",s).onclick=close;
+  const states=pics.map(()=>""); const mark=(i,k)=>{ states[i]=k; const x=$(`.vfs-ph [data-i="${i}"]`,s); if(x) x.className=k; };
+  /* the photos are read while the person reads the page */
+  const ready=(async()=>{ const f=await loadFace(); for(let i=0;i<pics.length&&here();i++){ let d=null; try{ d=await FaceID.photo(f,await loadFaceImg(pics[i])); }catch(e){ broken++; console.warn("[verify] photo",e); } if(d) ref.push(d); mark(i,d?"ok":"no"); } checked=true; return f; })();
+  const strip=()=>`<div class="vfs-ph">${pics.map((u,i)=>`<span data-i="${i}" class="${states[i]}"><img src="${esc(u)}" alt=""><em>${I.check}</em></span>`).join("")}</div>`;
+  const editPics=()=>{ close(); go("edit",{}); };
+
+  const intro=()=>{ stop();
+    B.innerHTML=`<div class="scroll pad vfs-in"><h1>Show you're really you</h1><p class="muted">A quick face scan, compared with your photos. One matching photo is enough.</p>${strip()}<p class="vfs-st" aria-live="polite">Checking your photos</p>
+      <ul><li>${ICO_VER}Face a window or a lamp</li><li>${ICO_VER}Take off sunglasses, mask or cap</li><li>${ICO_VER}Hold the phone at eye level</li></ul></div>
+      <div class="vfs-f"><button class="btn" id="vfGo">Start scan</button><p>The scan stays on this device. It is never uploaded or saved.</p></div>`;
+    const go1=$("#vfGo",B), st=$(".vfs-st",B); go1.onclick=scan;
+    ready.then(()=>{ if(!st.isConnected) return; const n=ref.length;
+      if(n){ st.textContent=n===1?"Your face is clear in 1 photo. That's enough.":`Your face is clear in ${n} photos`; return; }
+      if(broken){ st.textContent="Your photos didn't load. Check your connection."; st.classList.add("bad"); return; }
+      st.textContent="We can't see your face clearly in these photos. Add one that shows it from the front."; st.classList.add("bad"); go1.textContent="Add a clear photo"; go1.onclick=editPics;
+    }).catch(e=>{ console.warn("[verify] load",e); if(st.isConnected){ st.textContent="The face check didn't load. Check your connection."; st.classList.add("bad"); go1.textContent="Try again"; go1.onclick=()=>{ close(); openVerify(); }; } }); };
+
+  const panel=(icon,h,txt,btn,on,btn2,on2)=>{ stop();
+    B.innerHTML=`<div class="scroll pad vfs-msg"><span class="ic">${icon}</span><h1>${h}</h1><p class="muted">${txt}</p></div><div class="vfs-f"><button class="btn" id="vfA">${btn}</button>${btn2?`<button class="btn ghost" id="vfB">${btn2}</button>`:""}</div>`;
+    $("#vfA",B).onclick=on; if(btn2) $("#vfB",B).onclick=on2; };
+  const noCam=k=>{ const [h,t]=VFS_CAM[k]; k==="none"||k==="old"?panel(CAM,h,t(),"Close",close):panel(CAM,h,t(),"Try again",scan,"Not now",close); };
+
+  async function scan(){
+    stop(); const my=run, on=()=>here()&&run===my; const N=72;
+    B.innerHTML=`<div class="vfs-s"><div class="vfs-cam"><video autoplay playsinline muted></video><svg viewBox="0 0 300 380" aria-hidden="true">${Array.from({length:N},(_,i)=>{ const a=i/N*2*Math.PI-Math.PI/2,c=Math.cos(a),q=Math.sin(a); return `<line x1="${(150+c*131).toFixed(1)}" y1="${(190+q*171).toFixed(1)}" x2="${(150+c*144).toFixed(1)}" y2="${(190+q*184).toFixed(1)}"/>`; }).join("")}</svg></div>
+      <h2 aria-live="polite">Opening your camera</h2><p class="muted"></p></div>`;
+    const vid=$("video",B), h=$("h2",B), sub=$(".vfs-s p",B), cam=$(".vfs-cam",B), L=$$("line",B); let shown="", since=0;
+    const say=(x,y="",now)=>{ if(x===shown) return; if(!now&&performance.now()-since<650) return; shown=x; since=performance.now(); h.textContent=x; sub.textContent=y; };      /* a hint stays long enough to read */
+    const ring=v=>L.forEach((l,i)=>l.classList.toggle("on",i<v*N));
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ noCam("old"); return; }
+    let st; try{ st=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:1280},height:{ideal:960}},audio:false}); }
+    catch(e){ console.warn("[verify] camera",e&&e.name); if(on()) noCam(camWhy(e)); return; }
+    if(!on()){ st.getTracks().forEach(t=>t.stop()); return; }
+    stream=st; vid.srcObject=st; vid.play&&vid.play().catch(()=>{}); st.getVideoTracks().forEach(t=>t.addEventListener("ended",()=>{ if(on()) noCam("busy"); }));
+    { const t0=performance.now(); while(on()&&!vid.videoWidth&&performance.now()-t0<8000) await sleep(60); if(!on()) return; if(!vid.videoWidth){ noCam("busy"); return; } }
+    cam.classList.add("live"); say("Put your face in the frame","",true);
+    let f; try{ if(!checked) say("Getting ready","The first time takes a little longer",true); f=await ready; }catch(e){ if(on()) panel(CAM,"The face check didn't load","Check your connection and try again.","Try again",()=>{ close(); openVerify(); },"Not now",close); return; }
+    if(!on()) return; if(!ref.length){ intro(); return; }
+    /* only what is inside the oval is looked at */
+    const c=document.createElement("canvas"), x=c.getContext("2d",{willReadFrequently:true}), tiny=document.createElement("canvas"); tiny.width=tiny.height=16; const tx=tiny.getContext("2d",{willReadFrequently:true});
+    const near=v=>Math.min(...ref.map(q=>f.euclideanDistance(q,v))), got=[]; let t0=performance.now(), seen=t0, dark=0, lost=0; let took=0, off=0; const NEED=6, MAX=18;
+    while(on()){
+      await sleep(document.hidden?400:30); if(!on()) return; if(document.hidden) continue;
+      const vw=vid.videoWidth,vh=vid.videoHeight, w=Math.min(vw,vh*.79)*1, hh=Math.min(vh,w/.79); c.width=480; c.height=608; x.drawImage(vid,(vw-w)/2,(vh-hh)/2,w,hh,0,0,480,608);
+      tx.drawImage(c,0,0,16,16); const px=tx.getImageData(0,0,16,16).data; let lum=0; for(let i=0;i<px.length;i+=4) lum+=px[i]*.3+px[i+1]*.59+px[i+2]*.11; lum/=256;
+      if(lum<4){ if(++dark>40){ noCam("black"); return; } say("Waiting for the picture"); continue; } dark=0;
+      let all; try{ all=await f.detectAllFaces(c,FaceID.opt(f,.5)).withFaceLandmarks(); }catch(e){ console.warn("[verify]",e); all=[]; if(++lost>12){ if(on()) panel(CAM,"The scan stopped","Something went wrong on this device. Please try again.","Try again",scan,"Not now",close); return; } }
+      if(!on()) return; const now=performance.now(); all=all.filter(q=>q.detection.box.width>60).sort((a,b)=>b.detection.box.area-a.detection.box.area);
+      if(!all.length){ cam.classList.remove("good"); if(now-seen>700) lum<45?say("It's too dark here","Turn towards a window or a lamp"):say("Put your face in the frame","Hold the phone at eye level");
+        if(now-seen>25000){ panel(CAM,"We couldn't see your face","Face a light, keep your whole face in the oval and take off anything that covers it.","Try again",scan,"Not now",close); return; } continue; }
+      seen=now; if(all[1]&&all[1].detection.box.area>all[0].detection.box.area*.5){ say("Only you in the frame","Ask others to step aside"); continue; }
+      const q=all[0], lm=q.landmarks, P=lm.positions, ys=P.map(k=>k.y), xs=P.map(k=>k.x), size=(Math.max(...ys)-Math.min(...ys))/608, m=FaceID.mid(P);
+      const e1=FaceID.mid(lm.getLeftEye()), e2=FaceID.mid(lm.getRightEye()), nose=lm.getNose()[3], yaw=Math.abs((nose.x-e1.x)/((e2.x-e1.x)||1)-.5);
+      const soft=off&&now-off>4000;      /* asked for a while and it isn't getting better: work with what we have. The match itself stays just as strict */
+      let bad=size<(soft?.11:.16)?["Come a little closer",""]:size>.78?["Move back a little",""]:Math.abs(m.x-240)>110||Math.abs(m.y-320)>170?["Centre your face",""]:got.length<NEED&&yaw>(soft?1.1:.42)?["Look straight at the camera",""]:Math.min(...xs)<0||Math.max(...xs)>480?["Centre your face",""]:null;
+      if(bad){ off=off||now; cam.classList.remove("good"); say(...bad); continue; } if(!soft) off=0;
+      cam.classList.add("good"); say(got.length<=NEED+2?"Hold still":"Turn your head slowly",got.length<=NEED+2?"":"A little to each side");
+      if(performance.now()-took<240) continue; took=performance.now(); got.push(await FaceID.read(f,c,lm)); if(!on()) return;
+      const d=got.length>=NEED?Math.min(near(FaceID.mean(got)),near(FaceID.mean(got.slice(-NEED)))):1;
+      if(d<=FACE_SAME){ ring(1); say("That's you","",true); cam.classList.add("done"); vid.pause(); buzz(12); await finish(on); return; }
+      ring(got.length<NEED?got.length/NEED*.75:.75+(got.length-NEED)/(MAX-NEED)*.2);
+      if(got.length>=MAX){ App.verifyState="failed"; mismatch(); return; }
     }
-    if(!found){ done("failed","We couldn't find a clear face in your profile photos."); return; }
-    if(!App.profile) return;
-    if(Math.round(best)>=FACE_MIN_MATCH){
-      App.profile.verified=true; if(!(await Profiles.save(App.profile))){ App.profile.verified=false; done("failed"); return; }
-      if(quietScreen()){ done(""); verifiedScreen(App.profile); } else done("","You're verified. Your card now shows Photo verified.");
-    } else done("failed","Your selfie didn't match your profile photos. Please try again.");
-  }catch(e){ console.warn("[verify]",e); done("failed","Couldn't run the face check. Please try again."); }
+  }
+  const finish=async on=>{ const pr=App.profile; await sleep(500); if(!on()) return; pr.verified=true;
+    if(!(await Profiles.save(pr))){ pr.verified=false; if(on()) panel(CAM,"You matched, but it wasn't saved","Check your connection and try again.","Try again",scan,"Not now",close); return; }
+    if(App.me!==me) return; App.verifyState=""; const open=on(); close(); if(App.screen==="app"&&App.tab==="profile") go("app",{tab:"profile"});
+    if(open&&quietScreen()) verifiedScreen(pr); else toast("You're verified. Your card now shows Photo verified."); };
+  const mismatch=()=>{ stop(); if(App.screen==="app"&&App.tab==="profile") go("app",{tab:"profile"});
+    B.innerHTML=`<div class="scroll pad vfs-in"><h1>We couldn't match you yet</h1><p class="muted">The scan didn't match the photos where we can see a face. Nothing was saved, and you can try as often as you like.</p>${strip()}
+      <ul><li>${ICO_VER}Try again facing a window</li><li>${ICO_VER}Add a recent photo from the front, without a filter</li></ul></div><div class="vfs-f"><button class="btn" id="vfA">Try again</button><button class="btn ghost" id="vfB">Change my photos</button></div>`;
+    $("#vfA",B).onclick=scan; $("#vfB",B).onclick=editPics; };
+  ready.catch(()=>{}); intro();
 }
+
 
 function swipeTop(dir,superLike){
   const p=App.deck[0], card=p&&$$("#deck .swipecard").find(c=>c.dataset.code===p.code&&!c.dataset.out);
@@ -5045,7 +5142,7 @@ const HELP_ARTICLES=[
  ["p","Photo verification is our way of helping members confirm that the person behind a profile is real and matches the photos they upload. Verified members get a “Photo verified” badge on their People card and on their full profile."],
  ["p","ZOOIANS MATCH does not ask you to upload an ID card, passport or any other identity document. Verification is done with a live selfie only."],
  ["h","How to verify, step by step"],
- ["ol",["Open the Profile tab and tap Verify my profile.","Allow camera access when your browser asks. You will see a live preview inside an oval frame.","Face the camera in good light, with your whole face visible. Remove sunglasses, masks and anything covering your face.","Tap Take selfie & verify.","You are taken straight back to Your Profile — you do not need to wait. The status next to Verify my profile shows In Review while the check runs in the background.","When it finishes, the status changes to Verified, and your badge appears on your card. If the selfie does not match, you will see Try again and can retry immediately."]],
+ ["ol",["Open the Profile tab and tap Verify my profile.","Allow camera access when your browser asks. You will see a live preview inside an oval frame.","Face the camera in good light, with your whole face visible. Remove sunglasses, masks and anything covering your face.","Tap Start scan and hold still. It finishes by itself, usually in a few seconds.","If one of your photos matches, you are verified right away. If not, you can try again or add a clearer photo.","When it finishes, the status changes to Verified, and your badge appears on your card. If the selfie does not match, you will see Try again and can retry immediately."]],
  ["h","Why verification matters"],
  ["p","Fake accounts, bots and people using someone else's pictures are the most common way trust is broken on dating apps. By comparing a live selfie with the photos on a profile, verification makes it much harder to pretend to be somebody else, and it lets members choose to trust profiles that have passed the check."],
  ["h","How your verification data is processed"],
@@ -6649,7 +6746,7 @@ async function viewProfile(root){
       $("#vRm",b).onclick=async()=>{ const bt=$("#vRm",b); bt.disabled=true; bt.textContent="Removing…";
         App.profile.verified=false; App.verifyState=""; await Profiles.save(App.profile); closeModal(); toast("Verification removed"); go("app",{tab:"profile"}); };
       return; }
-    if(App.verifyState==="review"){ toast("Your verification is in review"); return; } openVerify(); };
+    openVerify(); };
   $("#editBtn").onclick=()=>go("edit",{});
   $("#intBtn").onclick=()=>go("interests",{setup:false});
   $("#previewBtn").onclick=()=>openProfileSheet(App.profile,{readonly:true});
