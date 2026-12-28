@@ -531,7 +531,7 @@ img[data-face]{object-fit:cover;object-position:50% 22%}
 #pgBub{position:absolute;inset:0}
 .pgb{position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;padding:0;border:0;background:none;animation:pgPop .5s var(--ease) both,pgFloat 3.6s ease-in-out infinite;z-index:3}
 .pgb img{width:56px;height:56px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 0 0 2px var(--honey-deep),0 8px 18px -6px rgba(0,0,0,.5);display:block}
-.pgb small{position:absolute;left:50%;top:60px;transform:translateX(-50%);white-space:nowrap;padding:2px 8px;border-radius:99px;background:rgba(30,26,51,.82);color:#fff;font-size:10.5px;font-weight:700}
+.pgb small{position:absolute;left:50%;top:60px;transform:translateX(-50%);white-space:nowrap;display:flex;gap:4px;max-width:92px;padding:2px 8px;border-radius:99px;background:rgba(30,26,51,.82);color:#fff;font-size:10.5px;font-weight:700}
 .pgb.flow{position:relative;margin:0;flex:none;animation:none;width:62px;height:62px}
 .pgb.flow img{width:62px;height:62px}.pgb.flow small{top:66px}
 @keyframes pgPop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
@@ -573,6 +573,58 @@ img[data-face]{object-fit:cover;object-position:50% 22%}
 #pgRefresh:active{
   transform:scale(.94);
 }
+
+.pgb small span{overflow:hidden;text-overflow:ellipsis}
+.pgb small i{flex:none;font-style:normal;opacity:.82}
+#pgMore{display:flex;align-items:center;gap:8px;height:32px;padding:0 13px 0 5px;border:0;border-radius:99px;background:#17122F;color:#fff;font-size:13px;cursor:pointer;margin:-3px 3px -3px -5px}
+#pgMore[hidden]{display:none}
+#pgMore:active{transform:scale(.97)}
+#pgMore .fs{display:flex}
+#pgMore img{width:24px;height:24px;border-radius:50%;object-fit:cover;border:2px solid #17122F;margin-left:-9px}
+#pgMore img:first-child{margin-left:0}
+.pgnl{position:absolute;inset:0;z-index:29;display:flex;flex-direction:column;background:var(--cream);transform:translateX(100%);transition:transform .3s var(--ease)}
+.pgnl.on{transform:none}
+.pgnl-t{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--paper)}
+.pgnl-t h2{font-size:19px;line-height:1.2}.pgnl-n{font-size:12.5px;color:var(--ink-3);margin-top:1px}
+.pgnl-b{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:6px 0 calc(16px + env(safe-area-inset-bottom,0px))}
+.pgnl-r{display:flex;align-items:center;gap:13px;width:100%;padding:10px 18px;border:0;background:none;text-align:left;color:var(--ink);cursor:pointer}
+.pgnl-r:active{background:var(--line)}
+.pgnl-r img{width:54px;height:54px;border-radius:50%;object-fit:cover;flex:none;background:var(--line)}
+.pgnl-r .tx{flex:1;min-width:0}
+.pgnl-r b{display:flex;align-items:center;gap:5px;font-size:15.5px;font-weight:700}
+.pgnl-r b span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pgnl-r b svg{width:16px;height:16px;flex:none;color:var(--accent)}
+.pgnl-r small{display:block;margin-top:2px;font-size:13px;color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pgnl-r em{flex:none;font-style:normal;font-size:13.5px;font-weight:700;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.pgnl-e{position:absolute;left:0;right:0;top:44%;padding:0 40px;text-align:center;font-size:14px;line-height:1.5;color:var(--ink-3)}
+@media (prefers-reduced-motion:reduce){.pgnl{transition:none}}
+
+.lkbox{margin:22px 0 24px;padding:20px 16px 16px;border-radius:22px;border:1.5px solid color-mix(in srgb,var(--accent) 34%,var(--line));background:color-mix(in srgb,var(--accent) 6%,var(--paper))}
+.lkbox h3{font-family:var(--ff-d);font-size:22px;font-weight:700;line-height:1.2;color:var(--ink)}
+.lkbox p{margin:3px 0 14px;font-size:13.5px;color:var(--ink-2)}
+.lkbox .lcgrp{margin:0}
+.lkbox .lcgrp button{min-height:54px;padding-top:11px;padding-bottom:11px}
+.lkbox .lcgrp b{font-weight:700}
+.lkbox .lcgrp [aria-pressed="true"] b{color:var(--accent)}
+.plf{position:relative;display:flex;align-items:center}
+.plf>span{position:absolute;left:15px;width:20px;height:20px;color:var(--ink-3);pointer-events:none}
+.plf>span svg{display:block;width:20px;height:20px}
+.plf input{width:100%;height:54px;padding:0 92px 0 44px;border-radius:14px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font-size:16px}
+.plf input:focus{outline:none;border-color:var(--accent)}
+.plf button{position:absolute;right:7px;height:40px;padding:0 15px;border:0;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-size:14px;font-weight:700;cursor:pointer}
+.plf button:active{transform:scale(.97)}
+.plf.busy>span{border-radius:50%;border:2px solid color-mix(in srgb,var(--accent) 22%,transparent);border-top-color:var(--accent);animation:lcTurn .8s linear infinite}
+.plf.busy>span svg{opacity:0}
+.plr{margin-top:8px;border:1px solid var(--line);border-radius:16px;background:var(--paper);overflow:hidden}
+.plr button{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;border:0;background:none;text-align:left;color:var(--ink);cursor:pointer}
+.plr button+button{border-top:1px solid var(--line)}
+.plr button:active{background:var(--accent-soft)}
+.plr button>svg{flex:none;width:20px;height:20px;color:var(--ink-3)}
+.plr span{min-width:0}
+.plr b{display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.plr small{display:block;font-size:12.5px;color:var(--ink-3)}
+.plr p{padding:7px 14px;border-top:1px solid var(--line);font-size:11px;color:var(--ink-3)}
+#radBox{transition:opacity .25s}#radBox.off{opacity:.38;pointer-events:none}
 
 /* Pull-to-refresh loader */
 .pg-pull-indicator{
@@ -1982,7 +2034,7 @@ const PHOTO_MAX_JPEG  = 120 * 1024;  // older iPhones that can't write WebP send
 
 const SHOW_SAMPLE_PROFILES = false;  // fake demo people (they can't be liked in a real database)
 const SHOW_PREVIEW_BUTTON  = false;  // builder shortcut on the login screen
-const APP_VERSION = "1.1.23";
+const APP_VERSION = "1.1.24";
 const ALLOW_TEMP_MAIL = false;     // fallback only. The real switch lives in Supabase: select public.set_temp_mail(true/false);
 const MEMBERSHIP_URL = "https://jointhezoogc.vercel.app/";
 const SUPPORT_URL    = "https://wa.me/message/F2JDXVCG2XHBI1";
@@ -3360,7 +3412,7 @@ function validateStep(step,d){
     if(!d.age||d.age<18||d.age>60) return "Enter an age between 18 and 60";
     if(!d.gender) return "Pick your gender";
     if(!d.height) return "Pick your height"; }
-  if(step===2 && !d.loc.label) return "Choose a location";
+  if(step===2){ const s=$("#sq"); if(s&&s.value.trim()&&s.value!==d.loc.label) return "Choose your place from the list"; if(!d.loc.label) return "Choose a location"; }
   if(step===3){ if(!d.work) return "Pick your professional status";
     if(!d.looking) return "Pick what you're looking for";
     if(!d.religion) return "Pick your religion (or Prefer not to say)";
@@ -3452,6 +3504,37 @@ function setupBasics(body,d){
 }
 
 /* ---- step 3: location ---- */
+/* finding a place by name or postcode. First the places the app knows by itself, then the free OpenStreetMap search (Photon while typing, Nominatim when asked).
+   Only the typed words are sent out, never who is asking or where they are. */
+const PLACES=(()=>{ const D="Dhaka 23.81,90.41 10-13|Narayanganj 23.62,90.50 14|Munshiganj 23.54,90.53 15|Narsingdi 23.92,90.72 16|Gazipur 24.00,90.42 17|Manikganj 23.86,90.00 18|Tangail 24.25,89.92 19|Jamalpur 24.92,89.95 20|Sherpur 25.02,90.02 21|Mymensingh 24.75,90.42 22|Kishoreganj 24.44,90.78 23|Netrokona 24.88,90.73 24|Sunamganj 25.07,91.40 30|Sylhet 24.89,91.87 31|Moulvibazar 24.48,91.77 32|Habiganj 24.38,91.41 33|Brahmanbaria 23.96,91.11 34|Cumilla 23.46,91.18 35|Chandpur 23.23,90.66 36|Lakshmipur 22.94,90.84 37|Noakhali 22.87,91.10 38|Feni 23.02,91.40 39|Chattogram 22.36,91.78 40-43|Khagrachhari 23.11,91.98 44|Rangamati 22.65,92.17 45|Bandarban 22.20,92.22 46|Cox's Bazar 21.44,91.98 47|Panchagarh 26.34,88.55 50|Thakurgaon 26.03,88.46 51|Dinajpur 25.63,88.64 52|Nilphamari 25.93,88.86 53|Rangpur 25.74,89.25 54|Lalmonirhat 25.91,89.45 55|Kurigram 25.81,89.64 56|Gaibandha 25.33,89.54 57|Bogura 24.85,89.37 58|Joypurhat 25.10,89.02 59|Rajshahi 24.37,88.60 60-62|Chapainawabganj 24.60,88.27 63|Natore 24.41,88.99 64|Naogaon 24.81,88.94 65|Pabna 24.00,89.24 66|Sirajganj 24.45,89.70 67|Kushtia 23.90,89.12 70|Meherpur 23.76,88.63 71|Chuadanga 23.64,88.84 72|Jhenaidah 23.54,89.17 73|Jashore 23.17,89.21 74|Narail 23.17,89.50 75|Magura 23.49,89.42 76|Rajbari 23.76,89.65 77|Faridpur 23.61,89.84 78|Madaripur 23.17,90.19 79|Shariatpur 23.24,90.35 80|Gopalganj 23.01,89.83 81|Barishal 22.70,90.37 82|Bhola 22.69,90.65 83|Jhalokati 22.64,90.20 84|Pirojpur 22.58,89.97 85|Patuakhali 22.36,90.33 86|Barguna 22.15,90.12 87|Khulna 22.85,89.54 90-92|Bagerhat 22.66,89.79 93|Satkhira 22.72,89.07 94", A="Uttara 23.88,90.38 1230|Gulshan 23.79,90.41 1212|Banani 23.79,90.40 1213|Dhanmondi 23.75,90.37 1205 1209|Bashundhara R/A 23.82,90.43 1229|Mirpur 23.81,90.37 1216|Mohammadpur 23.77,90.36 1207|Khilkhet 23.83,90.42 1229|Badda 23.78,90.43 1212|Rampura 23.76,90.42 1219|Khilgaon 23.75,90.43 1219|Banasree 23.76,90.43 1219|Tejgaon 23.76,90.39 1215 1208|Farmgate 23.76,90.39 1215|Motijheel 23.73,90.42 1000|Malibagh 23.75,90.41 1217|Shantinagar 23.74,90.41 1217|Moghbazar 23.75,90.41 1217|Cantonment 23.82,90.40 1206|Mohakhali 23.78,90.41 1212|Baridhara 23.80,90.42 1212|Wari 23.72,90.42 1203|Lalbagh 23.72,90.39 1211|Azimpur 23.73,90.38 1205|New Market 23.73,90.38 1205|Jatrabari 23.71,90.43 1204|Shyamoli 23.77,90.37 1207|Agargaon 23.78,90.38 1207|Demra 23.71,90.46 1361|Keraniganj 23.70,90.38 1310|Savar 23.86,90.27 1340|Ashulia 23.90,90.33 1341|Purbachal 23.84,90.51|Tongi@Gazipur 23.89,90.40 1710 1711 1712|Joydebpur@Gazipur 23.99,90.42 1700";
+  const cut=x=>{ const m=x.match(/^(.+?) (\d+\.\d+),(\d+\.\d+) ?(.*)$/); return {n:m[1],at:[+m[2],+m[3]],z:m[4]?m[4].split(" "):[]}; };
+  const dist=D.split("|").map(cut).map(x=>{ const [a,b]=x.z[0].split("-").map(Number); return {label:x.n,sub:"District",at:x.at,from:a,to:b||a}; });
+  const area=A.split("|").map(cut).map(x=>{ const [n,c]=x.n.split("@"); return {label:`${n}, ${c||"Dhaka"}`,sub:x.z.length?"Postcode "+x.z.join(", "):"Area",at:x.at,z:x.z}; });
+  return {dist,area}; })();
+const PlaceFind={
+  cache:new Map(),
+  local(q){ const s=q.trim().toLowerCase(); if(s.length<2) return [];
+    if(/^\d{4}$/.test(s)){ const a=PLACES.area.filter(x=>x.z.includes(s)), k=+s.slice(0,2), d=PLACES.dist.filter(x=>k>=x.from&&k<=x.to).map(x=>({...x,sub:`Postcode ${s}`}));
+      return [...a,...d]; }
+    const rank=x=>{ const l=x.label.toLowerCase(); return l.startsWith(s)?0:l.split(/[\s,]+/).some(w=>w.startsWith(s))?1:l.includes(s)&&s.length>2?2:9; };
+    return [...PLACES.dist,...PLACES.area].map(x=>[rank(x),x]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).slice(0,5); },
+  tidy:s=>String(s||"").replace(/\s+(Sadar\s+)?(Upazila|District|Metropolitan|Division)$/i,"").trim(),
+  make(name,city,state,country,cc,at){ const t=this.tidy, near=[t(city),t(state)].find(x=>x&&x.toLowerCase()!==t(name).toLowerCase());
+    const label=[t(name),String(cc).toUpperCase()==="BD"?near:country].filter(Boolean).join(", ");
+    return {label,sub:[...new Set([state,country].filter(Boolean))].join(", "),at}; },
+  async get(url){ const c=new AbortController(), k=setTimeout(()=>c.abort(),4500); try{ const r=await fetch(url,{signal:c.signal,credentials:"omit",referrerPolicy:"no-referrer"}); if(!r.ok) throw new Error("busy"); return await r.json(); } finally{ clearTimeout(k); } },
+  async typed(q){ const j=await this.get("https://photon.komoot.io/api/?limit=6&lang=en&lat=23.8&lon=90.4&zoom=7&layer=city&layer=district&layer=locality&layer=county&q="+encodeURIComponent(q));
+    return (j.features||[]).filter(f=>f.properties&&f.properties.name).map(f=>{ const p=f.properties, g=f.geometry.coordinates; return this.make(p.name,p.city||p.county,p.state,p.country,p.countrycode,[g[1],g[0]]); }); },
+  async asked(q){ const j=await this.get("https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&accept-language=en&q="+encodeURIComponent(q));
+    return (j||[]).map(x=>{ const a=x.address||{}, n=a.suburb||a.neighbourhood||a.quarter||a.town||a.village||a.city||a.county||x.name||String(x.display_name).split(",")[0]; return this.make(n,a.city||a.town||a.county||a.state_district,a.state,a.country,a.country_code,[+x.lat,+x.lon]); }); },
+  /* full: the person pressed Search, so both services may be asked */
+  async far(q,full){ const k=q.trim().toLowerCase()+(full?"!":""); if(this.cache.has(k)) return this.cache.get(k);
+    let l=[], ok=false; if(full){ try{ l=await this.asked(q); ok=true; }catch(e){} }
+    if(!l.length){ try{ l=await this.typed(q); ok=true; }catch(e){} }
+    if(!ok) throw new Error("offline"); this.cache.set(k,l); return l; },
+  merge(a,b){ const seen=new Set(), out=[]; for(const x of [...a,...b]){ const k=x.label.toLowerCase(); if(!x.label||seen.has(k)) continue; seen.add(k); out.push(x); } return out.slice(0,7); }
+};
+const ANYWHERE="Anywhere in the world";
 function setupLocation(body,d){
   const pinIc=I.pin.replace("<svg",'<svg style="width:13px;height:13px"');
   const chip=(label,name)=>`<button class="chip" data-label="${esc(label)}" aria-pressed="${d.loc.label===label}">${pinIc} ${esc(name)}</button>`;
@@ -3459,34 +3542,51 @@ function setupLocation(body,d){
   body.innerHTML=`
     <div class="lcgrp">
       <button type="button" id="gpsBtn" aria-pressed="${d.loc.mode==="gps"&&!!d.loc.label}"><i>${I.gps}</i><span><b>Use my current location</b><small id="gpsState" aria-live="polite">Your exact spot is never shown</small></span><em></em></button>
-      <button type="button" id="globalBtn" aria-pressed="${d.loc.mode==="global"}"><i>${I.globe}</i><span><b>Anywhere in the world</b><small>Meet people outside your city</small></span><em></em></button>
     </div>
     <div class="field"><label>Divisions of Bangladesh</label>
       <div class="chips" id="divs">${DIVISIONS.map(x=>chip(x,x)).join("")}</div></div>
     <div class="field"><label for="sq">Search any area or postcode</label>
-      <div class="search"><span>${I.search}</span>
-      <input id="sq" placeholder="e.g. Bashundhara, 1229, London" style="padding-left:42px;height:54px;border-radius:14px;width:100%;border:1.5px solid var(--line);background:var(--paper)"></div>
-      <div class="help">Type an area and press enter to pin it as your discovery location.</div></div>
-    <div class="field"><label>Discovery radius — <b id="rv">${rad} km</b></label>
-      <input type="range" id="rad" min="5" max="${MAX_RADIUS}" step="5" value="${rad}">
+      <div class="plf"><span>${I.search}</span>
+      <input id="sq" type="text" enterkeyhint="search" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="80" placeholder="Area or postcode" aria-describedby="sqHelp"><button type="button" id="sqGo">Search</button></div>
+      <div class="plr" id="sqList" hidden></div>
+      <div class="help" id="sqHelp" aria-live="polite">For example Bashundhara, 1229 or London.</div></div>
+    <div class="field"><label for="rad">How far to look: <b id="rv"></b></label>
+      <div id="radBox"><input type="range" id="rad" min="5" max="${MAX_RADIUS}" step="5" value="${rad}">
       <div class="help" style="display:flex;justify-content:space-between"><span>5 km</span><span>${MAX_RADIUS} km</span></div></div>
+      <button type="button" class="zsw" id="globalBtn" role="switch" aria-checked="${d.loc.mode==="global"}" style="margin-top:12px"><span class="tx"><b>Any distance</b><small>See people from anywhere, and let them see you too</small></span><i></i></button></div>
     <div class="card" style="display:flex;gap:11px;align-items:center;background:var(--honey-wash)">
-      <span style="width:20px;flex:none">${I.pin}</span><b id="locNow" style="font-size:15px">${esc(d.loc.label||"No location set yet")}</b></div>`;
+      <span style="width:20px;flex:none">${I.pin}</span><b id="locNow" style="font-size:15px">${esc(d.loc.label&&d.loc.label!==ANYWHERE?d.loc.label:"No location set yet")}</b></div>`;
 
+  /* where you are and how far you look are two things: "Any distance" keeps your place */
+  let src=d.loc.mode==="global"?(d.loc.lat!=null?"pin":"hub"):d.loc.mode||"hub", any=d.loc.mode==="global";
+  const paintFar=()=>{ $("#rv").textContent=any?"any distance":(d.loc.radius||rad)+" km"; $("#rad").disabled=any; $("#radBox").classList.toggle("off",any); $("#globalBtn").setAttribute("aria-checked",any); };
   const setLoc=(label,mode,coords)=>{
-    d.loc.label=label; d.loc.mode=mode;
+    src=mode; d.loc.label=label; d.loc.mode=any?"global":mode;
     d.loc.lat=coords?+(+coords[0]).toFixed(2):null; d.loc.lng=coords?+(+coords[1]).toFixed(2):null;   /* ~1 km: other members can read this, so never store an exact spot */
     $("#locNow").textContent=label;
     $$("[data-label]",body).forEach(x=>x.setAttribute("aria-pressed",x.dataset.label===label));
-    $("#globalBtn").setAttribute("aria-pressed",mode==="global"); $("#gpsBtn").setAttribute("aria-pressed",mode==="gps");
+    $("#gpsBtn").setAttribute("aria-pressed",mode==="gps"); if(mode!=="gps") $("#gpsState").textContent="Your exact spot is never shown";
   };
-  $$("[data-label]",body).forEach(b=>b.onclick=()=>setLoc(b.dataset.label,"hub",coordsFromLabel(b.dataset.label)));
-  $("#globalBtn").onclick=()=>{ d.loc.radius=MAX_RADIUS; $("#rad").value=MAX_RADIUS; $("#rv").textContent=MAX_RADIUS+" km";
-    setLoc("Anywhere in the world","global",null); };
-  $("#rad").oninput=e=>{ d.loc.radius=+e.target.value; $("#rv").textContent=e.target.value+" km"; };
-  $("#sq").addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target.value.trim()){
-    e.target.blur(); }});
-  $("#sq").addEventListener("change",e=>{ const v=e.target.value.trim(); if(v&&v!==d.loc.label){ setLoc(v,"pin",coordsFromLabel(v)); toast("Location pinned"); } });      /* also when you just tap somewhere else */
+  const typed=()=>{ $("#sq").value=""; found([]); say(""); };
+  $$("[data-label]",body).forEach(b=>b.onclick=()=>{ typed(); setLoc(b.dataset.label,"hub",coordsFromLabel(b.dataset.label)); });
+  $("#globalBtn").onclick=()=>{ any=!any; d.loc.mode=any?"global":src; if(any) d.loc.radius=MAX_RADIUS,$("#rad").value=MAX_RADIUS; paintFar(); };
+  $("#rad").oninput=e=>{ d.loc.radius=+e.target.value; paintFar(); };
+  paintFar();
+  /* ---- search: what the app knows shows at once, the map service adds to it; nothing is set until a place is chosen ---- */
+  const sq=$("#sq"), sl=$("#sqList"), sh=$("#sqHelp"); let run=0, tm=0;
+  const say=t=>{ sh.textContent=t||"For example Bashundhara, 1229 or London."; };
+  const found=l=>{ sl.hidden=!l.length; sl.innerHTML=l.map((x,i)=>`<button type="button" data-i="${i}">${I.pin}<span><b>${esc(x.label)}</b><small>${esc(x.sub||"")}</small></span></button>`).join("")+(l.some(x=>x.far)?'<p>Map data © OpenStreetMap</p>':"");
+    $$("[data-i]",sl).forEach(b=>b.onclick=()=>{ const x=l[+b.dataset.i]; run++; clearTimeout(tm); setLoc(x.label,"pin",x.at); sq.value=x.label; found([]); say("Your location is set."); sq.blur(); }); };
+  const look=async full=>{ const q=sq.value.trim(), me=++run; clearTimeout(tm); if(q.length<2){ found([]); say(full?"Type at least 2 letters.":""); return; }
+    const near=PlaceFind.local(q), code=/^\d{4}$/.test(q)&&near.length>0; found(near); if(code||(!full&&q.length<3)){ say(near.length?"Choose your place.":""); return; }
+    say("Searching…"); sq.parentNode.classList.add("busy");
+    let far=[], bad=false; try{ far=(await PlaceFind.far(q,full)).map(x=>({...x,far:true})); }catch(e){ bad=true; }
+    if(me!==run) return; sq.parentNode.classList.remove("busy");
+    const l=PlaceFind.merge(near,far); found(l);
+    say(l.length?"Choose your place.":bad?(full?"The place search isn't answering. Choose a division above or try again.":"Press Search to look further."):full?`No place found for “${q}”. Check the spelling or try the nearest town.`:"Nothing yet. Keep typing or press Search."); };
+  sq.oninput=()=>{ run++; clearTimeout(tm); sq.parentNode.classList.remove("busy"); found(PlaceFind.local(sq.value)); say(""); tm=setTimeout(()=>{ if(sq.isConnected) look(false); },450); };
+  sq.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); look(true); } };
+  $("#sqGo").onclick=()=>look(true);
 
   $("#gpsBtn").onclick=async()=>{
     const st=$("#gpsState"), btn=$("#gpsBtn");
@@ -3498,7 +3598,7 @@ function setupLocation(body,d){
       const name=await reverseGeocode(lat,lng);
       const label=name||nearestPlace(lat,lng);
       if(!label){ st.textContent="Found you, but couldn't get the area name. Try again, or type your area below."; btn.disabled=false; btn.classList.remove("busy"); return; }
-      setLoc(label,"gps",[lat,lng]);
+      typed(); setLoc(label,"gps",[lat,lng]);
       const acc=pos.coords.accuracy;
       st.textContent="Located: "+label+(acc?` (±${acc>1000?(acc/1000).toFixed(1)+" km":Math.round(acc)+" m"})`:"");
       toast("Location set from your GPS");
@@ -3510,6 +3610,13 @@ function setupLocation(body,d){
 }
 
 /* ---- step 4: vibe ---- */
+const _K=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const LOOKING_ICONS=[
+  _K('<path d="M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7.200a4.300 4.300 0 0 1 7.500 2.600C19.500 15.400 12 20 12 20z"/>'),
+  _K('<path d="M4.500 9h12v5.500a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/><path d="M16.500 10.500h1.300a2.500 2.500 0 0 1 0 5h-1.500M8.500 3.500v2.300M12.500 3.500v2.300"/>'),
+  _K('<circle cx="9" cy="8.500" r="3.300"/><path d="M2.800 19c.5-3.500 3-5.300 6.200-5.300s5.700 1.800 6.200 5.300M15.500 5.500a3.200 3.200 0 0 1 0 6M18 14.200c1.800.8 2.900 2.400 3.200 4.800"/>'),
+  _K('<circle cx="12" cy="12" r="8.500"/><path d="M15.300 8.700l-2 4.600-4.600 2 2-4.600z"/>'),
+  _K('<circle cx="8.800" cy="12" r="5.800"/><circle cx="15.200" cy="12" r="5.800"/>')];
 function setupVibe(body,d){
   const gcList=(CONFIG.gcOptions||GC_DEFAULT);
   d.looking=plain(d.looking);
@@ -3519,8 +3626,8 @@ function setupVibe(body,d){
       <div class="chips" id="wk">${WORK.map((w,i)=>`<button class="chip" data-w="${esc(w)}" aria-pressed="${d.work===w}">${WORK_ICONS[i]}${w}</button>`).join("")}
         <button class="chip" id="wkOtherChip" aria-pressed="${wkOther}">${WORK_OTHER_ICON}Others</button></div>
       <input class="input ${wkOther?"":"hide"}" id="wkOther" maxlength="40" placeholder="Tell us what you do" style="margin-top:10px" value="${wkOther?esc(d.work):""}"></div>
-    <div class="field"><label>Looking for</label>
-      <div class="chips" id="lk">${LOOKING.map(w=>`<button class="chip" data-w="${esc(w)}" aria-pressed="${d.looking===w}">${esc(w)}</button>`).join("")}</div></div>
+    <div class="field lkbox"><h3 id="lkh">What are you looking for?</h3><p>Choose one. It shows on your profile.</p>
+      <div class="lcgrp" id="lk" role="group" aria-labelledby="lkh">${LOOKING.map((w,i)=>`<button type="button" data-w="${esc(w)}" aria-pressed="${d.looking===w}"><i>${LOOKING_ICONS[i]}</i><span><b>${esc(w)}</b></span><em></em></button>`).join("")}</div></div>
     <div class="field"><label>Are you in a Zoo GC? <span class="muted" style="font-weight:500">(optional)</span></label>
       <div class="chips" id="gcq">
         <button class="chip" data-v="yes" aria-pressed="${d.gc.member}">YES</button>
@@ -3537,8 +3644,8 @@ function setupVibe(body,d){
   $$("#wk .chip[data-w]").forEach(b=>b.onclick=()=>{ wkOther=false; d.work=b.dataset.w; paintWk(); });
   wc.onclick=()=>{ wkOther=true; d.work=wi.value.trim(); paintWk(); wi.focus(); };
   wi.oninput=()=>{ d.work=wi.value.trim(); };
-  $$("#lk .chip").forEach(b=>b.onclick=()=>{ d.looking=b.dataset.w;
-    $$("#lk .chip").forEach(x=>x.setAttribute("aria-pressed",x.dataset.w===d.looking)); });
+  $$("#lk [data-w]").forEach(b=>b.onclick=()=>{ d.looking=b.dataset.w;
+    $$("#lk [data-w]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.w===d.looking)); });
   d.religion=normRel(d.religion); let rlOther=!!d.religion && !RELIGIONS.includes(d.religion);
   const rlHTML=`<div class="field"><label>Religion</label>
       <div class="chips" id="rl">${RELIGIONS.map(r=>`<button class="chip" data-r="${esc(r)}" aria-pressed="${d.religion===r}">${relIcon(r)}${esc(r)}</button>`).join("")}
@@ -6862,6 +6969,7 @@ const BackNav=(()=>{
     if($("#modalRoot").innerHTML.trim()){ closeModal(); return true; }
     if(on("#admin")){ closeAdmin(); if(location.hash==="#/admin") history.replaceState(history.state,"",location.pathname+location.search); return true; }
     const s=$("#frame .sheet:last-of-type");
+    if(s&&s.id==="pgui"){ ($(".pgcard:not(.bye) .x",s)||$(".pgnl:not(.bye) .iconbtn",s)||$("#pgBack",s)).click(); return true; }   /* its own close also stops the location */
     if(s){ const b=s.querySelector(".topbar .iconbtn"); if(b) b.click(); else s.remove(); return true; }
     if(App.expanded&&$("#deck .xprof")){ collapseCard(); return true; }    /* an open profile card folds up first */
     const bk=$("#screen #bk")||$("#screen #eBack"); if(bk){ bk.click(); return true; }
@@ -7110,6 +7218,7 @@ function openPandaGo(opts){
         <span class="pg-r30"><em>${Plan.reach()} m</em></span><div id="pgBub"></div></div></div>
       <div class="pg-hud hide" id="pgHud"><b id="pgSpd">0</b><small>km/h</small></div>
       <div class="pg-cap pgcap2" id="pgRoomCap">
+  <button type="button" id="pgMore" hidden></button>
   <span id="pgRoomText">Scanning for people</span>
   <button type="button" id="pgRefresh">
     <b>Tap to refresh</b>
@@ -7157,26 +7266,50 @@ function openPandaGo(opts){
     b.className="pg-live "+c; $("em",b).textContent=t; paintCap(); };
 
   /* ---- nearby people: faces float around you inside the scan ring ---- */
-  const hashA=s=>{ let h=0; for(const ch of s) h=(h*31+ch.charCodeAt(0))|0; return Math.abs(h%628)/100; };
-  const bubble=it=>{ const p=it.p, b=el("button","pgb"); b.dataset.c=p.code;
+  const PG_MAP=6, PG_SPOTS=[[-112,-62],[112,52],[112,-62],[-112,52],[0,-118],[0,104]];     /* six places that never touch each other or you in the middle */
+  const spot=new Map();                                                                     /* who sits where: they keep their place while they are here */
+  const bubble=it=>{ const p=it.p, b=el("button","pgb"); b.type="button"; b.dataset.c=p.code;
     const ph=(p.photos&&p.photos[0])||"";
-    b.innerHTML=`<img data-face="${ph}" src="${ph||artFor(p.code,p.name)}" alt=""><small>${esc(p.name)} · ${pgDist(it)}</small>`;
-    b.onclick=()=>pgCard(it); return b; };
-    const paintNear=()=>{
+    b.innerHTML=`<img data-face="${ph}" src="${ph||artFor(p.code,p.name)}" alt=""><small><span>${esc(p.name)}</span><i></i></small>`;
+    return b; };
+  const paintNear=()=>{
     const list=st.real.slice().sort((a,b)=>a.d-b.d), room=$("#pgBub",ui); if(!room) return;
-    const n=list.length;
-    $("#pgFoot",ui).textContent=(n?`${n} nearby · `:"")+pgFootText();
-    const sig=list.map(i=>i.p.code+":"+pgDist(i)).join();
-    if(sig===st.sig&&room.children.length===n) return;
-    st.sig=sig; room.innerHTML="";
-    const base=n?hashA(list[0].p.code):0;
-    list.forEach((it,i)=>{
-      const a=base+i*(2*Math.PI/Math.max(n,1))+(i%2?.35:0);
-      const r=70+Math.min(it.d,Plan.reach())/Plan.reach()*62;
-      const b=bubble(it); b.style.left=`calc(50% + ${Math.round(Math.cos(a)*r)}px)`; b.style.top=`calc(50% + ${Math.round(Math.sin(a)*r)}px)`;
-      room.appendChild(b);
+    const n=list.length, top=list.slice(0,PG_MAP), here=new Set(top.map(i=>i.p.code));
+    $("#pgFoot",ui).textContent=(n?`${n>=40?"40+":n} nearby · `:"")+pgFootText();
+    paintMore(list); paintList(list);
+    const sig=top.map(i=>i.p.code+":"+pgDist(i)).join();
+    if(sig===st.sig&&room.children.length===top.length) return;
+    st.sig=sig;
+    for(const k of [...spot.keys()]) if(!here.has(k)) spot.delete(k);
+    [...room.children].forEach(b=>{ if(!here.has(b.dataset.c)) b.remove(); });
+    top.forEach(it=>{ const k=it.p.code;
+      if(!spot.has(k)){ const used=new Set(spot.values()); spot.set(k,PG_SPOTS.findIndex((s,i)=>!used.has(i))); }
+      let b=[...room.children].find(x=>x.dataset.c===k); if(!b){ b=bubble(it); room.appendChild(b); }
+      const [x,y]=PG_SPOTS[spot.get(k)], f=.92+.08*Math.min(1,it.d/Plan.reach());
+      b.style.left=`calc(50% + ${Math.round(x*f)}px)`; b.style.top=`calc(50% + ${Math.round(y*f)}px)`;
+      $("small i",b).textContent=pgDist(it); b.setAttribute("aria-label",`${it.p.name}, ${pgDist(it)} away`); b.onclick=()=>pgCard(it);
     });
   };
+  /* ---- everybody else: one button on the map, and a list with the closest first ---- */
+  const paintMore=list=>{ const b=$("#pgMore",ui), t=$("#pgRoomText",ui); if(!b) return; const rest=list.slice(PG_MAP), on=rest.length>0;
+    b.hidden=!on; if(t) t.style.display=on?"none":""; if(!on) return;
+    const sig=rest.slice(0,3).map(i=>i.p.code).join()+rest.length; if(sig===b.dataset.s) return; b.dataset.s=sig;
+    b.innerHTML=`<span class="fs">${rest.slice(0,3).map(i=>{ const ph=(i.p.photos&&i.p.photos[0])||""; return `<img data-face="${ph}" src="${ph||artFor(i.p.code,i.p.name)}" alt="">`; }).join("")}</span><b>+${rest.length} more</b>`;
+    b.setAttribute("aria-label",`See all ${list.length} people nearby`); };
+  const paintList=list=>{ const pg=$(".pgnl:not(.bye)",ui); if(!pg) return; const box=$(".pgnl-b",pg), here=new Set(list.map(i=>i.p.code));
+    $(".pgnl-n",pg).textContent=list.length?`${list.length>=40?"40+ people":list.length===1?"1 person":list.length+" people"} within about ${Plan.reach()} m`:"Still looking around you";
+    $(".pgnl-e",pg).hidden=list.length>0;
+    const old=new Map($$(".pgnl-r",box).map(x=>[x.dataset.c,x])); old.forEach((x,k)=>{ if(!here.has(k)) x.remove(); });
+    list.forEach((it,i)=>{ const p=it.p, ph=(p.photos&&p.photos[0])||""; let x=old.get(p.code);
+      if(!x){ x=el("button","pgnl-r"); x.type="button"; x.dataset.c=p.code; const c=commonInterests(p.interests||[],me.interests||[]).length;
+        x.innerHTML=`<img data-face="${ph}" src="${ph||artFor(p.code,p.name)}" alt="" loading="lazy"><span class="tx"><b><span>${esc(p.name)}${p.age?`, ${p.age}`:""}</span>${p.verified?ICO_VER:""}</b><small>${c?`${c} interest${c===1?"":"s"} in common`:p.work?esc(plain(p.work)):"Tap to say hi"}</small></span><em></em>`; }
+      $("em",x).textContent=pgDist(it); x.onclick=()=>pgCard(it);
+      const at=$$(".pgnl-r",box)[i]; if(at!==x) box.insertBefore(x,at||null); }); };
+  const openList=()=>{ if($(".pgnl:not(.bye)",ui)) return; const pg=el("div","pgnl");
+    pg.innerHTML=`<div class="pgnl-t"><button type="button" class="iconbtn" aria-label="Back to the map">${I.back}</button><div><h2>People nearby</h2><p class="pgnl-n"></p></div></div><div class="pgnl-b"></div><p class="pgnl-e" hidden>Nobody is close right now. New people show up here by themselves.</p>`;
+    ui.appendChild(pg); paintList(st.real.slice().sort((a,b)=>a.d-b.d)); requestAnimationFrame(()=>requestAnimationFrame(()=>pg.classList.add("on")));
+    $(".iconbtn",pg).onclick=()=>{ pg.classList.remove("on"); pg.classList.add("bye"); setTimeout(()=>pg.remove(),300); }; };
+  $("#pgMore",ui).onclick=openList;
   /* ---- server: publish my spot, read who's close ---- */
   let lastPing=0, busy=false;
   const sync=async(force)=>{
@@ -7276,7 +7409,7 @@ let pgPointerId=null;
 
 const pgStartPull=(y,target)=>{
   if(!target.closest("#pgStage")) return false;
-  if(target.closest("button,.pgb,.pgcard,input")) return false;
+  if(target.closest("button,.pgb,.pgcard,.pgnl,input")) return false;
 
   const rect=ui.getBoundingClientRect();
   if(y-rect.top>120) return false;
@@ -7461,7 +7594,7 @@ initMap().then(()=>{
       ${chat?"":'<p class="hint">Messages from PandaGo go to Chats → PandaGo.</p>'}</div>`;
     ui.appendChild(box);
     requestAnimationFrame(()=>box.classList.add("on"));
-    const close=()=>{ box.classList.remove("on"); setTimeout(()=>box.remove(),260); };
+    const close=()=>{ box.classList.remove("on"); box.classList.add("bye"); setTimeout(()=>box.remove(),260); };
     $(".bk",box).onclick=close; $(".x",box).onclick=close;
     $$(".qk button",box).forEach(b=>b.onclick=()=>{ $("#pgMsg",box).value=b.textContent; $("#pgMsg",box).focus(); });
     $("#pgProf",box).onclick=()=>openProfileSheet(p,{readonly:true});
