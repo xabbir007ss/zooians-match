@@ -2154,7 +2154,7 @@ const PHOTO_MAX_JPEG  = 120 * 1024;  // older iPhones that can't write WebP send
 
 const SHOW_SAMPLE_PROFILES = false;  // fake demo people (they can't be liked in a real database)
 const SHOW_PREVIEW_BUTTON  = false;  // builder shortcut on the login screen
-const APP_VERSION = "1.1.29";
+const APP_VERSION = "1.1.30";
 const ALLOW_TEMP_MAIL = false;     // fallback only. The real switch lives in Supabase: select public.set_temp_mail(true/false);
 const MEMBERSHIP_URL = "https://jointhezoogc.vercel.app/";
 const SUPPORT_URL    = "https://wa.me/message/F2JDXVCG2XHBI1";
@@ -2341,7 +2341,16 @@ function detectSchema(){
 const normCode = c => String(c||"").trim();          // member id = the Supabase auth user id (uuid)
 const codeOf   = user => user.id;
 
+/* a new password ends the login on every other device: the server then no longer knows this one */
+const loginGone=e=>!!e&&(/session_?not_?found|AuthSessionMissing/i.test(String(e.code||"")+" "+String(e.name||""))||/session missing|session or user missing|session_id claim|refresh token/i.test(String(e.message||"")));
+const LOGIN_ENDED="You were logged out on this device. This happens when the password is changed somewhere else. Please log in again.";
+function loginEnded(){
+  App.watchers.forEach(u=>{try{u()}catch(e){}}); App.watchers=[]; clearInterval(startGuard._t);
+  const email=App.email; closeModal(); $$("#frame .sheet,#frame .swt").forEach(x=>x.remove());
+  App.me=null; App.profile=null; Session.clear(); go("login",{email}); showAlert("info",LOGIN_ENDED);
+}
 function authError(e){
+  if(loginGone(e)) return LOGIN_ENDED;
   const m=String((e&&e.message)||e||"").toLowerCase();
   if(m.includes("invalid login")) return "Wrong email or password. Please try again.";
   if(m.includes("email not confirmed")) return "Please confirm your email first — check your inbox (and spam folder) for the link.";
@@ -3586,10 +3595,12 @@ ROUTES.changepw = ({reset}={})=>{
     if(a!==b){ al("err","The two new passwords don't match."); $("#np2").focus(); return; }
     if(has&&a===o){ al("err","That's already your password. Choose a new one."); $("#np").focus(); return; }
     al(); bt.disabled=true; bt.textContent="Saving…";
-    let error=null, old=false; try{ if(has){ error=await Auth.checkPassword(o); old=!!error; } if(!error&&here()) error=(await Auth.updatePassword(a)).error; }catch(x){ error=x; }
+    let error=null, old=false; try{ if(has){ error=await Auth.checkPassword(o); old=!!error; } if(!error&&here()) error=(await Auth.updatePassword(a)).error;
+      if(has&&!old&&loginGone(error)&&here()){ error=(await Auth.signIn(App.email,o)).error; if(!error) error=(await Auth.updatePassword(a)).error; } }catch(x){ error=x; }
     if(!here()) return;
+    if(!old&&loginGone(error)){ loginEnded(); return; }
     if(error){ bt.disabled=false; bt.textContent="Save password"; al("err",old&&/invalid login/i.test(error.message||"")?"That's not your current password.":authError(error)); return; }
-    toast(has||reset?"Password changed":"Password added"); if(reset) startSession(reset); else go("app",{tab:"profile"});
+    toast(has||reset?"Password changed. Other devices need to log in again.":"Password added",3800); if(reset) startSession(reset); else go("app",{tab:"profile"});
   };
   if(has) $("#pwForgot").onclick=()=>forgotSheet(App.email);
 };
@@ -6756,7 +6767,7 @@ async function viewProfile(root){
         ${has?row("proBtn",ZP(pro),"Zooians Pro",(p.memberUntil?(pro?"Until ":"Switched off. Yours until ")+proLast(p):pro?"Active":"Switched off"),`<span class="val">${pro?"On":"Off"}</span>`,"zprow"):""}
         ${row("notifBtn",ICO_BELL,"Notifications","",'<span class="val" id="notifNow">…</span>')}
         ${row("themeBtn",I.sunmoon,"Appearance","",`<span class="val" id="themeNow">${LSget("zm:theme")||"auto"}</span>`)}
-        ${row("pwBtn",I.lock,"Change password")}
+        ${row("pwBtn",I.lock,Auth.hasPassword()?"Change password":"Add a password")}
         ${row("installBtn",ICO_INSTALL,"Install app","","","hide")}
         <button class="pf-row" id="supBtn"><span class="pf-ico">${I.chat}</span><span class="tx"><b>Support<i class="sup-dot hide" id="supDot"></i></b></span><span id="supBadge">${SUP.badgeHTML()}</span>${chev}</button></div>
       <div class="pf-sec">${row("accBtn",ICO_MOON,"Deactivate or delete account")}
@@ -7098,8 +7109,7 @@ async function boot(){
     const who=App.me;
     setTimeout(async()=>{                                    /* another tab may have just renewed the session: look once more before leaving */
       if(App.me!==who||Auth.stored()&&await Auth.session()) return;
-      App.watchers.forEach(u=>{try{u()}catch(e){}}); App.watchers=[];
-      clearInterval(startGuard._t); App.me=null; App.profile=null; Session.clear(); go("login");
+      loginEnded();
     },1500);
   });
 
