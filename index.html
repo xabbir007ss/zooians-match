@@ -268,6 +268,10 @@ select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xml
 .alert.ok{background:rgba(34,160,107,.15);color:var(--bamboo);border:1px solid rgba(34,160,107,.35)}
 .alert.info{background:var(--accent-soft);color:var(--ink);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
 .pwrow{position:relative}
+.cpw .pwrow .input{padding-right:54px}
+.cpw-t{font-size:15px;line-height:1.5;margin:4px 0 20px;overflow-wrap:anywhere}
+.cpw-f{display:block;margin:-8px 0 12px auto;min-height:40px;padding:0 4px}
+.cpw .btn{margin-top:10px}
 .pwrow .eye{position:absolute;right:8px;top:8px;width:38px;height:38px;border-radius:11px;display:grid;place-items:center}
 .gbtn{display:flex;align-items:center;justify-content:center;gap:11px;background:#fff;color:#1f1f1f;border:1.5px solid var(--line);font-weight:700}
 .gbtn:disabled{opacity:.6}
@@ -2150,7 +2154,7 @@ const PHOTO_MAX_JPEG  = 120 * 1024;  // older iPhones that can't write WebP send
 
 const SHOW_SAMPLE_PROFILES = false;  // fake demo people (they can't be liked in a real database)
 const SHOW_PREVIEW_BUTTON  = false;  // builder shortcut on the login screen
-const APP_VERSION = "1.1.28";
+const APP_VERSION = "1.1.29";
 const ALLOW_TEMP_MAIL = false;     // fallback only. The real switch lives in Supabase: select public.set_temp_mail(true/false);
 const MEMBERSHIP_URL = "https://jointhezoogc.vercel.app/";
 const SUPPORT_URL    = "https://wa.me/message/F2JDXVCG2XHBI1";
@@ -2260,6 +2264,11 @@ const GOOGLE_BACK = (()=>{
   return h.get("id_token") ? {token:h.get("id_token"),nonce:kept.nonce} : {error:h.get("error")||"empty"};
 })();
 
+/* opened from the link in the "forgot password" email: a new password is asked before anything else */
+const RESET_BACK = (()=>{ const h=new URLSearchParams(location.hash.slice(1));
+  if(h.get("type")==="recovery"&&h.get("access_token")) return {token:h.get("access_token")};
+  if(h.get("error")&&/otp_expired|access_denied/.test(h.get("error_code")||h.get("error"))){ history.replaceState(history.state,"",location.pathname+location.search); return {expired:true}; }
+  return null; })();
 let sb = null;
 try{
   sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
@@ -2337,6 +2346,7 @@ function authError(e){
   if(m.includes("invalid login")) return "Wrong email or password. Please try again.";
   if(m.includes("email not confirmed")) return "Please confirm your email first — check your inbox (and spam folder) for the link.";
   if(m.includes("already registered")||m.includes("already been registered")) return "That email already has an account. Log in instead.";
+  if(m.includes("should be different")) return "That's already your password. Choose a new one.";
   if(m.includes("password should be")||m.includes("weak")) return "Choose a stronger password (at least 6 characters).";
   if(m.includes("rate limit")||m.includes("too many")) return "Too many attempts. Wait a minute and try again.";
   if(m.includes("invalid email")||m.includes("unable to validate email")) return "That email address doesn't look right.";
@@ -2410,7 +2420,13 @@ const Auth = {
     if(Auth.stored()){ try{ if(sb.auth._removeSession) await Promise.race([sb.auth._removeSession(),sleep(1000)]); }catch(e){}
       try{ localStorage.removeItem("sb-"+new URL(SUPABASE_URL).hostname.split(".")[0]+"-auth-token"); }catch(e){} } },
   reset:email=>sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname}),
-  updatePassword:password=>sb.auth.updateUser({password})
+  updatePassword:password=>sb.auth.updateUser({password,data:{has_password:true}}),
+  /* people who only use Google have no password yet */
+  hasPassword(){ const u=(Auth.stored()||{}).user||{}, m=u.app_metadata||{}, all=m.providers||[m.provider]; return !!(u.user_metadata||{}).has_password||all.includes("email")||!all.some(Boolean); },
+  /* asks the server whether this is the current password, next to the real session: nothing on this phone changes */
+  async checkPassword(password){
+    const c=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:"zm-pwcheck"}});
+    const {error}=await c.auth.signInWithPassword({email:App.email,password}); if(!error) c.auth.signOut({scope:"local"}).catch(()=>{}); return error; }
 };
 
 /* ======================= storage.js ======================= */
@@ -3115,7 +3131,7 @@ function go(name,opts){
   if(["app","edit","interests","setup"].includes(name)&&isPaused(App.profile)) name="paused";      /* deactivated: only the "come back" screen */
   App.screen=name; opts=opts||{};
   if(name==="app") saveRoute({n:"app",tab:opts.tab||App.tab||"people"});
-  else if(name==="edit"||name==="changepw") saveRoute({n:name});
+  else if(name==="edit"||(name==="changepw"&&!opts.reset)) saveRoute({n:name});
   else if(name==="interests"&&!opts.setup) saveRoute({n:"interests"});
   else if(name==="login"||name==="banned"||name==="paused") saveRoute(null);
   return (ROUTES[name]||ROUTES.login)(opts);
@@ -3544,34 +3560,51 @@ ROUTES.offline = ({retry})=>{
 };
 
 /* ---------------------------- change password ---------------------------- */
-ROUTES.changepw = ()=>{
+ROUTES.changepw = ({reset}={})=>{
   $("#nav").classList.add("hide");
-  render(`<div class="page"><div class="scroll pad">
-    <div style="text-align:center;margin:10px 0 18px">
-      <div style="width:130px;margin:0 auto">${pandaSVG("m")}</div>
-      <h1 style="margin-top:10px">Change password</h1>
-      <p class="muted small" style="margin-top:8px">Pick a new password for your account.</p>
-    </div>
-    <div id="pwAlert"></div>
-    <div class="field"><label for="np">New password</label>
-      <input class="input" id="np" type="password" placeholder="At least 6 characters" autocomplete="new-password"></div>
-    <div class="field"><label for="np2">Repeat new password</label>
-      <input class="input" id="np2" type="password" autocomplete="new-password"></div>
-    <button class="btn" id="savePw" style="margin-top:8px">Save password</button>
-    <button class="btn ghost" id="cancelPw" style="margin-top:10px">Cancel</button>
-  </div></div>`);
-  const al=(k,m)=>{ $("#pwAlert").innerHTML=`<div class="alert ${k}">${k==="ok"?I.okc:I.alert}<span>${esc(m)}</span></div>`; };
-  $("#savePw").onclick=async()=>{
-    const a=$("#np").value, b=$("#np2").value;
+  const has=!reset&&Auth.hasPassword(), title=reset?"Create a new password":has?"Change password":"Add a password";
+  const field=(id,label,ac,ph="")=>`<div class="field"><label for="${id}">${label}</label><div class="pwrow"><input class="input" id="${id}" type="password" placeholder="${ph}" autocomplete="${ac}">
+      <button class="eye iconbtn" type="button" data-eye="${id}" aria-label="Show password">${I.eye}</button></div></div>`;
+  render(`<div class="page"><div class="topbar">${reset?'<span style="width:44px"></span>':`<button class="iconbtn" id="bk" aria-label="Back">${I.back}</button>`}<h2>${title}</h2><span style="width:44px"></span></div>
+    <form class="scroll pad cpw" id="pwForm" novalidate>
+      <p class="muted cpw-t">${reset?`For <b>${esc(App.email)}</b>`:has?"Enter your current password first, then the new one.":"You sign in with Google. With a password you can also log in with your email."}</p>
+      <div id="pwAlert" aria-live="polite"></div>
+      <input type="email" autocomplete="username" value="${esc(App.email||"")}" hidden>
+      ${has?field("op","Current password","current-password")+`<button type="button" class="linkbtn cpw-f" id="pwForgot">Forgot your password?</button>`:""}
+      ${field("np","New password","new-password","At least 6 characters")}
+      ${field("np2","Repeat new password","new-password")}
+      <button class="btn" id="savePw" type="submit">Save password</button>
+    </form></div>`);
+  const page=$("#pwForm"), here=()=>page.isConnected, al=(k,m)=>{ $("#pwAlert").innerHTML=m?`<div class="alert ${k}">${k==="ok"?I.okc:I.alert}<span>${esc(m)}</span></div>`:""; if(m) page.scrollTop=0; };
+  if(!reset) $("#bk").onclick=()=>go("app",{tab:"profile"});
+  $$("[data-eye]",page).forEach(b=>b.onclick=()=>{ const i=$("#"+b.dataset.eye), s=i.type==="password"; i.type=s?"text":"password"; b.innerHTML=s?I.eyeOff:I.eye; b.setAttribute("aria-label",s?"Hide password":"Show password"); });
+  page.onsubmit=async e=>{ e.preventDefault(); const bt=$("#savePw"); if(bt.disabled) return;
+    const o=has?$("#op").value:"", a=$("#np").value, b=$("#np2").value;
     if(App.preview){ al("info","Password changes are disabled in preview mode."); return; }
-    if(a.length<6){ al("err","Use at least 6 characters."); return; }
-    if(a!==b){ al("err","The two passwords don't match."); return; }
-    const {error}=await Auth.updatePassword(a);
-    if(error){ al("err",authError(error)); return; }
-    toast("Password updated"); go("app",{tab:"profile"});
+    if(has&&!o){ al("err","Enter your current password."); $("#op").focus(); return; }
+    if(a.length<6){ al("err","Use at least 6 characters."); $("#np").focus(); return; }
+    if(a!==b){ al("err","The two new passwords don't match."); $("#np2").focus(); return; }
+    if(has&&a===o){ al("err","That's already your password. Choose a new one."); $("#np").focus(); return; }
+    al(); bt.disabled=true; bt.textContent="Saving…";
+    let error=null, old=false; try{ if(has){ error=await Auth.checkPassword(o); old=!!error; } if(!error&&here()) error=(await Auth.updatePassword(a)).error; }catch(x){ error=x; }
+    if(!here()) return;
+    if(error){ bt.disabled=false; bt.textContent="Save password"; al("err",old&&/invalid login/i.test(error.message||"")?"That's not your current password.":authError(error)); return; }
+    toast(has||reset?"Password changed":"Password added"); if(reset) startSession(reset); else go("app",{tab:"profile"});
   };
-  $("#cancelPw").onclick=()=>go("app",{tab:"profile"});
+  if(has) $("#pwForgot").onclick=()=>forgotSheet(App.email);
 };
+/* sends the link that opens "Create a new password" */
+function forgotSheet(email){
+  const [n,d]=String(email).split("@"), show=(n||"").slice(0,2)+"•••@"+(d||"");
+  const b=modal("Forgot your password?",`<p class="muted small" id="fgT" style="line-height:1.6;margin-bottom:14px">We'll email a link to <b>${esc(show)}</b>. Open it to create a new password. You stay logged in here.</p>
+    <button class="btn" id="fgGo">Send the link</button><button class="btn ghost" id="fgNo" style="margin-top:10px">Not now</button>`);
+  const g=$("#fgGo",b), T=$("#fgT",b); $("#fgNo",b).onclick=closeModal;
+  const wait=()=>{ const left=Math.ceil((60e3-(Date.now()-(forgotSheet.at||0)))/1000); if(!g.isConnected) return; g.disabled=left>0; g.textContent=left>0?`Send again in ${left} s`:forgotSheet.at?"Send again":"Send the link"; if(left>0) setTimeout(wait,500); };
+  g.onclick=async()=>{ g.disabled=true; g.textContent="Sending…"; let error; try{ error=(await Auth.reset(email)).error; }catch(x){ error=x; }
+    if(!g.isConnected) return; if(error){ g.disabled=false; g.textContent="Try again"; T.textContent=authError(error); return; }
+    forgotSheet.at=Date.now(); T.innerHTML=`Link sent to <b>${esc(show)}</b>. It can take a minute, so check your spam folder too.`; $("#fgNo",b).textContent="Done"; wait(); };
+  wait();
+}
 
 /* ==========================================================================
    PROFILE SETUP — 4 steps
@@ -6726,8 +6759,8 @@ async function viewProfile(root){
         ${row("pwBtn",I.lock,"Change password")}
         ${row("installBtn",ICO_INSTALL,"Install app","","","hide")}
         <button class="pf-row" id="supBtn"><span class="pf-ico">${I.chat}</span><span class="tx"><b>Support<i class="sup-dot hide" id="supDot"></i></b></span><span id="supBadge">${SUP.badgeHTML()}</span>${chev}</button></div>
-      <div class="pf-sec"><button class="pf-row" id="outBtn"><span class="pf-ico">${I.out}</span><span class="tx"><b>Log out</b></span></button>
-        ${row("accBtn",ICO_MOON,"Deactivate or delete account")}</div>
+      <div class="pf-sec">${row("accBtn",ICO_MOON,"Deactivate or delete account")}
+        <button class="pf-row" id="outBtn"><span class="pf-ico">${I.out}</span><span class="tx"><b>Log out</b></span></button></div>
       <p class="tiny muted" style="text-align:center">Zooians Match ${APP_VERSION}</p>
     </div>`;
   const zb=$("#zpill"); if(zb) zb.onclick=()=>openPro(); if(pro) setTimeout(proShine,900);
@@ -7092,7 +7125,13 @@ async function boot(){
   /* without a connection the library keeps retrying for a long time, so don't wait for it longer than this */
   const gMsg=await Auth.googleFinish();
   if(gMsg) setTimeout(()=>toast(gMsg,4500),SPLASH_MS+300);
+  if(RESET_BACK&&RESET_BACK.token){
+    const n=await Promise.race([Auth.session(),sleep(15000)]);
+    if(n&&n.access_token===RESET_BACK.token){ setTimeout(done,Math.max(0,SPLASH_MS-performance.now())); App.email=n.user.email||""; go("changepw",{reset:n.user}); return; }
+    RESET_BACK.expired=true;
+  }
   const s=await Promise.race([Auth.session(),sleep(Auth.stored()?1200:6000)])||Auth.stored();
+  if(RESET_BACK&&RESET_BACK.expired) setTimeout(()=>toast("That password link has expired or was already used. Ask for a new one.",5200),SPLASH_MS+400);
   if(s && s.user){
     keepStorage();
     const saved=Profiles.remembered(codeOf(s.user));
