@@ -2165,7 +2165,7 @@ const PHOTO_MAX_JPEG  = 120 * 1024;  // older iPhones that can't write WebP send
 
 const SHOW_SAMPLE_PROFILES = false;  // fake demo people (they can't be liked in a real database)
 const SHOW_PREVIEW_BUTTON  = false;  // builder shortcut on the login screen
-const APP_VERSION = "1.1.36";
+const APP_VERSION = "1.1.37";
 const ALLOW_TEMP_MAIL = false;     // fallback only. The real switch lives in Supabase: select public.set_temp_mail(true/false);
 const MEMBERSHIP_URL = "https://jointhezoogc.vercel.app/";
 const SUPPORT_URL    = "https://wa.me/message/F2JDXVCG2XHBI1";
@@ -2826,16 +2826,22 @@ const Social = {
   /* ---- realtime: new likes for me / new matches ---- */
   watch(me,h){
     if(!sb||!isUuid(me)) return ()=>{};
-    let ch=null, dead=false;
+    let ch=null, dead=false, mine=null, lost=false;
+    /* likes can't be read by the person who got them (that would show who it was), so the server rings my own private line instead: "one more", nothing else */
+    rtAuth().then(async()=>{
+      const topic="me:"+me, old=sb.getChannels().find(c=>c.topic==="realtime:"+topic); if(old) await sb.removeChannel(old);
+      if(dead) return;
+      mine=sb.channel(topic,{config:{private:true}}).on("broadcast",{event:"like"},()=>{ if(!dead) h.onLike(); });
+      mine.subscribe(st=>{ if(dead) return; App.likeLive=st==="SUBSCRIBED"; if(!App.likeLive) lost=true; else if(lost){ lost=false; h.onLike(); } });      /* back after a gap: look what was missed */
+    }).catch(()=>{});
     detectSchema().then(()=>{
       if(dead) return;
       ch=sb.channel("social:"+me+":"+Math.random().toString(36).slice(2,8))
-        .on("postgres_changes",{event:"INSERT",schema:"public",table:TBL("likes"),filter:`${COL.likes.to}=eq.${me}`},()=>h.onLike&&h.onLike())
         .on("postgres_changes",{event:"INSERT",schema:"public",table:TBL("matches")},()=>h.onMatch&&h.onMatch())
         .on("postgres_changes",{event:"DELETE",schema:"public",table:TBL("matches")},()=>h.onGone&&h.onGone())
         .subscribe(st=>{ App.live=st==="SUBSCRIBED"; });
     });
-    return ()=>{ dead=true; App.live=false; if(ch) sb.removeChannel(ch); };
+    return ()=>{ dead=true; App.live=false; App.likeLive=false; if(ch) sb.removeChannel(ch); if(mine) sb.removeChannel(mine); };
   }
 };
 
@@ -3585,14 +3591,12 @@ ROUTES.paused = ()=>{
     <h1>Your account is deactivated</h1>
     <p class="muted">No one new can find you${u>=FOREVER?"":` until <b>${esc(fmtDay(new Date(u)))}</b>`}. Your profile, matches and chats are kept.</p>
     <button class="btn" id="pzOn">Reactivate account</button>
-    <button class="btn ghost" id="pzOut">Log out</button>
-    <button class="linkbtn" id="pzDel">Delete account</button></div></div>`);
+    <button class="btn ghost" id="pzOut">Log out</button></div></div>`);
   const t=setInterval(()=>{ if(App.screen!=="paused"||App.me!==me){ clearInterval(t); return; } if(!isPaused(App.profile)){ clearInterval(t); comeBack("Your account is active again"); } },15000);
   $("#pzOn").onclick=async e=>{ const b=e.currentTarget; b.disabled=true; b.textContent="Reactivating…";
     const ok=await Account.resume(); if(App.me!==me||App.screen!=="paused") return;
     if(ok) shiftScreen(false,()=>{ if(App.me===me&&App.screen==="paused") comeBack(); }); else { b.disabled=false; b.textContent="Reactivate account"; toast("Couldn't reactivate. Check your connection and try again.",3600); } };
   $("#pzOut").onclick=()=>logout("You've been logged out. Your account stays deactivated.");
-  $("#pzDel").onclick=deleteDialog;
 };
 ROUTES.offline = ({retry})=>{
   $("#nav").classList.add("hide");
@@ -7240,8 +7244,11 @@ function startRealtime(){
     }finally{ syncing=false; }
   }
 
-  const reLiked=async()=>{ const s=()=>waitingLikes().map(l=>l.from).join()+waitingCount(), was=s(); App.likedYou=await Social.likedBy(me); if(App.me!==me) return; paintBadges();
-    if(s()!==was&&App.tab==="liked"&&onList()) viewLiked($("#tabbody")); };
+  let asking=0;                                              /* many likes at once: one question running, one more after it */
+  const reLiked=async()=>{ if(asking){ asking=2; return; } asking=1;
+    try{ const s=()=>waitingLikes().map(l=>l.from).join()+waitingCount(), was=s(); App.likedYou=await Social.likedBy(me); if(App.me!==me) return; paintBadges();
+      if(s()!==was&&App.tab==="liked"&&onList()) viewLiked($("#tabbody"));
+    }finally{ const more=asking===2; asking=0; if(more&&App.me===me) reLiked(); } };
   App.watchers.push(Chat.watchInbox((m,edited)=>{
     if(edited){ const e=App.matches.find(x=>x.lastAt===m.at&&x.members.includes(m.from)&&x.members.includes(m.to)); if(e&&e.lastMsg!==m.text){ e.lastMsg=m.text; if(App.tab==="chats"&&onList()) viewChats.refresh(); } return; }
     if(m.to===me && parseNote(m.text) && !App.matches.some(x=>x.members.includes(m.from))){
@@ -7261,7 +7268,8 @@ function startRealtime(){
   /* safety net: also reconcile every 12 s (covers a dropped websocket) */
   let synced=Date.now();                                    /* live connection healthy: once a minute is enough */
   const t=setInterval(()=>{ if(document.hidden||(App.live&&Date.now()-synced<60000)) return; synced=Date.now(); syncMatches(); },12000);
-  const t2=setInterval(()=>{ if(document.hidden||!App.plan) return; const was=App.plan.likes_waiting; Plan.load().then(()=>{ if(App.plan&&App.plan.likes_waiting!==was) reLiked(); else paintBadges(); }); },60000);
+  let planAt=Date.now();                                    /* my line is down: look every 15 s, else once a minute is enough */
+  const t2=setInterval(()=>{ if(document.hidden||!App.plan||(App.likeLive&&Date.now()-planAt<60000)) return; planAt=Date.now(); const was=App.plan.likes_waiting; Plan.load().then(()=>{ if(App.plan&&App.plan.likes_waiting!==was) reLiked(); else paintBadges(); }); },15000);
   App.watchers.push(()=>{ clearInterval(t); clearInterval(t2); });
 }
 
