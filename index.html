@@ -1380,7 +1380,7 @@ svg.rx-love{color:#F0346F}
 .rq-com{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:0 4px}.rq-com small{font-size:12.5px;color:var(--ink-3)}
 .rq-com i{font-style:normal;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--accent-soft);color:var(--ink)}
 .rq-see{font-size:13.5px;font-weight:700;color:var(--accent);padding:0 4px 2px}
-.rq-foot{padding:10px 16px 2px;border-top:1px solid var(--line);background:var(--paper)}.rq-foot p{font-size:13px;color:var(--ink-3);line-height:1.45}.rq-foot .nt-sug{margin:8px 0 2px}
+.rq-foot{padding:10px 16px 2px;border-top:1px solid var(--line);background:var(--paper)}.rq-foot p{font-size:13px;color:var(--ink-3);line-height:1.45}
 .rq .composer{border-top:0;padding-bottom:6px}
 .rq-no{min-height:44px;border:0;background:var(--paper);color:var(--ink-3);font-size:14px;font-weight:600;padding-bottom:env(safe-area-inset-bottom,0px)}
 .hi-top{display:flex;gap:14px;align-items:center;margin-bottom:6px}.hi-top img{width:76px;height:98px;border-radius:16px;object-fit:cover;object-position:50% 22%;flex:none}
@@ -1802,8 +1802,6 @@ code.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var
 .dual input::-moz-range-thumb{pointer-events:auto}
 
 /* notes */
-.nt-sug{display:flex;gap:8px;overflow-x:auto;margin:10px 0 4px;scrollbar-width:none}
-.nt-sug button{flex:none;max-width:250px;text-align:left;padding:9px 12px;border-radius:12px;border:1px solid var(--line);font-size:13px;line-height:1.35;color:var(--ink-2)}
 .pn-b{background:var(--honey-soft)!important;border-color:transparent!important}
 .likerow .nq{display:block;margin-top:4px;color:var(--ink);font-size:13.5px}
 
@@ -2162,7 +2160,7 @@ const PHOTO_MAX_JPEG  = 120 * 1024;  // older iPhones that can't write WebP send
 
 const SHOW_SAMPLE_PROFILES = false;  // fake demo people (they can't be liked in a real database)
 const SHOW_PREVIEW_BUTTON  = false;  // builder shortcut on the login screen
-const APP_VERSION = "1.1.33";
+const APP_VERSION = "1.1.34";
 const ALLOW_TEMP_MAIL = false;     // fallback only. The real switch lives in Supabase: select public.set_temp_mail(true/false);
 const MEMBERSHIP_URL = "https://jointhezoogc.vercel.app/";
 const SUPPORT_URL    = "https://wa.me/message/F2JDXVCG2XHBI1";
@@ -4719,14 +4717,6 @@ function pendingNotes(){
     out.push(n); });
   return out;
 }
-/* a few openers taken from what this person wrote about themselves */
-function noteIdeas(p){
-  const a=[], mine=(App.profile||{}).interests||[], both=(p.interests||[]).filter(i=>mine.includes(i)).map(plain), first=(p.name||"").split(" ")[0];
-  if(both[0]) a.push(`We both like ${both[0]}. What got you into it?`);
-  const other=(p.interests||[]).filter(i=>!mine.includes(i)).map(plain)[0]; if(other) a.push(`Tell me about ${other}, where should I start?`);
-  a.push("Where was this photo taken?","This one made me smile"); if(p.work&&/student/i.test(p.work)) a.push("What are you studying?");
-  a.push(`Hi ${first}, how's your week going?`); return a.slice(0,5);
-}
 const noteHTML=(n,mine,name,at=0)=>`
   <div class="pn ${mine?"me":"them"}">
     ${n.ph?`<span class="pn-ph"><img src="${esc(n.ph)}" alt=""></span>`:""}
@@ -4748,11 +4738,10 @@ async function openNote(p,ph){
   const limit=()=>openPro("notes",`You've said hi to ${NOTE_FREE} people today, which is the free limit.`);
   const b=modal("",`
     <div class="hi-top"><img src="${esc(photo||artFor(p.code,p.name))}" alt=""><div><h2>Say hi to ${esc(first)}</h2><p>Your message shows on top of their chats, with this photo and your like.</p></div></div>
-    <div class="nt-sug" id="noteSug">${noteIdeas(p).map(s=>`<button type="button">${esc(s)}</button>`).join("")}</div>
-    <div class="hi-line"><textarea id="noteTxt" rows="1" maxlength="140" placeholder="Write a message"></textarea><button class="roundbtn" id="noteSend" aria-label="Send" disabled>${I.send}</button></div>
+    <div class="hi-line"><textarea id="noteTxt" rows="1" maxlength="140" placeholder="Say something about this photo" aria-label="Your message"></textarea><button class="roundbtn" id="noteSend" aria-label="Send" disabled>${I.send}</button></div>
     <p class="hi-left" id="noteLeft">${member?"":"&nbsp;"}</p>`);
   const ta=$("#noteTxt",b), btn=$("#noteSend",b), upd=()=>{ ta.style.height="auto"; ta.style.height=Math.min(ta.scrollHeight,110)+"px"; btn.disabled=!ta.value.trim(); };
-  ta.oninput=upd; $$("#noteSug button",b).forEach(x=>x.onclick=()=>{ ta.value=x.textContent; upd(); ta.focus(); });
+  ta.oninput=upd;
   if(!member) Notes.usedToday().then(n=>{ if(!b.isConnected) return; if(n>=NOTE_FREE){ limit(); return; } $("#noteLeft",b).textContent=`${NOTE_FREE-n} of ${NOTE_FREE} left today`; }).catch(()=>{});
   btn.onpointerdown=e=>e.preventDefault();
   btn.onclick=async()=>{
@@ -4783,8 +4772,7 @@ async function openRequest(p){
         <span class="rq-see">View profile</span></button>
       <div class="tmhead">${fmtHead(all[0].at)}</div>
       ${all.map(n=>`<div class="bub them old${n.ph?" notemsg":""}">${n.ph?noteHTML(n,false,p.name):esc(n.text)}</div>`).join("")}</div>
-    <div class="rq-foot"><p>Reply and you're matched with ${esc(first)}. They don't see that you read this.</p>
-      <div class="nt-sug">${["Hi, how are you?","Thank you! How's your day going?","Tell me more about you"].map(s=>`<button type="button">${s}</button>`).join("")}</div></div>
+    <div class="rq-foot"><p>Reply and you're matched with ${esc(first)}. They don't see that you read this.</p></div>
     <div class="composer"><textarea id="rqText" rows="1" maxlength="500" placeholder="Reply to ${esc(first)}"></textarea>
       <button class="roundbtn" id="rqSend" aria-label="Send">${I.send}</button></div>
     <button type="button" class="rq-no" id="rqNo">Not interested</button>`;
@@ -4794,7 +4782,6 @@ async function openRequest(p){
   $("#rqBack",sheet).onclick=leave;
   $("#rqProf",sheet).onclick=()=>openProfileSheet(p,{readonly:true});
   $("#rqMore",sheet).onclick=()=>personMenu(p,()=>sheet.remove());
-  $$(".nt-sug button",sheet).forEach(x=>x.onclick=()=>{ ta.value=x.textContent; grow(); ta.focus(); });
   ta.oninput=grow;
   $("#rqNo",sheet).onclick=async()=>{ App.passes.push({to:p.code,at:Date.now()}); leave(); toast(`${first} was removed. They aren't told.`); try{ await Social.pass(App.me,p.code); }catch(e){} };
   const send=async()=>{
