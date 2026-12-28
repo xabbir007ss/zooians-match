@@ -1982,7 +1982,7 @@ const PHOTO_MAX_JPEG  = 120 * 1024;  // older iPhones that can't write WebP send
 
 const SHOW_SAMPLE_PROFILES = false;  // fake demo people (they can't be liked in a real database)
 const SHOW_PREVIEW_BUTTON  = false;  // builder shortcut on the login screen
-const APP_VERSION = "1.1.21";
+const APP_VERSION = "1.1.22";
 const ALLOW_TEMP_MAIL = false;     // fallback only. The real switch lives in Supabase: select public.set_temp_mail(true/false);
 const MEMBERSHIP_URL = "https://jointhezoogc.vercel.app/";
 const SUPPORT_URL    = "https://wa.me/message/F2JDXVCG2XHBI1";
@@ -3154,12 +3154,12 @@ function openAccount(){
   $("#delBtn",s).onclick=deleteDialog;
   paint();
 }
-function deleteDialog(){
-  const b=modal("Delete your account?",`${App.email?`<p class="delwho">${esc(App.email)}</p>`:""}<p class="muted small" style="margin-bottom:14px;line-height:1.6">Your profile, photos, likes and matches are deleted right away and can't be brought back. The people you chatted with can still read your messages for 7 days, without your name and photo.${hasPro()?" Your remaining Pro time ends too.":""}</p>
+function deleteDialog(half){
+  const b=modal(half?"Cancel account creation?":"Delete your account?",`${App.email?`<p class="delwho">${esc(App.email)}</p>`:""}<p class="muted small" style="margin-bottom:14px;line-height:1.6">${half?"This account and everything you added so far are deleted right away. This can't be undone.":`Your profile, photos, likes and matches are deleted right away and can't be brought back. The people you chatted with can still read your messages for 7 days, without your name and photo.${hasPro()?" Your remaining Pro time ends too.":""}`}</p>
     <label class="small" for="delWord" style="display:block;margin-bottom:6px">Type <b>DELETE</b> to confirm</label>
     <input class="input" id="delWord" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="12">
-    <button class="btn danger" id="okDelAcc" style="margin-top:12px" disabled>Delete my account</button>
-    <button class="btn ghost" id="noDelAcc" style="margin-top:10px">Keep my account</button>`);
+    <button class="btn danger" id="okDelAcc" style="margin-top:12px" disabled>${half?"Cancel and delete":"Delete my account"}</button>
+    <button class="btn ghost" id="noDelAcc" style="margin-top:10px">${half?"Continue account creation":"Keep my account"}</button>`);
   $("#noDelAcc",b).onclick=closeModal;
   const sure=()=>$("#delWord",b).value.trim().toUpperCase()==="DELETE"; $("#delWord",b).oninput=()=>{ $("#okDelAcc",b).disabled=!sure(); };
   $("#okDelAcc",b).onclick=async()=>{ if(!sure()) return;
@@ -3168,7 +3168,7 @@ function deleteDialog(){
     if(!r.ok){ closeModal(); console.warn("[delete]",r.message); toast("Couldn't delete your account. Check your connection and try again.",4200); return; }
     closeModal(); $$("#frame .sheet").forEach(x=>x.remove());
     try{ Object.keys(localStorage).filter(k=>k.startsWith("zm:")&&k!=="zm:theme").forEach(k=>localStorage.removeItem(k)); }catch(e){}
-    await logout("Your account has been deleted. Goodbye.");
+    App.setupDraft=null; await logout(half?"Account creation cancelled. Nothing was kept.":"Your account has been deleted. Goodbye.");
   };
 }
 const isBannedProfile=p=>BAD_STATUS.includes(String((p&&p.status)||"active").toLowerCase());
@@ -3322,20 +3322,13 @@ ROUTES.setup = ({step=0})=>{
     <div style="padding:10px 20px calc(16px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--paper)">
       <button class="btn" id="nextBtn">${step===SETUP_STEPS-1?"Continue to interests":"Continue"}</button>
     </div></div>`);
-  /* leaving keeps the account and what is filled in. Deleting is only ever done in the delete dialog, by typing the word */
+  /* two ways on: carry on, or remove the half-made account. Removing always asks for the word DELETE first */
   const askLeave=()=>{
-    const b=modal("Finish later?",`<p class="muted small" style="margin-bottom:16px;line-height:1.6">Your account is kept. Log in again whenever you like and carry on from here.</p>
-      <button class="btn" id="contAcc">Keep going</button>
-      <button class="btn ghost" id="laterAcc" style="margin-top:10px">Log out and finish later</button>
-      <button class="linkbtn" id="dropAcc" style="display:block;margin:16px auto 0;color:var(--ink-3)">Delete this account</button>`,{dismissable:false});
+    const b=modal("Leave account setup?",`<p class="muted small" style="margin-bottom:16px;line-height:1.6">Your account isn't finished yet. You can continue where you left off, or cancel and remove this account.</p>
+      <button class="btn" id="contAcc">Continue account creation</button>
+      <button class="btn danger" id="cancelAcc" style="margin-top:10px">Cancel account creation</button>`,{dismissable:false});
     $("#contAcc",b).onclick=closeModal;
-    $("#dropAcc",b).onclick=()=>{ closeModal(); deleteDialog(); };
-    $("#laterAcc",b).onclick=async()=>{
-      const btn=$("#laterAcc",b); btn.disabled=true; btn.textContent="Saving…";
-      if(!App.preview&&d.photos&&d.photos.some(Boolean)) try{ await Promise.race([Profiles.save(d),sleep(6000)]); }catch(e){ console.warn("[setup]",e); }
-      closeModal(); App.setupDraft=null;
-      await logout("Your account is saved. Log in any time to finish it.");
-    };
+    $("#cancelAcc",b).onclick=()=>{ closeModal(); deleteDialog(true); };
   };
   /* a member whose profile is finished only came here to add something new: they can leave, and are never offered to remove the account */
   const member=()=>!!(d.done||(App.profile&&App.profile.done));
