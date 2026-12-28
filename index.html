@@ -77,7 +77,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:10
 body{
   margin:0; font-family:var(--ff-b); color:var(--ink);
   background:var(--cream);
-  -webkit-font-smoothing:antialiased; overscroll-behavior-y:none;
+  -webkit-font-smoothing:antialiased; overscroll-behavior:none;
 }
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;padding:0}
@@ -360,8 +360,11 @@ select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xml
 .pv-loc .mp{width:44px;height:44px;border-radius:14px;background:#fff;border:1px solid #ddd;display:grid;place-items:center;flex:none}
 .pv-loc .mp svg{width:26px;height:26px}
 .pv-loc b{display:block;font-size:16px}.pv-loc span{font-size:13.5px;color:var(--ink-3)}
-.ptr{position:absolute;top:8px;left:50%;margin-left:-19px;width:38px;height:38px;border-radius:50%;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.25);display:grid;place-items:center;z-index:70}
-.ptr .spin{width:20px;height:20px;border-width:3px}
+/* swipe from the left edge = back: this follows the finger */
+.zbk{position:fixed;left:0;top:0;width:40px;height:40px;margin:-20px 0 0 -44px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;z-index:400;pointer-events:none;box-shadow:var(--shadow-m);opacity:0;will-change:transform,opacity}
+.zbk svg{width:19px;height:19px;display:block}
+.zbk.go{background:var(--accent);color:#fff}
+.zbk.off{transition:transform .2s var(--ease),opacity .2s}
 .hc-card{width:100%;display:flex;gap:14px;align-items:center;text-align:left;margin-bottom:12px}
 .livechat{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:54px;margin:22px 0 28px;border:0;border-radius:var(--r-btn);background:var(--honey);color:#2A1C00;font-family:var(--ff-d);font-weight:800;font-size:16px;overflow:visible;animation:lcFloat 2.4s ease-in-out infinite}
 .livechat .lc-ico svg{width:21px;height:21px;display:block}
@@ -970,7 +973,7 @@ img[data-face]{object-fit:cover;object-position:50% 22%}
 #nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 0 8px;color:var(--ink-3);font-size:11px;font-weight:600;position:relative;transition:color .16s}
 #nav .navav{width:26px;height:26px;border-radius:50%;object-fit:cover;box-sizing:border-box;box-shadow:0 0 0 1px var(--line)}
 #nav button.on .navav{padding:1.5px;border:2px solid transparent;background:linear-gradient(var(--paper),var(--paper)) padding-box,linear-gradient(135deg,var(--pink),var(--accent)) border-box;box-shadow:none}
-html,body{overscroll-behavior-y:none}
+html,body{overscroll-behavior:none}
 #nav button svg{width:26px;height:26px;overflow:visible}
 #nav svg .b,#nav svg .s{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 #nav svg .d{fill:currentColor}
@@ -2159,7 +2162,7 @@ const PHOTO_MAX_JPEG  = 120 * 1024;  // older iPhones that can't write WebP send
 
 const SHOW_SAMPLE_PROFILES = false;  // fake demo people (they can't be liked in a real database)
 const SHOW_PREVIEW_BUTTON  = false;  // builder shortcut on the login screen
-const APP_VERSION = "1.1.32";
+const APP_VERSION = "1.1.33";
 const ALLOW_TEMP_MAIL = false;     // fallback only. The real switch lives in Supabase: select public.set_temp_mail(true/false);
 const MEMBERSHIP_URL = "https://jointhezoogc.vercel.app/";
 const SUPPORT_URL    = "https://wa.me/message/F2JDXVCG2XHBI1";
@@ -4110,7 +4113,6 @@ ROUTES.app = async ({tab,force})=>{
   } else if(Date.now()-(App._socialAt||0)>45000) quietSync();
   paintBadges();
   const tb=$("#tabbody"); tb.classList.remove("noscroll");
-  wirePullRefresh(tb);
   ({people:viewPeople,discover:viewDiscover,chats:viewChats,liked:viewLiked,profile:viewProfile}[App.tab]||viewPeople)(tb);
   Push.afterLogin();
 };
@@ -4204,25 +4206,6 @@ function openPro(focus,why){
   const g=$("#proGo",s); if(g) g.onclick=()=>window.open(MEMBERSHIP_URL,"_blank","noopener");
 }
 const openMemberGate=(what,focus)=>openPro(focus,what);
-function wirePullRefresh(tb){
-  let sy=0,pull=0,act=false,ind=null;
-  const clear=()=>{ if(ind){ ind.remove(); ind=null; } };
-  tb.addEventListener("touchstart",e=>{ if(tb.scrollTop<=0&&e.touches.length===1){ sy=e.touches[0].clientY; act=true; pull=0; } },{passive:true});
-  tb.addEventListener("touchmove",e=>{
-    if(!act) return;
-    if(tb.scrollTop>0){ act=false; clear(); return; }
-    pull=e.touches[0].clientY-sy;
-    if(pull<=8){ clear(); return; }
-    if(!ind){ ind=el("div","ptr"); ind.style.cssText="position:fixed;top:70px;left:50%;margin-left:-19px;z-index:90"; ind.innerHTML='<i class="spin"></i>'; document.body.appendChild(ind); }
-    ind.style.opacity=Math.min(1,pull/80); ind.style.transform=`translateY(${Math.min(pull*.4,50)}px) rotate(${pull*3}deg)`;
-  },{passive:true});
-  tb.addEventListener("touchcancel",()=>{ act=false; clear(); });
-  tb.addEventListener("touchend",async()=>{
-    if(!act) return; act=false;
-    if(pull>85){ clear(); fullReload(); }
-    else clear();
-  });
-}
 /* people who liked me, from the ones the server shows me today; waitingCount = everyone who still waits, also the ones not shown yet */
 const waitingLikes=()=>{ const bl=blockedSet(); return App.likedYou.filter(l=>!bl.has(l.from)&&!App.myLikes.some(m=>m.to===l.from)&&!App.matches.some(m=>m.members.includes(l.from))); };
 const waitingCount=()=>Math.max(waitingLikes().length,(App.liked&&App.liked.waiting)||0);
@@ -4233,6 +4216,7 @@ function paintBadges(){
   const set=(k,n)=>{ const b=$(`[data-b="${k}"]`); if(!b) return;
     b.classList.toggle("hide",!n); b.textContent=n>9?"9+":n; };
   set("liked",newLikes); set("chats",unread+pendingNotes().length);
+  [["#stM",App.matches.length],["#stL",newLikes],["#stN",pendingNotes().length]].forEach(([q,n])=>{ const b=$(q+" b"); if(b&&b.textContent!==String(n)) b.textContent=n; });
   SUP.paint();
 }
 const readMark=id=>{ try{return +localStorage.getItem("zm:read:"+id)||0}catch(e){return 0} };
@@ -4280,6 +4264,24 @@ async function moreProfiles(){
   A.from+=PPL_N; A.end=r.end; const have=new Set(A.list.map(p=>p.code)); r.list.forEach(p=>{ profileCache.set(p.code,p); if(!have.has(p.code)) A.list.push(p); });
   A.p=Promise.resolve(A.list); return true;
 }
+/* The app keeps itself up to date, nobody has to pull or reload. Likes, matches and messages arrive live; this adds the rest:
+   new people, my numbers and my Pro / verified state. Only while the app is open and in use, so it costs next to nothing. */
+const Fresh={ at:Date.now(), meAt:Date.now(), busy:false,
+  async run(force){
+    if(this.busy||!App.me||App.preview||document.hidden||navigator.onLine===false||App.screen!=="app"||(!force&&Date.now()-_lastTouch>600000)) return;
+    const me=App.me, tab=App.tab, ok=()=>App.me===me&&App.tab===tab&&quietScreen(); this.busy=true;
+    try{
+      if(force||Date.now()-this.meAt>300000){ this.meAt=Date.now(); const p=await Profiles.get(me).catch(()=>null), q=App.profile, k=["isMember","memberUntil","proOff","verified"];
+        if(p&&q&&ok()&&k.some(x=>(p[x]||0)!==(q[x]||0))){ k.forEach(x=>q[x]=p[x]); Plan.load(); if(tab==="profile"){ const s=$("#tabbody"), y=s.scrollTop; await go("app",{tab}); const n=$("#tabbody"); if(n) n.scrollTop=y; } } }
+      if((tab==="profile"||tab==="liked")&&Date.now()-(App._socialAt||0)>180000) await quietSync();
+      if((tab==="people"&&App.deck.length||tab==="discover")&&(force||Date.now()-this.at>240000)){ this.at=Date.now();
+        const ids=l=>l.map(p=>p.code).sort().join(), was=App._all?ids(App._all.list):"", now=ids(await allProfiles(true)); if(!ok()||was===now) return;
+        if(tab==="people") await buildDeck(true,true);
+        else if(Date.now()-_lastTouch>8000||force){ const s=$("#tabbody"), y=s.scrollTop; await viewDiscover(s); s.scrollTop=y; }
+        else this.at=0; }
+    }catch(e){ console.warn("[fresh]",e); }finally{ this.busy=false; }
+  } };
+setInterval(()=>Fresh.run(),30000);
 const profileCache=new Map();
 async function profileOf(code){
   if(profileCache.has(code)) return profileCache.get(code);
@@ -4432,7 +4434,7 @@ async function aiPending(){ try{ const {data,error}=await sb.from("ai_undo_pendi
 async function aiIds(){ try{ const {data,error}=await sb.rpc("zm_ai_deck"); if(error) return new Set(); App.aiIds=new Set((data||[]).map(r=>typeof r==="string"?r:(r.zm_ai_deck||r.id))); return App.aiIds; }catch(e){ return new Set(); } }   /* which cards are AI (server decides, no label shown) */
 const isAiCard=p=>!!p&&(p.isAi||(App.aiIds&&App.aiIds.has(p.code)));
 async function aiHidden(){ try{ const {data,error}=await sb.from("ai_exclusions").select("ai_id").eq("user_id",App.me); if(error) return new Set(); return new Set((data||[]).map(r=>r.ai_id)); }catch(e){ return new Set(); } }
-async function buildDeck(noDraw){
+async function buildDeck(noDraw,stay){
   const me=App.profile;
   const want = me.gender==="Female" ? "Male" : "Female";
   const seen=new Set([...App.myLikes.map(l=>l.to),...passedIds(),App.me]);
@@ -4480,6 +4482,8 @@ async function buildDeck(noDraw){
   if(pend.size){ const matched=new Set((App.matches||[]).flatMap(m=>m.members||[]));
     const pp=all.filter(p=>p&&(p.isAi||aiSet2.has(p.code))&&p.done&&p.gender===want&&pend.has(p.code)&&!matched.has(p.code)&&!blocked.has(p.code));
     deck=deck.filter(p=>!pend.has(p.code)); deck.unshift(...pp); }
+  if(stay&&App.deck.length){                                /* new people join behind the cards that are already on screen */
+    const top=App.deck.slice(0,3), no=new Set([...top.map(p=>p.code),...App.myLikes.map(l=>l.to),...passedIds()]); deck=[...top,...deck.filter(p=>!no.has(p.code))]; }
   App.deck=deck; App._deckAt=Date.now(); App._deckFor=me.code;
   if(!noDraw) drawDeck();
 }
@@ -4615,7 +4619,7 @@ function wireCard(card,p){
       card.style.transform=`translateX(${dx}px) rotate(${dx/26}deg)`;
       const lo=clamp(dx/110,0,1), no=clamp(-dx/110,0,1);
       like.style.opacity=lo; like.style.transform=`scale(${.5+lo*.55})`; nope.style.opacity=no; nope.style.transform=`scale(${.5+no*.55})`;
-    } else if(dy>0){ card.style.transform=`translateY(${Math.min(dy*.4,70)}px)`; } };
+    } };
   const release=e=>{
     if(!drag||(e&&e.pointerId!==pid)) return; drag=false;
     card.style.transition="transform .3s var(--ease), opacity .3s";
@@ -4629,7 +4633,7 @@ function wireCard(card,p){
         if(photos.length>1){ if(x<.33) showPhoto(photoIdx-1); else if(x>.67) showPhoto(photoIdx+1); }
       }
     }
-    else if(mode==="v"){ reset(); if(dy<-45) expandCard(p); else if(dy>75) refreshPeople(); }
+    else if(mode==="v"){ reset(); if(dy<-45) expandCard(p); }
     else if(Math.abs(dx)>70 || (Math.abs(vx)>.45 && Math.abs(dx)>28)) finishSwipe(card,p,dx>0?1:-1,false);
     else reset();
     dx=0; dy=0; mode=""; };
@@ -5139,20 +5143,6 @@ function collapseCard(){
   x.classList.remove("on"); setTimeout(()=>x.remove(),320);
   $$("#deck > .stamp").forEach(n=>n.remove());
 }
-/* pull down on the card = refresh */
-function fullReload(){
-  const ind=el("div","ptr"); ind.style.cssText="position:fixed;top:70px;left:50%;margin-left:-19px;z-index:200"; ind.innerHTML='<i class="spin"></i>'; document.body.appendChild(ind);
-  profileCache.clear(); App._all=null; App._deckAt=0;
-  Promise.resolve(go("app",{tab:App.tab,force:true})).catch(()=>{}).then(()=>setTimeout(()=>ind.remove(),250));
-}
-async function refreshPeople(){
-  const d=$("#deck"); if(!d||App.refreshing||App.expanded) return;
-  App.refreshing=true;
-  const sp=el("div","ptr"); sp.innerHTML='<i class="spin"></i>'; d.appendChild(sp);
-  try{ await loadSocial(); paintBadges(); await buildDeck(); }catch(e){ console.warn(e); }
-  sp.remove(); App.refreshing=false;
-}
-
 function openProfileSheet(p,opts={}){
   const sheet=el("div","sheet");
   sheet.innerHTML=`
@@ -7311,7 +7301,7 @@ function startGuard(){
     if(!App.me||App.preview) return;
     startGuard._check();
     /* back after a while: phones cut the live connection in the background, so reconnect it and refresh quietly */
-    if(away&&Date.now()-away>45000&&!$("#callui").classList.contains("on")){ startRealtime(); quietSync(); }
+    if(away&&Date.now()-away>45000&&!$("#callui").classList.contains("on")){ startRealtime(); quietSync(); if(Date.now()-Fresh.at>120000) Fresh.run(true); }
     away=0;
   });
 }
@@ -7324,17 +7314,28 @@ window.addEventListener("hashchange",()=>{
     if(m) openHelpCenter(m[1]);
   }
 });
-document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&($("#modalRoot").innerHTML.trim()||$("#frame .sheet")||App.expanded)) BackNav.step(); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!BackNav.watched()&&($("#modalRoot").innerHTML.trim()||$("#frame .sheet")||App.expanded)) BackNav.step(); });
 
 /* Phone Back button and the Android / iPhone back swipe: step back inside the app
    (close a popup, close a chat, go to the previous page or tab) instead of leaving it.
    A spare history entry catches the Back press. On the main People screen the first
    Back shows a hint and only a second Back within 2.5 s leaves the app. */
 const BackNav=(()=>{
-  let armed=0, rearm=null;
+  let armed=0, rearm=null, skip=false, cw=null;
+  const UA=navigator.userAgent, IOS=/iphone|ipad|ipod/i.test(UA)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1), HOME=!!navigator.standalone||matchMedia("(display-mode: standalone)").matches;
   const onGuard=()=>!!(history.state&&history.state.zmBack);
-  const guard=()=>{ if(onGuard()) return; try{ history.pushState({zmBack:1},"",location.href); }catch(e){} };
+  /* iPhone home-screen app: nothing to go back to means iOS has no white "previous page" to slide in */
+  const guard=()=>{ watch(); if(onGuard()||(IOS&&HOME)) return; try{ history.pushState({zmBack:1},"",location.href); }catch(e){} };
   const on=id=>{ const x=$(id); return !!(x&&x.classList.contains("on")); };
+  /* newer Android: Back is given to us directly, so the phone never slides in a picture of an old page */
+  function watch(){ if(cw||armed||!window.CloseWatcher||!/android/i.test(UA)) return;
+    try{ const c=cw=new window.CloseWatcher(); c.onclose=()=>{ if(cw===c) cw=null; if(tryStep()){ armed=0; watch(); return; }
+      if(onGuard()){ skip=true; history.back(); setTimeout(()=>{ skip=false; },600); } hint(); }; }catch(e){ cw=null; } }
+  const tryStep=()=>{ try{ return stepBack(); }catch(e){ console.warn("[back]",e); return true; } };
+  const hint=()=>{ clearTimeout(rearm); armed=Date.now(); toast("Press Back again to exit",2200); rearm=setTimeout(()=>{ armed=0; guard(); },2500); };   /* no second press: catch Back again */
+  /* is there anything to go back from? */
+  const canBack=()=>{ if($("#frame .shft")||on("#callui")) return false;
+    return on("#matchui")||!!$("#modalRoot").innerHTML.trim()||on("#admin")||!!$("#frame .swt.on")||!!$("#frame .sheet")||!!(App.expanded&&$("#deck .xprof"))||!!$("#screen #bk")||!!$("#screen #eBack")||(App.screen==="app"&&!!App.tab&&App.tab!=="people"); };
   function stepBack(){
     if($("#frame .shft")) return true;                                    /* a big moment is playing */
     if(on("#callui")) return true;                                       /* stay put during a call */
@@ -7352,18 +7353,56 @@ const BackNav=(()=>{
     return false;
   }
   window.addEventListener("popstate",()=>{
+    if(skip){ skip=false; return; }
     if(onGuard()) return;                                                /* forward/back onto our own entry: nothing to do */
-    let done=true; try{ done=stepBack(); }catch(e){ console.warn("[back]",e); }
-    clearTimeout(rearm);
+    const done=tryStep(); clearTimeout(rearm);
     if(done){ armed=0; guard(); return; }
     if(armed && Date.now()-armed<2500){ armed=0; history.back(); return; } /* second Back: really leave */
-    armed=Date.now(); toast("Press Back again to exit",2200);
-    rearm=setTimeout(()=>{ armed=0; guard(); },2500);                   /* no second press: catch Back again */
+    hint();
   });
+  /* Our own swipe from the left edge. The page answers at once; the browser's own version shows a white or old picture first,
+     so on iPhone it is switched off for touches that start on the edge (taps and scrolling there are passed on by hand). */
+  const EDGE=28, FAR=64; let g=null, tip=null, still=0;
+  const scroller=n=>{ for(;n&&n!==document.body&&n.nodeType===1;n=n.parentElement) if(n.scrollHeight>n.clientHeight+1&&/auto|scroll/.test(getComputedStyle(n).overflowY)) return n; return null; };
+  const scrolled=n=>{ for(;n&&n.nodeType===1;n=n.parentElement) if(n.scrollTop>0) return true; return false; };
+  const tipOff=()=>{ const x=tip; tip=null; if(x){ x.classList.add("off"); x.style.transform="translateX(0)"; x.style.opacity=0; setTimeout(()=>x.remove(),220); } };
+  let pull=null;
+  window.addEventListener("touchstart",e=>{
+    cancelAnimationFrame(still); g=null; pull=null; tipOff(); if(e.touches.length!==1) return;
+    const p=e.touches[0], n=e.target; if(n&&n.matches&&n.matches("input[type=range],select")) return;
+    pull={x:p.clientX,y:p.clientY,n,no:null};
+    if(p.clientX>EDGE) return;
+    const own=IOS&&history.length>1&&e.cancelable; if(own) e.preventDefault();
+    g={x:p.clientX,y:p.clientY,n,own,can:canBack(),dir:"",ly:p.clientY,lt:e.timeStamp,v:0,t:e.timeStamp,sc:own?scroller(n):null,dx:0};
+  },{capture:true,passive:!IOS});
+  window.addEventListener("touchmove",e=>{
+    const p=e.touches[0];
+    if(g){
+      const dx=p.clientX-g.x, dy=p.clientY-g.y; g.dx=dx;
+      if(!g.dir&&Math.hypot(dx,dy)>8) g.dir=dx>0&&dx>Math.abs(dy)?"x":"y";
+      if(g.dir==="x"&&g.can){ e.stopImmediatePropagation(); if(IOS&&e.cancelable) e.preventDefault();
+        if(!tip){ tip=el("div","zbk",I.back); document.body.appendChild(tip); }
+        const k=Math.min(1,Math.max(0,dx)/FAR); tip.style.top=g.y+"px"; tip.style.opacity=Math.min(1,k*1.4); tip.style.transform=`translateX(${k*56+Math.min(14,Math.max(0,dx-FAR)*.08)}px)`; tip.classList.toggle("go",dx>=FAR); }
+      else if(g.dir==="y"&&g.sc){ const d=g.ly-p.clientY, dt=Math.max(1,e.timeStamp-g.lt); g.sc.scrollTop+=d; g.v=d/dt; }
+      g.ly=p.clientY; g.lt=e.timeStamp; if(g.own) return;
+    }
+    /* pulling down where nothing can scroll further: iPhone would reload the page */
+    if(IOS&&pull&&e.touches.length===1){ if(pull.no===null){ const dx=p.clientX-pull.x, dy=p.clientY-pull.y; if(!dx&&!dy) return; pull.no=dy>0&&dy>=Math.abs(dx)&&!scrolled(pull.n); } if(pull.no&&e.cancelable) e.preventDefault(); }
+  },{capture:true,passive:!IOS});
+  window.addEventListener("touchend",e=>{
+    const q=g; g=null; pull=null; if(!q) return; tipOff();
+    if(q.dir==="x"){ if(q.can){ e.stopImmediatePropagation(); if(q.dx>=FAR||(q.dx>34&&q.dx/(e.timeStamp-q.t)>.5)) tryStep(); } return; }
+    if(!q.own) return;
+    if(!q.dir){ if(e.timeStamp-q.t<700&&q.n.isConnected){ const f=q.n.closest("input,textarea,[contenteditable=true]"); if(f) f.focus(); q.n.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,view:window,clientX:q.x,clientY:q.y})); } }
+    else if(q.sc&&e.timeStamp-q.lt<60){ let v=q.v, l=performance.now(); const run=n=>{ const dt=Math.min(40,n-l); l=n; q.sc.scrollTop+=v*dt; v*=Math.pow(.996,dt); if(Math.abs(v)>.03) still=requestAnimationFrame(run); }; still=requestAnimationFrame(run); }
+  },{capture:true});
+  window.addEventListener("touchcancel",()=>{ g=null; pull=null; tipOff(); },{capture:true});
+  /* a swipe from the edge must never like someone by accident */
+  window.addEventListener("pointerdown",e=>{ if(e.pointerType==="touch"&&e.clientX<=EDGE&&e.target.closest&&e.target.closest(".swipecard")) e.stopPropagation(); },{capture:true});
   /* Chrome ignores history entries added before the person touches the page, so (re)add ours on a touch too */
   ["pointerdown","keydown"].forEach(t=>window.addEventListener(t,()=>{ if(!armed) guard(); },{capture:true,passive:true}));
   guard();
-  return {guard,step:stepBack};
+  return {guard,step:stepBack,watched:()=>!!cw};
 })();
 
 /* ==========================================================================
