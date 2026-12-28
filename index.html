@@ -1673,6 +1673,71 @@ code.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var
 .zmk-l .now em{border-color:color-mix(in srgb,var(--accent) 22%,transparent);border-top-color:var(--accent);animation:lcTurn .8s linear infinite}
 .zmk-l .ok em{background:var(--accent);border-color:var(--accent)}
 .zmk-l .ok em svg{opacity:1;transform:none}
+.zmk.del .ph img,.zmk.ver .ph img{filter:none}
+.zmk.del .zmk-r{stroke-dashoffset:0}
+.zmk.del .zmk-ok{display:none}
+.zmk.del.fin .zmk-h{opacity:0}
+.zmk.ver .zmk-l{display:none}
+.swt{position:absolute;inset:0;z-index:80;display:flex;flex-direction:column;background:var(--cream);opacity:0;transition:opacity .3s ease;padding:calc(12px + env(safe-area-inset-top,0px)) 0 calc(14px + env(safe-area-inset-bottom,0px))}
+.swt.on{opacity:1}
+.swt-top{flex:none;display:flex;align-items:center;gap:14px;padding:0 10px 0 20px}
+.swt-bar{flex:1;display:flex;gap:6px}
+.swt-bar i{flex:1;height:4px;border-radius:4px;background:var(--line);position:relative;overflow:hidden}
+.swt-bar i::after{content:"";position:absolute;inset:0;border-radius:4px;background:linear-gradient(90deg,#7A3CF5,#E0489B);transform:scaleX(0);transform-origin:0 50%;transition:transform .5s var(--ease)}
+.swt-bar i.now::after{transform:scaleX(.35)}
+.swt-bar i.ok::after{transform:none}
+.swt-skip{border:0;background:none;color:var(--ink-3);font:inherit;font-size:15px;font-weight:600;padding:12px}
+.swt-say{flex:none;padding:12px 24px 0;text-align:center;min-height:92px;transition:opacity .2s ease,transform .3s var(--ease)}
+.swt-say.sw{opacity:0;transform:translateY(5px)}
+.swt-say h2{font-size:23px;line-height:1.25}
+.swt-say p{margin:6px auto 0;max-width:320px;font-size:15px;line-height:1.45;color:var(--ink-3)}
+.swt-say.nudge p{color:var(--accent);animation:swtNudge .4s ease}
+@keyframes swtNudge{25%{transform:translateX(-6px)}60%{transform:translateX(5px)}}
+.swt-stage{position:relative;flex:1;min-height:0;margin:14px auto 0;width:min(74%,330px)}
+.swt-card{position:absolute;inset:0;border-radius:var(--r-card);overflow:hidden;background:var(--ink);box-shadow:var(--shadow-m);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;animation:swtIn .42s var(--ease)}
+@keyframes swtIn{from{opacity:0;transform:translateY(16px) scale(.96)}}
+.swt-card .photo{position:absolute;inset:0;background-size:cover;background-position:50% 20%}
+.swt-card .shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(10,6,30,.82) 0%,rgba(10,6,30,.12) 40%,transparent 60%)}
+.swt-tag{position:absolute;left:12px;top:12px;padding:6px 11px;border-radius:99px;background:rgba(20,16,40,.6);color:#fff;font-size:12px;font-weight:600;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.swt-nm{position:absolute;left:18px;right:18px;bottom:20px;color:#fff;font-family:var(--ff-d);font-size:25px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.swt-nm i{font-style:normal;font-weight:500;font-size:20px;opacity:.9}
+.swt-more{position:absolute;left:-1px;right:-1px;bottom:-1px;padding:20px 18px 22px;border-radius:22px 22px 0 0;background:var(--paper);color:var(--ink);transform:translateY(102%);transition:transform .52s var(--ease)}
+.swt-card.open .swt-more{transform:none}
+.swt-card .swt-nm{transition:opacity .2s}
+.swt-card.open .swt-nm{opacity:0}
+.swt-more b{font-family:var(--ff-d);font-size:18px}
+.swt-more p{margin:6px 0 12px;font-size:14.5px;line-height:1.5;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.swt-more div{display:flex;flex-wrap:wrap;gap:6px}
+.swt-more span{padding:6px 12px;border-radius:99px;background:color-mix(in srgb,var(--ink) 7%,transparent);font-size:13.5px}
+.swt-dot{position:absolute;left:50%;top:74%;width:50px;height:50px;margin:-25px;border-radius:50%;pointer-events:none;opacity:0;background:rgba(255,255,255,.34);border:2px solid rgba(255,255,255,.95);box-shadow:0 6px 22px rgba(10,6,30,.35)}
+.swt-dot.up{top:80%}
+.demo .swt-dot.right{animation:swtR 2.6s cubic-bezier(.45,0,.2,1) infinite}
+.demo .swt-dot.left{animation:swtL 2.6s cubic-bezier(.45,0,.2,1) infinite}
+.demo .swt-dot.up{animation:swtU 2.6s cubic-bezier(.45,0,.2,1) infinite}
+.demo .swt-card.right{animation:swtCR 2.6s cubic-bezier(.45,0,.2,1) infinite}
+.demo .swt-card.left{animation:swtCL 2.6s cubic-bezier(.45,0,.2,1) infinite}
+.demo .swt-card.up{animation:swtCU 2.6s cubic-bezier(.45,0,.2,1) infinite}
+.demo .right .stamp.like,.demo .left .stamp.nope{animation:swtS 2.6s cubic-bezier(.45,0,.2,1) infinite}
+@keyframes swtR{0%{opacity:0;transform:translateX(-46px) scale(1.35)}14%{opacity:1;transform:translateX(-46px)}56%,66%{opacity:1;transform:translateX(62px)}78%,100%{opacity:0;transform:translateX(62px) scale(1.2)}}
+@keyframes swtL{0%{opacity:0;transform:translateX(46px) scale(1.35)}14%{opacity:1;transform:translateX(46px)}56%,66%{opacity:1;transform:translateX(-62px)}78%,100%{opacity:0;transform:translateX(-62px) scale(1.2)}}
+@keyframes swtU{0%{opacity:0;transform:translateY(24px) scale(1.35)}14%{opacity:1;transform:translateY(24px)}56%,66%{opacity:1;transform:translateY(-92px)}78%,100%{opacity:0;transform:translateY(-92px) scale(1.2)}}
+@keyframes swtCR{0%,14%{transform:none}56%,66%{transform:translateX(44px) rotate(4deg)}84%,100%{transform:none}}
+@keyframes swtCL{0%,14%{transform:none}56%,66%{transform:translateX(-44px) rotate(-4deg)}84%,100%{transform:none}}
+@keyframes swtCU{0%,14%{transform:none}56%,66%{transform:translateY(-20px)}84%,100%{transform:none}}
+@keyframes swtS{0%,24%{opacity:0;transform:scale(.5)}56%,66%{opacity:1;transform:scale(.95)}80%,100%{opacity:0;transform:scale(.6)}}
+.swt-foot{flex:none;padding:0 24px;min-height:112px;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.swt-foot .deckact{gap:22px;padding:12px 0 4px}
+.swt-foot p{font-size:13.5px;color:var(--ink-3)}
+.swt-foot .off{opacity:.32;box-shadow:none}
+.swt-l{list-style:none;margin:0;padding:0;display:grid;gap:22px;align-content:center;height:100%}
+.swt-l li{display:flex;align-items:center;gap:16px;animation:swtIn .5s var(--ease) backwards}
+.swt-l li:nth-child(2){animation-delay:.09s}.swt-l li:nth-child(3){animation-delay:.18s}
+.swt-l .act{flex:none}.swt-l .act:hover{transform:none}
+.swt-l .act.note{background:var(--honey);color:#2A1C00;border-color:transparent}
+.swt-l b{font-size:16.5px}.swt-l p{margin-top:2px;font-size:14.5px;line-height:1.4;color:var(--ink-3)}
+.swt.end .swt-stage{width:min(84%,340px)}
+@media (max-height:620px){.swt-say{min-height:80px;padding-top:4px}.swt-say h2{font-size:21px}.swt-foot{min-height:100px}}
+@media (prefers-reduced-motion:reduce){.swt *{animation:none!important}.swt-dot{opacity:.9}}
 @media (prefers-reduced-motion:reduce){.zpass .tone,.zpa .zpon>path,.shft *,.zpbox .zsw>i::after{transition-duration:.01s!important;transition-delay:0s!important}.zpass.busy .zpa,.zpass.lit .sheen{animation:none}}
 .delwho{margin-bottom:8px;font-weight:600;overflow-wrap:anywhere}
 .zsw{display:flex;align-items:center;gap:14px;width:100%;margin-top:22px;padding:14px 16px;border-radius:18px;background:var(--paper);border:1px solid var(--line);text-align:left}
@@ -2052,7 +2117,7 @@ const PHOTO_MAX_JPEG  = 120 * 1024;  // older iPhones that can't write WebP send
 
 const SHOW_SAMPLE_PROFILES = false;  // fake demo people (they can't be liked in a real database)
 const SHOW_PREVIEW_BUTTON  = false;  // builder shortcut on the login screen
-const APP_VERSION = "1.1.26";
+const APP_VERSION = "1.1.27";
 const ALLOW_TEMP_MAIL = false;     // fallback only. The real switch lives in Supabase: select public.set_temp_mail(true/false);
 const MEMBERSHIP_URL = "https://jointhezoogc.vercel.app/";
 const SUPPORT_URL    = "https://wa.me/message/F2JDXVCG2XHBI1";
@@ -3233,12 +3298,9 @@ function deleteDialog(){
   $("#noDelAcc",b).onclick=closeModal;
   const sure=()=>$("#delWord",b).value.trim().toUpperCase()==="DELETE"; $("#delWord",b).oninput=()=>{ $("#okDelAcc",b).disabled=!sure(); };
   $("#okDelAcc",b).onclick=async()=>{ if(!sure()) return;
-    const btn=$("#okDelAcc",b); btn.disabled=true; btn.textContent="Deleting…";
-    const r=await Account.deleteMine();
-    if(!r.ok){ closeModal(); console.warn("[delete]",r.message); toast("Couldn't delete your account. Check your connection and try again.",4200); return; }
-    closeModal(); $$("#frame .sheet").forEach(x=>x.remove());
-    try{ Object.keys(localStorage).filter(k=>k.startsWith("zm:")&&k!=="zm:theme").forEach(k=>localStorage.removeItem(k)); }catch(e){}
-    await logout("Your account has been deleted. Goodbye.");
+    const btn=$("#okDelAcc",b); btn.disabled=true;
+    closeModal(); const r=await leavingScreen(App.profile);
+    if(!r.ok){ console.warn("[delete]",r.message); toast("Couldn't delete your account. Check your connection and try again.",4200); }
   };
 }
 const isBannedProfile=p=>BAD_STATUS.includes(String((p&&p.status)||"active").toLowerCase());
@@ -3258,7 +3320,7 @@ async function startSession(user){
   else { go("app",{tab:"people"}); }
 }
 
-async function logout(msg){ SUP.unread=false; SUP.open=false; SUP.active=false; try{ PGLoc.stop(); LSset("zm:pgopen",""); localStorage.removeItem("zm:lastpos"); localStorage.removeItem("zm:place"); }catch(e){}
+async function logout(msg){ $$("#frame .swt").forEach(x=>x.remove()); SUP.unread=false; SUP.open=false; SUP.active=false; try{ PGLoc.stop(); LSset("zm:pgopen",""); localStorage.removeItem("zm:lastpos"); localStorage.removeItem("zm:place"); }catch(e){}
   const wasPreview=App.preview, code=App.me;
   App.watchers.forEach(u=>{try{u()}catch(e){}}); App.watchers=[];
   clearInterval(startGuard._t);
@@ -3293,31 +3355,119 @@ async function shiftScreen(off,then){
   const w=$(".tw",o); w.classList.add("sw"); await sleep(260); w.innerHTML=off?`<h2>You're hidden now</h2><p>Everything is kept for you</p>`:`<h2>Welcome back${first?", "+first:""}</h2><p>People can see you again</p>`; w.classList.remove("sw"); buzz(10);
   try{ then(); }catch(e){ console.warn("[shift]",e); } await sleep(900); o.classList.add("bye"); setTimeout(()=>o.remove(),420);
 }
-/* the first time a profile is finished. Every line gets its tick when that part is really done: saved, interests in, first people loaded */
-function makingScreen(p){
-  const o=el("div","shft zmk"), first=esc((p.name||"").split(" ")[0]), t0=performance.now(), at=ms=>sleep(Math.max(0,ms-(performance.now()-t0)));
+/* the big moments of an account (made, verified, deleted) all play on this one stage: photo, ring, the steps, then the result.
+   A line only gets its tick when that part is really done. */
+function stageScreen(p,title,sub,lines,cls=""){
+  const o=el("div","shft zmk "+cls), t0=performance.now(), at=ms=>sleep(Math.max(0,ms-(performance.now()-t0)));
   o.setAttribute("role","status");
   o.innerHTML=`<div class="ph"><i class="zmk-h"></i><svg viewBox="0 0 132 132" aria-hidden="true"><defs><linearGradient id="mkG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7A3CF5"/><stop offset="1" stop-color="#E0489B"/></linearGradient></defs><circle class="tr" cx="66" cy="66" r="63.500"/><circle class="zmk-r" cx="66" cy="66" r="63.500" pathLength="100"/></svg><img src="${esc((p.photos&&p.photos[0])||artFor(p.code,p.name))}" alt=""><b class="zmk-ok">${I.check}</b></div>
-    <div class="tw"><h2>Creating your profile</h2><p>This takes a few seconds</p></div>
-    <ul class="zmk-l">${["Saving your photos and details","Adding your interests","Finding people for you"].map(x=>`<li><em>${I.check}</em>${x}</li>`).join("")}</ul>`;
+    <div class="tw"><h2>${title}</h2><p>${sub}</p></div>
+    <ul class="zmk-l">${lines.map(x=>`<li><em>${I.check}</em>${x}</li>`).join("")}</ul>`;
   $("#frame").appendChild(o); void o.offsetWidth; o.classList.add("on");
-  const li=$$("li",o), img=$(".ph img",o), ring=n=>{ $(".zmk-r",o).style.strokeDashoffset=100-n; }, now=i=>{ li.forEach((x,k)=>{ x.classList.toggle("ok",k<i); x.classList.toggle("now",k===i); }); };
-  const gone=()=>{ o.classList.add("bye"); setTimeout(()=>o.remove(),420); };
+  const li=$$("li",o), img=$(".ph img",o);
+  return { o, at,
+    ring(n){ $(".zmk-r",o).style.strokeDashoffset=100-n; }, look(f){ img.style.filter=f; },
+    now(i){ li.forEach((x,k)=>{ x.classList.toggle("ok",k<i); x.classList.toggle("now",k===i); }); },
+    async result(h,s,ms=1500){ const w=$(".tw",o); w.classList.add("sw"); $(".zmk-l",o).classList.add("sw"); await sleep(280);
+      w.innerHTML=`<h2>${h}</h2><p>${s}</p>`; w.classList.remove("sw"); o.classList.add("fin"); buzz(12); await sleep(ms); },
+    gone(){ o.classList.add("bye"); setTimeout(()=>o.remove(),420); } };
+}
+const firstName=p=>esc(((p&&p.name)||"").split(" ")[0]);
+/* the first time a profile is finished: saved, interests in, first people loaded, then the swipe lesson */
+function makingScreen(p){
+  const s=stageScreen(p,"Creating your profile","This takes a few seconds",["Saving your photos and details","Adding your interests","Finding people for you"]), me=App.me, n=firstName(p);
   return {
-    shown:sleep(420).then(()=>{ now(0); ring(34); img.style.filter="blur(5px) saturate(.7)"; }),
-    stop:gone,
-    async saved(){ await at(1700); now(1); ring(66); img.style.filter="blur(2px) saturate(.9)"; await at(2800); now(2); ring(88); },
-    async finish(){ const s=performance.now(); while(performance.now()-s<4000&&!$("#deck .swipecard")&&!$("#deck .empty")) await sleep(80);
-      await at(4000); now(3); ring(100); img.style.filter="none"; await sleep(620);
-      const w=$(".tw",o); w.classList.add("sw"); $(".zmk-l",o).classList.add("sw"); await sleep(280);
-      w.innerHTML=`<h2>Welcome${first?", "+first:""}</h2><p>Your profile is ready</p>`; w.classList.remove("sw"); o.classList.add("fin"); buzz(12);
-      await sleep(1500); gone(); } };
+    shown:sleep(420).then(()=>{ s.now(0); s.ring(34); s.look("blur(5px) saturate(.7)"); }),
+    stop:s.gone,
+    async saved(){ LSset(GUIDE_KEY(me),"1"); await s.at(1700); s.now(1); s.ring(66); s.look("blur(2px) saturate(.9)"); await s.at(2800); s.now(2); s.ring(88); },
+    async finish(){ const t=performance.now(); while(performance.now()-t<4000&&!$("#deck .swipecard")&&!$("#deck .empty")) await sleep(80);
+      await s.at(4000); s.now(3); s.ring(100); s.look("none"); await sleep(620);
+      await s.result(`Welcome${n?", "+n:""}`,"Your profile is ready"); if(App.me===me) openSwipeGuide(); s.gone(); } };
+}
+/* deleting for good: the server is asked at once, the screen only says what has really happened */
+async function leavingScreen(p){
+  const s=stageScreen(p,"Deleting your account","Please keep the app open",["Removing your profile and photos","Removing your likes, matches and chats","Signing you out"],"del"), n=firstName(p), me=App.me;
+  const job=Account.deleteMine().catch(e=>({ok:false,message:String(e&&e.message||e)}));
+  await sleep(420); s.now(0); s.ring(66); s.look("grayscale(.6) opacity(.8)");
+  const r=await job; if(!r.ok){ s.gone(); return r; }
+  await s.at(1800); s.now(1); s.ring(33); s.look("grayscale(1) opacity(.6) blur(2px)"); await s.at(2900); s.now(2); s.ring(8);
+  if(App.me!==me){ s.gone(); return r; }
+  $$("#frame .sheet").forEach(x=>x.remove());
+  try{ Object.keys(localStorage).filter(k=>k.startsWith("zm:")&&k!=="zm:theme").forEach(k=>localStorage.removeItem(k)); }catch(e){}
+  await logout("Your account has been deleted. Goodbye.");
+  await s.at(3900); s.now(3); s.ring(0); s.look("grayscale(1) opacity(.25) blur(7px)"); await sleep(520);
+  await s.result("Your account is deleted",`Take care${n?", "+n:""}`,1700); s.gone(); return r;
+}
+/* the selfie matched. Only on a quiet screen: never over a chat, a call or an open page */
+async function verifiedScreen(p){
+  const s=stageScreen(p,"Photo verification","Your selfie matches your photos",[],"ver");
+  await sleep(420); s.ring(100); s.look("none"); await sleep(1150);
+  await s.result("You're verified","Your card now shows Photo verified",1700); s.gone();
+}
+const quietScreen=()=>App.screen==="app"&&!$("#modalRoot").innerHTML.trim()&&!$("#frame .sheet")&&!$("#frame .shft")&&!$("#frame .swt")&&!$("#matchui.on")&&!$("#callui.on")&&document.visibilityState==="visible";
+
+/* ---- How swiping works: the new member does each move once, on their own card. Nothing here is sent or counted. ---- */
+const GUIDE_KEY=me=>"zm:swipeguide:"+me;
+const GUIDE=[
+  {k:"right",h:"Like someone? Swipe right",p:"If they like you too, it's a match.",no:"The other way. Swipe right to like."},
+  {k:"left",h:"Not for you? Swipe left",p:"You go to the next person. They aren't told.",no:"The other way. Swipe left to pass."},
+  {k:"up",h:"Want to know more? Swipe up",p:"The full profile opens, with every photo and their story.",no:"Swipe up, from the bottom of the card."}];
+function openSwipeGuide(){
+  if(!App.profile||$("#frame .swt")) return;
+  const p=App.profile, key=GUIDE_KEY(App.me), o=el("div","swt"), quiet=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  o.setAttribute("role","dialog"); o.setAttribute("aria-label","How swiping works");
+  o.innerHTML=`<div class="swt-top"><div class="swt-bar">${GUIDE.map(()=>"<i></i>").join("")}</div><button class="swt-skip">Skip</button></div>
+    <div class="swt-say" aria-live="polite"><h2></h2><p></p></div>
+    <div class="swt-stage"></div>
+    <div class="swt-foot"></div>`;
+  $("#frame").appendChild(o); void o.offsetWidth; o.classList.add("on");
+  const say=$(".swt-say",o), stage=$(".swt-stage",o), foot=$(".swt-foot",o); let step=0, busy=false, idle=0;
+  const done=()=>{ clearTimeout(idle); try{ localStorage.removeItem(key); }catch(e){} o.classList.remove("on"); setTimeout(()=>o.remove(),320); };
+  $(".swt-skip",o).onclick=done;
+  const talk=async(h,s)=>{ say.classList.add("sw"); await sleep(200); say.classList.remove("nudge"); $("h2",say).textContent=h; $("p",say).textContent=s; say.classList.remove("sw"); };
+  const bars=()=>$$(".swt-bar i",o).forEach((x,i)=>{ x.classList.toggle("ok",i<step); x.classList.toggle("now",i===step); });
+  const chips=(p.interests||[]).slice(0,4).map(x=>`<span>${esc(plain(x))}</span>`).join("");
+  const show=()=>{ const g=GUIDE[step]; bars(); talk(g.h,g.p);
+    stage.innerHTML=`<article class="swt-card ${g.k}"><div class="photo" style="background-image:url('${esc((p.photos&&p.photos[0])||artFor(p.code,p.name))}')"></div><div class="shade"></div>
+      <span class="swt-tag">Practice card</span><div class="stamp like">${ICO_CHECK}</div><div class="stamp nope">${ICO_CROSS}</div>
+      <div class="swt-nm">${esc(p.name)} <i>${p.age||""}</i></div>
+      <div class="swt-more"><b>About ${firstName(p)}</b><p>${esc(p.bio||"Your story shows here.")}</p>${chips?`<div>${chips}</div>`:""}</div></article><i class="swt-dot ${g.k}" aria-hidden="true"></i>`;
+    foot.innerHTML=step<2?`<div class="deckact"><button class="act nope ${step===1?"lit":"off"}" aria-label="Pass">${I.x}</button><button class="act like big ${step===0?"lit":"off"}" aria-label="Like">${I.heart}</button></div><p>or tap the ${step?"cross":"heart"}</p>`
+      :`<button class="btn ghost swt-open">Open full profile</button>`;
+    const on=$(".lit,.swt-open",foot); on.onclick=()=>move(g.k);
+    const off=$(".off",foot); if(off) off.onclick=()=>wrong();
+    wire($(".swt-card",stage)); busy=false; demo(500); };
+  const demo=ms=>{ clearTimeout(idle); idle=setTimeout(()=>{ if(!busy) stage.classList.add("demo"); },ms); };
+  const wrong=()=>{ if(busy) return; const s=$("p",say); s.textContent=GUIDE[step].no; say.classList.remove("nudge"); void say.offsetWidth; say.classList.add("nudge"); demo(600); };
+  /* the right move: the card does exactly what a real one does */
+  const move=async k=>{ if(busy) return; busy=true; clearTimeout(idle); stage.classList.remove("demo"); const c=$(".swt-card",stage); buzz(12);
+    c.style.transition="transform .42s var(--ease),opacity .42s";
+    if(k==="up"){ c.style.transform=""; c.classList.add("open"); step=3; bars(); talk("That's the full profile","Scroll through it, then decide."); foot.innerHTML=`<button class="btn swt-next">Continue</button>`; $(".swt-next",foot).onclick=last; return; }
+    const d=k==="right"?1:-1, st=$(d>0?".stamp.like":".stamp.nope",c); st.style.transition="opacity .18s,transform .3s var(--ease)"; st.style.opacity=1; st.style.transform="scale(1.05)"; await sleep(quiet?120:260);
+    c.style.transform=`translate(${d*Math.min(innerWidth,700)}px,-30px) rotate(${d*20}deg)`; c.style.opacity=0; await sleep(380); if(!o.isConnected) return;
+    step++; show(); };
+  const last=()=>{ o.classList.add("end"); talk(`You're all set${p.name?", "+(p.name.split(" ")[0]):""}`,"Three more buttons you'll see:");
+    stage.innerHTML=`<ul class="swt-l"><li><span class="act star">${I.star}</span><div><b>Super like</b><p>Shows you really want to meet them.</p></div></li>
+      <li><span class="act undo">${I.undo}</span><div><b>Undo</b><p>Brings the last person back.</p></div></li>
+      <li><span class="act note">${ICO_NOTE}</span><div><b>Say hi</b><p>Write about one of their photos.</p></div></li></ul>`;
+    foot.innerHTML=`<button class="btn swt-go">Start meeting people</button>`; $(".swt-go",foot).onclick=done; $(".swt-skip",o).style.visibility="hidden"; };
+  const wire=c=>{ let sx=0,sy=0,dx=0,dy=0,id=null; const like=$(".stamp.like",c), nope=$(".stamp.nope",c);
+    c.onpointerdown=e=>{ if(busy||(e.pointerType==="mouse"&&e.button!==0)) return; id=e.pointerId; sx=e.clientX; sy=e.clientY; dx=dy=0; clearTimeout(idle); stage.classList.remove("demo"); c.style.transition="none"; try{ c.setPointerCapture(id); }catch(_){} };
+    c.onpointermove=e=>{ if(id===null||e.pointerId!==id) return; dx=e.clientX-sx; dy=e.clientY-sy;
+      if(step===2){ c.style.transform=`translateY(${clamp(dy*.35,-60,30)}px)`; return; }
+      c.style.transform=`translateX(${dx}px) rotate(${dx/26}deg)`; const l=clamp(dx/110,0,1), n=clamp(-dx/110,0,1);
+      like.style.opacity=l; like.style.transform=`scale(${.5+l*.55})`; nope.style.opacity=n; nope.style.transform=`scale(${.5+n*.55})`; };
+    c.onpointerup=c.onpointercancel=e=>{ if(id===null||e.pointerId!==id) return; id=null; const k=Math.abs(dx)>Math.abs(dy)*1.25?(dx>70?"right":dx<-70?"left":""):dy<-45?"up":"";
+      if(e.type==="pointerup"&&k===GUIDE[step].k){ move(k); return; }
+      c.style.transition="transform .3s var(--ease)"; c.style.transform=""; [like,nope].forEach(x=>{ x.style.opacity=0; x.style.transform=""; }); if(k) wrong(); else demo(900); };
+    c.ondragstart=e=>e.preventDefault(); c.addEventListener("wheel",e=>{ if(step===2&&e.deltaY>25) move("up"); },{passive:true}); };
+  show();
 }
 /* stop everything that runs for an active member and show the "come back" screen */
 function pauseHere(until){
   clearInterval(startGuard._t); App.watchers.forEach(u=>{try{u()}catch(e){}}); App.watchers=[];
   try{ PGLoc.stop(); LSset("zm:pgopen",""); }catch(e){}
-  closeModal(); $$("#frame .sheet").forEach(x=>x.remove()); $("#matchui").classList.remove("on"); App.openChatPid=null;
+  closeModal(); $$("#frame .sheet,#frame .swt").forEach(x=>x.remove()); $("#matchui").classList.remove("on"); App.openChatPid=null;
   App.profile.pausedUntil=until; Profiles.remember(App.profile);
   go("paused");
 }
@@ -4049,6 +4199,7 @@ async function viewPeople(root){
       <button class="act star" id="aStar" aria-label="Super like">${I.star}</button>
     </div>`;
   root.style.paddingBottom="8px"; root.classList.add("noscroll");
+  if(LSget(GUIDE_KEY(App.me))) setTimeout(()=>{ if(quietScreen()&&App.tab==="people"&&LSget(GUIDE_KEY(App.me))) openSwipeGuide(); },500);      /* closed the app in the middle of the lesson */
   $("#filtBtn").onclick=openFilters; paintFilterDot();
   $("#pgBtn").onclick=()=>openPandaGo();
   { root.style.position="relative"; const em=el("div","pg-emit"); em.innerHTML="<i></i><i></i><i></i>"; root.appendChild(em);
@@ -4615,7 +4766,7 @@ async function runVerify(cv){
     if(!App.profile) return;
     if(Math.round(best)>=FACE_MIN_MATCH){
       App.profile.verified=true; if(!(await Profiles.save(App.profile))){ App.profile.verified=false; done("failed"); return; }
-      done("", "✓ You're verified! Your card now shows Photo verified.");
+      if(quietScreen()){ done(""); verifiedScreen(App.profile); } else done("","You're verified. Your card now shows Photo verified.");
     } else done("failed","Your selfie didn't match your profile photos. Please try again.");
   }catch(e){ console.warn("[verify]",e); done("failed","Couldn't run the face check. Please try again."); }
 }
@@ -5108,11 +5259,14 @@ function openHelpCenter(initialId){
     sheet.innerHTML=`<div class="topbar line" style="background:var(--cream)"><button class="iconbtn" id="hcBack">${I.back}</button><h2>Safety & Help Center</h2><span style="width:44px"></span></div>
       <div class="scroll pad" style="padding-top:14px">
         <p class="muted small" style="line-height:1.6;margin-bottom:16px">Everything you need to know about staying safe, getting verified and reporting problems on ZOOIANS MATCH.</p>
+        <button class="card hc-card" id="hcSwipe"><span class="hc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7.500" y="4" width="9" height="16" rx="2.400"/><path d="M4.500 9L2 12l2.500 3M19.500 9l2.500 3-2.500 3"/></svg></span>
+          <span style="flex:1"><b style="display:block;font-size:15.5px">How swiping works</b><span class="small muted">Practice liking, passing and opening a profile</span></span><span class="muted">›</span></button>
         ${HELP_ARTICLES.map(a=>`<button class="card hc-card" data-a="${a.id}"><span class="hc-ico">${HC_ICONS[a.icon]}</span>
           <span style="flex:1"><b style="display:block;font-size:15.5px">${esc(a.title)}</b><span class="small muted">${esc(a.desc)}</span></span><span class="muted">›</span></button>`).join("")}
         <button class="livechat" id="hcLive"><span class="pulse"></span><span class="lc-ico">${I.chat}</span><span>Live support chat</span></button>
       </div>`;
     $("#hcBack",sheet).onclick=()=>sheet.remove();
+    { const g=$("#hcSwipe",sheet); if(App.profile&&App.profile.done) g.onclick=openSwipeGuide; else g.remove(); }
     $$("[data-a]",sheet).forEach(b=>b.onclick=()=>article(b.dataset.a));
     $("#hcLive",sheet).onclick=openSupport;
   };
@@ -7005,8 +7159,9 @@ const BackNav=(()=>{
   const guard=()=>{ if(onGuard()) return; try{ history.pushState({zmBack:1},"",location.href); }catch(e){} };
   const on=id=>{ const x=$(id); return !!(x&&x.classList.contains("on")); };
   function stepBack(){
-    if($("#frame .shft")) return true;                                    /* between active and deactivated */
+    if($("#frame .shft")) return true;                                    /* a big moment is playing */
     if(on("#callui")) return true;                                       /* stay put during a call */
+    { const g=$("#frame .swt.on"); if(g&&!on("#matchui")&&!$("#modalRoot").innerHTML.trim()){ $(".swt-skip",g).click(); return true; } }
     if(on("#matchui")){ const k=$("#matchKeep"); if(k) k.click(); else $("#matchui").classList.remove("on"); return true; }
     if($("#modalRoot").innerHTML.trim()){ closeModal(); return true; }
     if(on("#admin")){ closeAdmin(); if(location.hash==="#/admin") history.replaceState(history.state,"",location.pathname+location.search); return true; }
@@ -7756,7 +7911,7 @@ const Push={
     const st=await this.state(); if(st!=="off"&&st!=="ios-install") return;
     /* only on a quiet tab: never on top of PandaGo, a chat, a call or the match screen. Busy now = look again a little later */
     const ask=()=>{ if(!App.me||LSget("zm:pushAsked")) return;
-      if(App.screen==="app"&&!$("#modalRoot").innerHTML&&!$("#frame .sheet")&&!$("#matchui.on")&&!$("#callui.on")) openPushAsk(st); else setTimeout(ask,5000); };
+      if(App.screen==="app"&&!$("#modalRoot").innerHTML&&!$("#frame .sheet")&&!$("#frame .swt")&&!$("#frame .shft")&&!$("#matchui.on")&&!$("#callui.on")) openPushAsk(st); else setTimeout(ask,5000); };
     setTimeout(ask,6000);
   }
 };
