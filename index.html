@@ -2165,7 +2165,7 @@ const PHOTO_MAX_JPEG  = 120 * 1024;  // older iPhones that can't write WebP send
 
 const SHOW_SAMPLE_PROFILES = false;  // fake demo people (they can't be liked in a real database)
 const SHOW_PREVIEW_BUTTON  = false;  // builder shortcut on the login screen
-const APP_VERSION = "1.1.38";
+const APP_VERSION = "1.1.39";
 const ALLOW_TEMP_MAIL = false;     // fallback only. The real switch lives in Supabase: select public.set_temp_mail(true/false);
 const MEMBERSHIP_URL = "https://jointhezoogc.vercel.app/";
 const SUPPORT_URL    = "https://wa.me/message/F2JDXVCG2XHBI1";
@@ -4126,7 +4126,7 @@ ROUTES.app = async ({tab,force})=>{
 
 /* Zooians Pro = profiles.is_member true (and member_until empty or in the future). Granted from Supabase only.
    Every limit below is also enforced in the database; the numbers here are only for the screen. */
-const PLAN={swipes:15,hours:12,undo:2,undoPro:10,superFree:1,superPro:5,likedFree:2,likedPro:10,notes:3,notesPro:20,reachFree:30,reachPro:70};
+const PLAN={swipes:15,hours:12,undo:3,superFree:1,superPro:5,likedFree:2,likedPro:10,notes:5,reachFree:30,reachPro:70};
 function hasPro(p){ p=p||App.profile||{}; return !!p.isMember && (!p.memberUntil || p.memberUntil>Date.now()); }      /* paid for, until the last day */
 function isMember(p){ p=p||App.profile||{}; return hasPro(p) && !p.proOff; }                                              /* and switched on */
 const proLast=p=>fmtDay(new Date(p.memberUntil-1));                                                                        /* it ends at midnight: this is the last day it works */
@@ -4190,8 +4190,8 @@ const PRO_ROWS=[
   ["liked","See who liked you","Photos and names","2 people a day","10 people a day"],
   ["pandago","PandaGo range","How far you can find people","30 m","70 m"],
   ["super","Super likes","","1 a day","5 a day"],
-  ["notes","Say hi before you match","",`${PLAN.notes} a day`,`${PLAN.notesPro} a day`],
-  ["undo","Undo a swipe","",`${PLAN.undo} a day`,`${PLAN.undoPro} a day`],
+  ["notes","Say hi before you match","","5 a day","Unlimited"],
+  ["undo","Undo a swipe","","3 a day","Unlimited"],
   ["filters","Advanced filters","Goal, religion, work, height, habits",0,1],
   ["discover","Like from Discover","",0,1],
   ["boost","Shown earlier to others","",0,1],
@@ -4202,7 +4202,7 @@ function openPro(focus,why){
   closeModal();
   const cell=v=>v===1?I.check:v===0?'<span aria-label="Not included">–</span>':esc(v), has=hasPro(), was=isMember();
   const s=el("div","sheet"); s.innerHTML=`<div class="topbar line" style="background:var(--cream)"><button class="iconbtn" id="proX" aria-label="Close">${I.back}</button><h2>Zooians Pro</h2></div>
-    <div class="scroll">${has?`<div class="zpbox" id="zpbox">${passHTML(App.profile)}</div>`:`<div class="prohero">${ZP()}<h1>More of the app, no waiting</h1><p>${esc(why||"Everything you need to meet someone stays free. Pro gives you more of it.")}</p></div>`}
+    <div class="scroll">${has?`<div class="zpbox" id="zpbox">${passHTML(App.profile)}</div>`:`<div class="prohero">${ZP()}<h1>More of the app, no waiting</h1><p>${esc(why||"Everything you need to meet someone stays free. Pro removes the limits.")}</p></div>`}
       <table class="protbl"><thead><tr><th></th><th>Free</th><th>Pro</th></tr></thead><tbody>
       ${PRO_ROWS.map(r=>`<tr class="prow ${r[0]===focus?"now":""}"><td>${r[1]}${r[2]?`<small>${r[2]}</small>`:""}</td><td>${cell(r[3])}</td><td>${cell(r[4])}</td></tr>`).join("")}
       </tbody></table></div>
@@ -4652,7 +4652,7 @@ function wireCard(card,p){
 
 /* ---- Say hi: a message written on ONE photo, before you are matched. It reaches the other person as a message request
    on top of their chats. (In the code and the database these are called notes.) ---- */
-const NOTE_PFX="\u2063note:";
+const NOTE_FREE=5, NOTE_PFX="\u2063note:";
 const parseNote=t=>{
   if(!t||t.indexOf(NOTE_PFX)!==0) return null;
   try{
@@ -4744,14 +4744,14 @@ async function openNote(p,ph){
   const liked=App.myLikes.some(l=>l.to===p.code);
   if(!liked&&swipeState().locked){ openPro("swipes","Saying hi also sends a like, and you've used your free swipes for now."); return; }
   const photo=(ph&&!/^data:/.test(ph))?ph:((p.photos&&p.photos[0])||""), first=(p.name||"").split(" ")[0], member=isMember();
-  const cap=member?PLAN.notesPro:PLAN.notes, limit=()=>{ if(member){ closeModal(); toast(`You've said hi to ${cap} people today. You can write to more people tomorrow.`,3400); } else openPro("notes",`You've said hi to ${cap} people today, which is the free limit.`); };
+  const limit=()=>openPro("notes",`You've said hi to ${NOTE_FREE} people today, which is the free limit.`);
   const b=modal("",`
     <div class="hi-top"><img src="${esc(photo||artFor(p.code,p.name))}" alt=""><div><h2>Say hi to ${esc(first)}</h2><p>Your message shows on top of their chats, with this photo and your like.</p></div></div>
     <div class="hi-line"><textarea id="noteTxt" rows="1" maxlength="140" placeholder="Say something about this photo" aria-label="Your message"></textarea><button class="roundbtn" id="noteSend" aria-label="Send" disabled>${I.send}</button></div>
-    <p class="hi-left" id="noteLeft">&nbsp;</p>`);
+    <p class="hi-left" id="noteLeft">${member?"":"&nbsp;"}</p>`);
   const ta=$("#noteTxt",b), btn=$("#noteSend",b), upd=()=>{ ta.style.height="auto"; ta.style.height=Math.min(ta.scrollHeight,110)+"px"; btn.disabled=!ta.value.trim(); };
   ta.oninput=upd;
-  Notes.usedToday().then(n=>{ if(!b.isConnected) return; if(n>=cap){ limit(); return; } $("#noteLeft",b).textContent=`${cap-n} of ${cap} left today`; }).catch(()=>{});
+  if(!member) Notes.usedToday().then(n=>{ if(!b.isConnected) return; if(n>=NOTE_FREE){ limit(); return; } $("#noteLeft",b).textContent=`${NOTE_FREE-n} of ${NOTE_FREE} left today`; }).catch(()=>{});
   btn.onpointerdown=e=>e.preventDefault();
   btn.onclick=async()=>{
     const v=ta.value.trim(); if(!v||btn.disabled) return;
@@ -4973,10 +4973,10 @@ async function undoSwipe(){
   try{ await undoNow(last); }catch(e){ console.warn("[undo]",e); toast("Couldn't undo. Please try again."); }finally{ undoSwipe.busy=false; }
 }
 async function undoNow(last){
-  if(App.plan){                                               /* a few a day, more with Pro, counted by the server */
+  if(App.plan&&!isMember()){                                  /* free: a few a day, counted by the server */
     const {data,error}=await sb.rpc("zm_undo_last");
     if(error){ toast("Couldn't undo. Please try again."); return; }
-    if(data&&data.error==="undo_limit"){ isMember()?toast(`You've used your ${PLAN.undoPro} undos for today.`):openPro("undo",`You've used your ${PLAN.undo} free undos for today.`); return; }
+    if(data&&data.error==="undo_limit"){ openPro("undo",`You've used your ${PLAN.undo} free undos for today.`); return; }
     if(data) App.swipeSrv=data; App.plan.undo_left=Math.max(0,(App.plan.undo_left||1)-1); last.counted=true;
   }
   await Social.unlike(App.me,last.code);
