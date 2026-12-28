@@ -283,9 +283,29 @@ select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xml
 .pslot img{width:100%;height:100%;object-fit:cover}
 .pslot .add{font-size:24px;color:var(--ink-3)}
 .pslot .add svg{width:24px;height:24px}
-.pslot .req{position:absolute;left:7px;top:7px;background:rgba(21,16,59,.72);color:#fff;font-size:10px;font-weight:700;padding:3px 7px;border-radius:99px}
-.pslot .x{position:absolute;right:6px;top:6px;width:26px;height:26px;border-radius:50%;background:rgba(21,16,59,.78);color:#fff;display:grid;place-items:center;font-size:15px;line-height:1}
-.pslot .main{position:absolute;left:6px;bottom:6px;background:var(--honey);color:#2A1C00;font-size:10px;font-weight:800;padding:3px 8px;border-radius:99px}
+.lcgrp{margin-bottom:22px;border:1px solid var(--line);border-radius:20px;background:var(--paper);overflow:hidden}
+.lcgrp button{display:flex;align-items:center;gap:14px;width:100%;min-height:74px;padding:14px 18px;text-align:left;transition:background .25s}
+.lcgrp button+button{border-top:1px solid var(--line)}
+.lcgrp button:active,.lcgrp [aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 5%,transparent)}
+.lcgrp i{flex:none;width:24px;height:24px;color:var(--ink-3);transition:color .25s}
+.lcgrp i svg{display:block;width:24px;height:24px;stroke-width:1.8}
+.lcgrp [aria-pressed="true"] i,.lcgrp .busy i{color:var(--accent)}
+.lcgrp span{flex:1;min-width:0}
+.lcgrp b{display:block;font-size:16px;font-weight:600;line-height:1.3}
+.lcgrp small{display:block;margin-top:2px;font-size:13.5px;line-height:1.4;color:var(--ink-3)}
+.lcgrp em{position:relative;flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--ink) 22%,transparent);transition:background .25s,border-color .25s}
+.lcgrp em::after{content:"";position:absolute;left:6.500px;top:3px;width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(42deg) scale(.4);opacity:0;transition:opacity .2s,transform .3s var(--ease)}
+.lcgrp [aria-pressed="true"] em{background:var(--accent);border-color:var(--accent)}
+.lcgrp [aria-pressed="true"] em::after{opacity:1;transform:rotate(42deg)}
+.lcgrp .busy em{background:none;border-color:color-mix(in srgb,var(--accent) 22%,transparent);border-top-color:var(--accent);animation:lcTurn .8s linear infinite}
+.lcgrp .busy em::after{opacity:0}
+@keyframes lcTurn{to{transform:rotate(360deg)}}
+.pslot:not(.filled):active{transform:scale(.98)}
+.pslot .x{position:absolute;right:7px;top:7px;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:rgba(18,13,36,.55);color:#fff;display:grid;place-items:center;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.pslot .x::after{content:"";position:absolute;inset:-8px}
+.pslot .x svg{width:15px;height:15px}
+.pcap{margin-top:9px;text-align:center;font-size:13px;line-height:1.3;font-weight:500;color:var(--ink-3)}
+.pcap.has{color:var(--ink)}
 
 /* ================= deck ================= */
 #deck{position:relative;flex:1;min-height:0;margin:4px 14px 0}
@@ -596,18 +616,18 @@ img[data-face]{object-fit:cover;object-position:50% 22%}
 }
 .pgcap2{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:3;width:max-content;max-width:90%;padding:7px 15px;border-radius:99px;background:rgba(255,253,245,.93);box-shadow:0 6px 18px -8px rgba(0,0,0,.35);pointer-events:none}
 .pg-stage .pg-hud{z-index:3}
-.pausedpg{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.pausedpg h1{margin-top:20px;font-size:25px;line-height:1.2;text-wrap:balance}.pausedpg p{margin:10px 0 26px;max-width:310px;line-height:1.55}.pausedpg p b{color:var(--ink);white-space:nowrap}
-.pausedpg .btn{max-width:320px}.pausedpg .btn+.btn{margin-top:10px}.pausedpg .linkbtn{margin-top:18px;color:var(--alert);min-height:44px;padding:0 14px}
-.pz-av{position:relative;width:104px;height:104px;flex:none}.pz-av img{width:100%;height:100%;border-radius:50%;object-fit:cover;filter:grayscale(1);opacity:.75}
-.pz-av i{position:absolute;right:-4px;bottom:-2px;width:38px;height:38px;border-radius:50%;background:var(--accent);color:var(--paper);display:grid;place-items:center;border:3px solid var(--cream)}.pz-av svg{width:18px;height:18px}
-.accpg .acsec+.acsec{margin-top:30px;padding-top:26px;border-top:1px solid var(--line)}
-.accpg h3{font-size:20px}.accpg h4{font-size:14px;font-weight:700;color:var(--ink-2);margin:22px 0 10px;font-family:var(--ff-b);letter-spacing:0}.accpg .muted{margin-top:6px;font-size:14.5px;line-height:1.55}
-.acfacts{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:13px}.acfacts li{display:flex;gap:12px;font-size:14.5px;line-height:1.45;color:var(--ink-2)}.acfacts svg{width:19px;height:19px;flex:none;margin-top:1px;color:var(--accent);fill:none;stroke:currentColor;stroke-width:2}
-.accpg #acDate{margin-top:12px}.accpg #acDate[hidden]{display:none}.acnote{margin:13px 0 16px;font-size:13.5px;line-height:1.5;color:var(--ink-3);min-height:20px}
-.accpg .acdel{margin-top:16px;color:var(--alert)}
-.composer .roundbtn:disabled{opacity:.38;box-shadow:none}
-#delSure{border:0;padding:10px 0}#delSure .tick svg{width:13px;height:13px;color:var(--paper);opacity:0}#delSure.on .tick svg{opacity:1}
+.pausedpg{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.pausedpg h1{margin-top:20px;font-size:25px;line-height:1.2;text-wrap:balance}.pausedpg p{margin:10px 0 26px;max-width:310px;line-height:1.55}.pausedpg p b{color:var(--ink);white-space:nowrap}
+.pausedpg .btn{max-width:320px}.pausedpg .btn+.btn{margin-top:10px}.pausedpg .linkbtn{margin-top:18px;color:var(--alert);min-height:44px;padding:0 14px}
+.pz-av{position:relative;width:104px;height:104px;flex:none}.pz-av img{width:100%;height:100%;border-radius:50%;object-fit:cover;filter:grayscale(1);opacity:.75}
+.pz-av i{position:absolute;right:-4px;bottom:-2px;width:38px;height:38px;border-radius:50%;background:var(--accent);color:var(--paper);display:grid;place-items:center;border:3px solid var(--cream)}.pz-av svg{width:18px;height:18px}
+.accpg .acsec+.acsec{margin-top:30px;padding-top:26px;border-top:1px solid var(--line)}
+.accpg h3{font-size:20px}.accpg h4{font-size:14px;font-weight:700;color:var(--ink-2);margin:22px 0 10px;font-family:var(--ff-b);letter-spacing:0}.accpg .muted{margin-top:6px;font-size:14.5px;line-height:1.55}
+.acfacts{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:13px}.acfacts li{display:flex;gap:12px;font-size:14.5px;line-height:1.45;color:var(--ink-2)}.acfacts svg{width:19px;height:19px;flex:none;margin-top:1px;color:var(--accent);fill:none;stroke:currentColor;stroke-width:2}
+.accpg #acDate{margin-top:12px}.accpg #acDate[hidden]{display:none}.acnote{margin:13px 0 16px;font-size:13.5px;line-height:1.5;color:var(--ink-3);min-height:20px}
+.accpg .acdel{margin-top:16px;color:var(--alert)}
+.composer .roundbtn:disabled{opacity:.38;box-shadow:none}
+#delSure{border:0;padding:10px 0}#delSure .tick svg{width:13px;height:13px;color:var(--paper);opacity:0}#delSure.on .tick svg{opacity:1}
 .pggate{margin:0 14px 8px;padding:9px 13px;border-radius:14px;background:var(--paper);border:1px solid var(--line);font-size:12.5px;line-height:1.45;color:var(--ink-3);text-align:center}
 .pgcar{
   width:64px;
@@ -1128,29 +1148,29 @@ svg.rx-love{color:#F0346F}
 .msgs>*{flex-shrink:0}
 .msgs{overflow-anchor:none;overscroll-behavior:contain}
 .ldg.older{min-height:0;padding:10px 0}
-.bub .edt{display:block;margin-top:2px;font-size:11px;font-weight:500;line-height:1.2;opacity:.68;text-align:right}
-.bub.them .edt{text-align:left}
-.bub.held{filter:brightness(.92)}
-@media (pointer:coarse){.bub,.thread{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}}
-.editbar{display:flex;align-items:center;gap:11px;padding:9px 8px 9px 16px;border-top:1px solid var(--line);background:var(--paper)}
-.editbar>svg{width:19px;height:19px;flex:none;color:var(--accent)}
-.editbar div{flex:1;min-width:0}
-.editbar b{display:block;font-size:12.5px;color:var(--accent)}
-.editbar p{font-size:13px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.editbar+.composer{border-top:0}
-.composer.editing .micbtn{display:none}
-.thread .mut{display:inline-block;width:14px;height:14px;margin-left:6px;vertical-align:-2px;color:var(--ink-3)}
-.thread .mut svg{width:14px;height:14px}
-.udot.quiet{background:var(--ink-3);opacity:.55}
-.lkday{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:2px 18px 10px}
-.lkday b{font-size:15px}
-.lkmore{margin:18px 18px 28px;padding:16px;border-radius:20px;background:var(--paper);border:1px solid var(--line)}
-.lkmore .lkrow{display:flex;margin-bottom:12px}
-.lkmore .lkrow i{width:42px;height:42px;border-radius:50%;margin-right:-11px;border:2.5px solid var(--paper);background:linear-gradient(160deg,var(--honey-soft),var(--line));display:grid;place-items:center;color:var(--ink-3)}
-.lkmore .lkrow svg{width:15px;height:15px}
-.lkmore b{display:block;font-size:15.5px}
-.lkmore p{margin:4px 0 0;font-size:13.5px;line-height:1.5;color:var(--ink-3)}
-.lkmore .btn{margin-top:14px}
+.bub .edt{display:block;margin-top:2px;font-size:11px;font-weight:500;line-height:1.2;opacity:.68;text-align:right}
+.bub.them .edt{text-align:left}
+.bub.held{filter:brightness(.92)}
+@media (pointer:coarse){.bub,.thread{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}}
+.editbar{display:flex;align-items:center;gap:11px;padding:9px 8px 9px 16px;border-top:1px solid var(--line);background:var(--paper)}
+.editbar>svg{width:19px;height:19px;flex:none;color:var(--accent)}
+.editbar div{flex:1;min-width:0}
+.editbar b{display:block;font-size:12.5px;color:var(--accent)}
+.editbar p{font-size:13px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.editbar+.composer{border-top:0}
+.composer.editing .micbtn{display:none}
+.thread .mut{display:inline-block;width:14px;height:14px;margin-left:6px;vertical-align:-2px;color:var(--ink-3)}
+.thread .mut svg{width:14px;height:14px}
+.udot.quiet{background:var(--ink-3);opacity:.55}
+.lkday{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:2px 18px 10px}
+.lkday b{font-size:15px}
+.lkmore{margin:18px 18px 28px;padding:16px;border-radius:20px;background:var(--paper);border:1px solid var(--line)}
+.lkmore .lkrow{display:flex;margin-bottom:12px}
+.lkmore .lkrow i{width:42px;height:42px;border-radius:50%;margin-right:-11px;border:2.5px solid var(--paper);background:linear-gradient(160deg,var(--honey-soft),var(--line));display:grid;place-items:center;color:var(--ink-3)}
+.lkmore .lkrow svg{width:15px;height:15px}
+.lkmore b{display:block;font-size:15.5px}
+.lkmore p{margin:4px 0 0;font-size:13.5px;line-height:1.5;color:var(--ink-3)}
+.lkmore .btn{margin-top:14px}
 .bub.sending{opacity:.62}
 .bub.failed{opacity:.75;margin-bottom:20px;cursor:pointer}
 .bub.failed::after{content:"Not sent. Tap to try again";position:absolute;right:4px;bottom:-18px;white-space:nowrap;font-size:11.5px;font-weight:600;color:var(--alert)}
@@ -1501,8 +1521,8 @@ code.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var
 /* Pro */
 .procard{position:relative;display:block;width:100%;text-align:left;border-radius:20px;padding:18px;background:#17122F;color:#fff;overflow:hidden}
 .procard .pl{display:flex;align-items:center;gap:9px;font-family:var(--ff-d);font-weight:700;font-size:20px}
-.procard .pl svg{width:24px;height:24px}
-.procard p{font-size:13.5px;color:#C9C3E2;margin:5px 0 14px;max-width:290px}
+.procard .pl .zpart{flex:none;width:24px;height:24px}
+.procard p{font-size:14px;line-height:1.5;color:#C9C3E2;margin:6px 0 16px;max-width:300px;text-wrap:pretty}
 .procard .go{display:inline-flex;height:38px;align-items:center;padding:0 16px;border-radius:11px;background:#FFD66B;color:#17122F;font-weight:700;font-size:14px}
 .protag{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px 0 6px;border-radius:7px;background:#17122F;color:#fff;font-size:11.500px;font-weight:700;vertical-align:middle}
 .protag .zpart{width:13px;height:13px}
@@ -1512,8 +1532,8 @@ code.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var
 .zpart{overflow:visible}
 .zpf path,.zpg{opacity:0}
 .zpg{transform-box:fill-box;transform-origin:50% 50%}
-.zpon.go .zpf path{animation:zpFacet .46s var(--t) ease-out both}
-.zpon.go .zpg{animation:zpGlint .62s .5s ease-out both}
+.zpon.zpflash .zpf path{animation:zpFacet .46s var(--t) ease-out both}
+.zpon.zpflash .zpg{animation:zpGlint .62s .5s ease-out both}
 @keyframes zpFacet{0%,100%{opacity:0}32%{opacity:var(--o)}}
 @keyframes zpGlint{0%{opacity:0;transform:scale(.2) rotate(-25deg)}40%{opacity:1;transform:scale(1) rotate(0)}100%{opacity:0;transform:scale(.3) rotate(20deg)}}
 .zpm{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:#17122F;flex:none;vertical-align:middle;position:relative;top:-1.5px;margin-left:7px}
@@ -1533,11 +1553,11 @@ code.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var
 .pf-row.zprow .pf-ico svg{width:21px;height:21px;fill:inherit;stroke:none;stroke-width:0}
 .zpbox{padding:22px 20px 6px}
 .zpw{perspective:1000px;max-width:350px;margin:0 auto;touch-action:pan-y}
-.zpass{--x:.5;--y:.5;position:relative;aspect-ratio:1.586;border-radius:18px;overflow:hidden;background:#120D24;color:#fff;box-shadow:0 24px 40px -24px rgba(24,10,60,.7);transition:transform .5s var(--ease);user-select:none;-webkit-user-select:none}
+.zpass{--x:.5;--y:.5;position:relative;aspect-ratio:1.586;border-radius:18px;overflow:hidden;background:#2A2833;color:#fff;box-shadow:0 24px 40px -24px rgba(24,10,60,.7);transition:transform .5s var(--ease),box-shadow 1.1s ease;user-select:none;-webkit-user-select:none}
 .zpass::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.09);pointer-events:none}
 .zpass.held{transform:rotateX(calc((.5 - var(--y))*10deg)) rotateY(calc((var(--x) - .5)*13deg));transition:none}
 .zpass>i{position:absolute;inset:0;pointer-events:none}
-.zpass .tone{background:radial-gradient(90% 120% at 100% 0,rgba(123,59,255,.62),transparent 62%),radial-gradient(80% 90% at 0 110%,rgba(214,50,130,.34),transparent 60%)}
+.zpass .tone{background:radial-gradient(90% 120% at 100% 0,rgba(123,59,255,.62),transparent 62%),radial-gradient(80% 90% at 0 110%,rgba(214,50,130,.34),transparent 60%),#120D24;--r:150%;-webkit-mask:radial-gradient(circle at calc(100% - 40px) 38px,#000 calc(var(--r) - 45%),transparent var(--r));mask:radial-gradient(circle at calc(100% - 40px) 38px,#000 calc(var(--r) - 45%),transparent var(--r));transition:--r 1.15s cubic-bezier(.5,0,.2,1)}
 .zpass .eng{position:absolute;inset:0;width:100%;height:100%;opacity:.17}
 .zpass .glare{background:radial-gradient(260px circle at calc(var(--x)*100%) calc(var(--y)*100%),rgba(255,255,255,.2),transparent 70%);opacity:0;transition:opacity .4s}
 .zpass.held .glare{opacity:1}
@@ -1548,8 +1568,48 @@ code.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var
 .zpb small{display:block;font-size:12px;color:rgba(255,255,255,.66);margin-bottom:1px}
 .zpb b{font-size:16px;font-weight:600;white-space:nowrap}
 .zpb .r{text-align:right}
-.zpass.off{background:#2A2833;box-shadow:none}
-.zpass.off .tone{background:radial-gradient(90% 120% at 100% 0,rgba(255,255,255,.1),transparent 62%)}
+.zpass.off{box-shadow:none}
+@property --r{syntax:"<percentage>";inherits:false;initial-value:150%}
+.zpass.off .tone{--r:0%}
+.zpass .grey{background:radial-gradient(90% 120% at 100% 0,rgba(255,255,255,.1),transparent 62%)}
+.zpa .zpart{position:absolute;inset:0}
+.zpa .zpon>path:not(.zpg){transition:opacity .45s ease var(--d,0s)}
+.zpass.off .zpa .zpon>path:not(.zpg){opacity:0}
+.zpass.busy .zpa{animation:zpWait 1.1s ease-in-out infinite}
+.zpass .sheen{background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.2) 50%,transparent 62%);transform:translateX(-100%)}
+.zpass.lit .sheen{animation:zpSheen 1s cubic-bezier(.4,0,.2,1) both}
+@keyframes zpWait{50%{transform:scale(.93);opacity:.72}}
+@keyframes zpSheen{to{transform:translateX(100%)}}
+.zpw+.zsw .tx,.zpw~.zpn,.zpb .zpst{transition:opacity .2s ease}
+.zpbox .zsw{min-height:88px}
+.zpbox .zpn{min-height:38px}
+.zpbox.turn .zsw .tx,.zpbox.turn .zpn,.zpbox.turn .zpb .zpst{opacity:0}
+.zpbox .zsw>i{transition:background .6s ease}
+.zpbox .zsw>i::after{transition:transform .6s cubic-bezier(.6,0,.2,1)}
+.zpbox .zsw:disabled{opacity:1}
+/* deactivate and come back: my photo loses or finds its ring and its colour */
+.shft{position:absolute;inset:0;z-index:240;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;background:var(--cream);opacity:0;transition:opacity .38s ease}
+.shft.on{opacity:1}
+.shft.bye{opacity:0;pointer-events:none}
+.shft .ph{position:relative;width:132px;height:132px}
+.shft .ph img{position:absolute;inset:9px;width:114px;height:114px;border-radius:50%;object-fit:cover;transition:filter 1.25s ease .2s,transform 1.4s cubic-bezier(.5,0,.2,1) .2s}
+.shft .ph svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.shft circle{fill:none;stroke-width:2.6}
+.shft .tr{stroke:var(--line)}
+.shft .rg{stroke:url(#shG);stroke-linecap:round;stroke-dasharray:100;transition:stroke-dashoffset 1.35s cubic-bezier(.6,0,.2,1) .2s,opacity .3s ease 1.4s}
+.shft h2{margin-top:24px;font-size:22px;line-height:1.25}
+.shft p{margin-top:6px;font-size:15px;color:var(--ink-3)}
+.shft .tw{transition:opacity .26s ease,transform .4s var(--ease)}
+.shft .tw.sw{opacity:0;transform:translateY(6px)}
+.shft.off .rg{stroke-dashoffset:0}
+.shft.off.run .rg{stroke-dashoffset:100;opacity:0}
+.shft.off.run img{filter:grayscale(1) opacity(.72);transform:scale(.95)}
+.shft.back .rg{stroke-dashoffset:100}
+.shft.back.run .rg{stroke-dashoffset:0}
+.shft.back img{filter:grayscale(1) opacity(.72);transform:scale(.95)}
+.shft.back.run img{filter:none;transform:none}
+@media (prefers-reduced-motion:reduce){.zpass .tone,.zpa .zpon>path,.shft *,.zpbox .zsw>i::after{transition-duration:.01s!important;transition-delay:0s!important}.zpass.busy .zpa,.zpass.lit .sheen{animation:none}}
+.delwho{margin-bottom:8px;font-weight:600;overflow-wrap:anywhere}
 .zsw{display:flex;align-items:center;gap:14px;width:100%;margin-top:22px;padding:14px 16px;border-radius:18px;background:var(--paper);border:1px solid var(--line);text-align:left}
 .zsw .tx{flex:1;min-width:0}
 .zsw b{display:block;font-size:16px;font-weight:700}
@@ -1846,10 +1906,10 @@ const I = {
   compass:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.8 8.2l-2.1 5.5-5.5 2.1 2.1-5.5z"/></svg>',
   search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
   send:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4l17.5-8.4L3.4 3.6 3.4 10l12 2-12 2z"/></svg>',
-  bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.500a6 6 0 0112 0c0 5 2 6.500 2 6.500H4s2-1.500 2-6.500z"/><path d="M10 19.500a2.200 2.200 0 004 0"/></svg>',
-  belloff:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.300 4.800A6 6 0 0118 9.500c0 2.300.4 3.800.9 4.900M6.200 8c-.1.5-.2 1-.2 1.500 0 5-2 6.500-2 6.500h12"/><path d="M10 19.500a2.200 2.200 0 004 0M3.500 3.500l17 17"/></svg>',
-  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.500h16M9 6.500V4.500h6v2M6.500 6.500l.8 13h9.400l.8-13M10 10.500v5.500M14 10.500v5.500"/></svg>',
-  copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8.500" y="8.500" width="11.500" height="11.500" rx="2.600"/><path d="M15.500 8.500V6.200A2.200 2.200 0 0013.300 4H6.200A2.200 2.200 0 004 6.200v7.100a2.200 2.200 0 002.200 2.200h2.300"/></svg>',
+  bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.500a6 6 0 0112 0c0 5 2 6.500 2 6.500H4s2-1.500 2-6.500z"/><path d="M10 19.500a2.200 2.200 0 004 0"/></svg>',
+  belloff:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.300 4.800A6 6 0 0118 9.500c0 2.300.4 3.800.9 4.900M6.200 8c-.1.5-.2 1-.2 1.500 0 5-2 6.500-2 6.500h12"/><path d="M10 19.500a2.200 2.200 0 004 0M3.500 3.500l17 17"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.500h16M9 6.500V4.500h6v2M6.500 6.500l.8 13h9.400l.8-13M10 10.500v5.500M14 10.500v5.500"/></svg>',
+  copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8.500" y="8.500" width="11.500" height="11.500" rx="2.600"/><path d="M15.500 8.500V6.200A2.200 2.200 0 0013.300 4H6.200A2.200 2.200 0 004 6.200v7.100a2.200 2.200 0 002.200 2.200h2.300"/></svg>',
   phone:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15 15 0 006.6 6.6l2.2-2.2c.3-.3.7-.4 1.1-.2 1.2.4 2.5.6 3.8.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 013 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.6.6 3.8.1.4 0 .8-.2 1.1z"/></svg>',
   phoneOff:'<svg viewBox="0 0 24 24" fill="currentColor" style="transform:rotate(134deg)"><path d="M6.6 10.8a15 15 0 006.6 6.6l2.2-2.2c.3-.3.7-.4 1.1-.2 1.2.4 2.5.6 3.8.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 013 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.6.6 3.8.1.4 0 .8-.2 1.1z"/></svg>',
   video:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="3"/><path d="M15.5 10.5l6-3.2v9.4l-6-3.2z"/></svg>',
@@ -1927,7 +1987,7 @@ const PHOTO_MAX_JPEG  = 120 * 1024;  // older iPhones that can't write WebP send
 
 const SHOW_SAMPLE_PROFILES = false;  // fake demo people (they can't be liked in a real database)
 const SHOW_PREVIEW_BUTTON  = false;  // builder shortcut on the login screen
-const APP_VERSION = "1.1.19";
+const APP_VERSION = "1.1.20";
 const ALLOW_TEMP_MAIL = false;     // fallback only. The real switch lives in Supabase: select public.set_temp_mail(true/false);
 const MEMBERSHIP_URL = "https://jointhezoogc.vercel.app/";
 const SUPPORT_URL    = "https://wa.me/message/F2JDXVCG2XHBI1";
@@ -2181,9 +2241,9 @@ const Auth = {
     }catch(e){ console.warn("[google]",e); }
     Auth._viaSupabase=true;                                  /* the next tap takes the other road */
     return "Google sign-in didn't finish. Please try again."; },
-  /* without a connection the library keeps the session, so it is removed from this phone here as well */
+  /* only this phone: the same account stays signed in everywhere else. Without a connection the library keeps the session, so it is removed here as well */
   async signOut(){ if(!sb) return;
-    try{ await Promise.race([sb.auth.signOut(),sleep(4000)]); }catch(e){ console.warn(e); }
+    try{ await Promise.race([sb.auth.signOut({scope:"local"}),sleep(4000)]); }catch(e){ console.warn(e); }
     if(Auth.stored()){ try{ if(sb.auth._removeSession) await Promise.race([sb.auth._removeSession(),sleep(1000)]); }catch(e){}
       try{ localStorage.removeItem("sb-"+new URL(SUPABASE_URL).hostname.split(".")[0]+"-auth-token"); }catch(e){} } },
   reset:email=>sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname}),
@@ -2269,8 +2329,8 @@ async function processImage(file){
    photo_1..photo_3 <-> profile.photos[]
    =========================================================================== */
 const BAD_STATUS = ["banned","suspended","disabled","deactive"];
-/* a member can deactivate their own account: until a date, or until they come back (FOREVER). Not a ban. */
-const FOREVER=8.64e15, pausedMs=v=>v==="infinity"?FOREVER:toMs(v), isPaused=p=>!!(p&&p.pausedUntil>Date.now());
+/* a member can deactivate their own account: until a date, or until they come back (FOREVER). Not a ban. */
+const FOREVER=8.64e15, pausedMs=v=>v==="infinity"?FOREVER:toMs(v), isPaused=p=>!!(p&&p.pausedUntil>Date.now());
 const BANNED_SUPPORT_URL = SUPPORT_URL;   /* placeholder — change when the real support page exists */
 const toArr = v => Array.isArray(v) ? v
   : (typeof v==="string" && v ? v.replace(/^\{|\}$/g,"").split(",").map(s=>s.replace(/^"|"$/g,"").trim()).filter(Boolean) : []);
@@ -2385,9 +2445,9 @@ const Members = {
   /* only the one column: this is asked every minute */
   async status(code){ if(!isUuid(code)) return "active"; await detectSchema(); const c=COL.profiles.status; if(!c||!sb) return "active";
     try{ const {data}=await sb.from(TBL("profiles")).select(c).eq(COL.profiles.id,code).maybeSingle(); return (data&&data[c])||"active"; }catch(e){ return "active"; } },
-  async isActive(code){ return !BAD_STATUS.includes(String(await Members.status(code)).toLowerCase()); },
-  /* deactivated until when (0 = active, null = no answer) */
-  async paused(code){ await detectSchema(); const c=COL.profiles.paused; if(!c||!sb||!isUuid(code)) return null;
+  async isActive(code){ return !BAD_STATUS.includes(String(await Members.status(code)).toLowerCase()); },
+  /* deactivated until when (0 = active, null = no answer) */
+  async paused(code){ await detectSchema(); const c=COL.profiles.paused; if(!c||!sb||!isUuid(code)) return null;
     try{ const {data,error}=await sb.from(TBL("profiles")).select(c).eq(COL.profiles.id,code).maybeSingle(); return error||!data?null:pausedMs(data[c]); }catch(e){ return null; } },
   async pausedMany(codes){ await detectSchema(); const c=COL.profiles.paused; if(!c||!sb) return null; const out=[];
     for(let i=0;i<codes.length;i+=80){ const {data,error}=await sb.from(TBL("profiles")).select(COL.profiles.id+","+c).in(COL.profiles.id,codes.slice(i,i+80)); if(error) return null; out.push(...data.map(r=>[r[COL.profiles.id],pausedMs(r[c])])); }
@@ -2643,18 +2703,18 @@ const Chat = {
   row:id=>sb.from(TBL("messages")).select("*").eq(COL.messages.id,id).maybeSingle().then(r=>r.data||null,()=>null),
   edit:(id,text)=>sb.rpc("zm_edit_message",{p_id:id,p_text:text}),
   hide:id=>sb.rpc("zm_hide_message",{p_id:id}).then(r=>r,e=>({error:e||{}})),             /* deleted for me */
-  wipe:id=>sb.rpc("zm_delete_message",{p_id:id}).then(r=>r,e=>({error:e||{}})),           /* deleted for everyone */
-  /* mute and delete are my own choices: the server keeps them for me and the other person never sees them */
-  async mute(p,on){ const m=App.matches.find(x=>x.members.includes(p.code)); if(!m) return;
-    const {error}=await sb.rpc("zm_chat_mute",{p_other:p.code,p_on:on}).then(r=>r,e=>({error:e}));
-    if(error){ toast(on?"Couldn't mute this chat. Try again.":"Couldn't unmute this chat. Try again.",3200); return; }
-    App.matches.forEach(x=>{ if(x.members.includes(p.code)) x.muted=on; }); paintBadges(); if(viewChats.soft) viewChats.soft();
-    toast(on?`${p.name} is muted. You won't get notifications or calls from this chat.`:`Notifications from ${p.name} are back on`,3200); },
-  async clear(p){ const m=App.matches.find(x=>x.members.includes(p.code)); if(!m) return false;
-    const {data,error}=await sb.rpc("zm_chat_clear",{p_other:p.code}).then(r=>r,e=>({error:e}));
-    if(error){ toast("Couldn't delete the chat. Check your connection and try again.",3600); return false; }
-    App.matches.forEach(x=>{ if(!x.members.includes(p.code)) return; Object.assign(x,{lastMsg:"",lastAt:0,lastFrom:null,cleared:toMs(data)||Date.now()}); threadCache.delete(App.me+"|"+x.id); });
-    App.notes=(App.notes||[]).filter(n=>n.from!==p.code); return true; },
+  wipe:id=>sb.rpc("zm_delete_message",{p_id:id}).then(r=>r,e=>({error:e||{}})),           /* deleted for everyone */
+  /* mute and delete are my own choices: the server keeps them for me and the other person never sees them */
+  async mute(p,on){ const m=App.matches.find(x=>x.members.includes(p.code)); if(!m) return;
+    const {error}=await sb.rpc("zm_chat_mute",{p_other:p.code,p_on:on}).then(r=>r,e=>({error:e}));
+    if(error){ toast(on?"Couldn't mute this chat. Try again.":"Couldn't unmute this chat. Try again.",3200); return; }
+    App.matches.forEach(x=>{ if(x.members.includes(p.code)) x.muted=on; }); paintBadges(); if(viewChats.soft) viewChats.soft();
+    toast(on?`${p.name} is muted. You won't get notifications or calls from this chat.`:`Notifications from ${p.name} are back on`,3200); },
+  async clear(p){ const m=App.matches.find(x=>x.members.includes(p.code)); if(!m) return false;
+    const {data,error}=await sb.rpc("zm_chat_clear",{p_other:p.code}).then(r=>r,e=>({error:e}));
+    if(error){ toast("Couldn't delete the chat. Check your connection and try again.",3600); return false; }
+    App.matches.forEach(x=>{ if(!x.members.includes(p.code)) return; Object.assign(x,{lastMsg:"",lastAt:0,lastFrom:null,cleared:toMs(data)||Date.now()}); threadCache.delete(App.me+"|"+x.id); });
+    App.notes=(App.notes||[]).filter(n=>n.from!==p.code); return true; },
   /* One live connection brings all my messages. An open chat listens to the same one, so it is live from its first moment. */
   subs:new Set(), on:false,
   state(on){ this.on=on; this.subs.forEach(s=>s.st(on)); },
@@ -3065,56 +3125,57 @@ function previewNewMember(){
   go("setup",{step:0});
 }
 
-/* ---------- deactivate or delete my account ---------- */
-function openAccount(){
-  if(App.preview){ toast("Not available in preview mode"); return; }
-  const s=el("div","sheet accpg"), day=n=>{ const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()+n); return d; }, iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-  const OPT=[["","Until I come back"],["7","1 week"],["30","1 month"],["90","3 months"],["date","Pick a date"]]; let pickd="", date="";
-  const fact=(i,t)=>`<li>${i}<span>${t}</span></li>`;
-  s.innerHTML=`<div class="topbar line"><button class="iconbtn" id="acBack" aria-label="Back">${I.back}</button><h2 style="flex:1;font-size:18px">Your account</h2></div>
-    <div class="scroll pad">
-      <section class="acsec"><h3>Take a break</h3><p class="muted">Deactivate your account for as long as you like. Nothing is deleted.</p>
-        <ul class="acfacts">${fact(ICO_MOON,"You disappear from People, Liked You and PandaGo")}${fact(I.chat,"Your matches and chats stay. Your matches still see your name, but not your photo, and they can't message or call you")}${fact(ICO_BELL,"You get no notifications")}</ul>
-        <h4>How long?</h4><div class="chips" id="acOpt">${OPT.map(([k,t])=>`<button type="button" class="chip${k===pickd?" on":""}" data-k="${k}" aria-pressed="${k===pickd}">${t}</button>`).join("")}</div>
-        <input type="date" class="input" id="acDate" aria-label="Come back on" min="${iso(day(1))}" max="${iso(day(730))}" hidden>
-        <p class="acnote" id="acNote" aria-live="polite"></p>
-        <button class="btn" id="acOff">Deactivate account</button></section>
-      <section class="acsec"><h3>Leave for good</h3><p class="muted">Your profile, photos, likes and matches are deleted right away. This can't be undone.</p>
-        <button class="btn ghost acdel" id="delBtn">${ICO_BIN}Delete account</button></section></div>`;
-  $("#frame").appendChild(s);
-  const until=()=>pickd===""?0:pickd==="date"?(date?new Date(date+"T00:00:00").getTime():NaN):day(+pickd).getTime();
-  const paint=()=>{ $$("#acOpt .chip",s).forEach(c=>{ const on=c.dataset.k===pickd; c.classList.toggle("on",on); c.setAttribute("aria-pressed",on); });
-    $("#acDate",s).hidden=pickd!=="date"; const u=until(), ok=u===0||u>Date.now()+36e5;
-    $("#acNote",s).textContent=u===0?"Log in and tap Reactivate whenever you're ready.":ok?`Your account comes back by itself on ${fmtDay(new Date(u))}. You can also come back earlier.`:"Choose the day you want to be back.";
-    $("#acOff",s).disabled=!ok; };
-  $$("#acOpt .chip",s).forEach(c=>c.onclick=()=>{ pickd=c.dataset.k; paint(); if(pickd==="date"&&!date) try{ $("#acDate",s).showPicker(); }catch(e){} });
-  $("#acDate",s).oninput=$("#acDate",s).onchange=e=>{ date=e.target.value; paint(); };
-  $("#acBack",s).onclick=()=>s.remove();
-  $("#acOff",s).onclick=async e=>{ const u=until(); if(!(u===0||u>Date.now())) return;
-    if(Call.cur){ toast("End your call first"); return; }
-    const b=e.currentTarget, me=App.me; b.disabled=true; b.textContent="Deactivating…";
-    const r=await Account.pause(u); if(App.me!==me) return;
-    if(!r.ok){ b.textContent="Deactivate account"; paint(); toast("Couldn't deactivate. Check your connection and try again.",3600); return; }
-    pauseHere(r.until); };
-  $("#delBtn",s).onclick=deleteDialog;
-  paint();
-}
-function deleteDialog(){
-  const b=modal("Delete your account?",`<p class="muted small" style="margin-bottom:12px;line-height:1.6">Your profile, photos, likes and matches are deleted right away. The people you chatted with can still read your messages for 7 days, without your name and photo. Then the chats are gone too.${isMember()?" Your remaining Pro time ends too.":""}</p>
-    <button type="button" class="listopt" id="delSure" aria-pressed="false"><span class="tick">${I.check}</span><span>I understand this can't be undone</span></button>
-    <button class="btn danger" id="okDelAcc" style="margin-top:12px" disabled>Delete my account</button>
-    <button class="btn ghost" id="noDelAcc" style="margin-top:10px">Cancel</button>`);
-  $("#noDelAcc",b).onclick=closeModal;
-  $("#delSure",b).onclick=e=>{ const on=e.currentTarget.classList.toggle("on"); e.currentTarget.setAttribute("aria-pressed",on); $("#okDelAcc",b).disabled=!on; };
-  $("#okDelAcc",b).onclick=async()=>{
-    const btn=$("#okDelAcc",b); btn.disabled=true; btn.textContent="Deleting…";
-    const r=await Account.deleteMine();
-    if(!r.ok){ closeModal(); console.warn("[delete]",r.message); toast("Couldn't delete your account. Check your connection and try again.",4200); return; }
-    closeModal(); $$("#frame .sheet").forEach(x=>x.remove());
-    try{ Object.keys(localStorage).filter(k=>k.startsWith("zm:")&&k!=="zm:theme").forEach(k=>localStorage.removeItem(k)); }catch(e){}
-    await logout("Your account has been deleted. Goodbye.");
-  };
-}
+/* ---------- deactivate or delete my account ---------- */
+function openAccount(){
+  if(App.preview){ toast("Not available in preview mode"); return; }
+  const s=el("div","sheet accpg"), day=n=>{ const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()+n); return d; }, iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  const OPT=[["","Until I come back"],["7","1 week"],["30","1 month"],["90","3 months"],["date","Pick a date"]]; let pickd="", date="";
+  const fact=(i,t)=>`<li>${i}<span>${t}</span></li>`;
+  s.innerHTML=`<div class="topbar line"><button class="iconbtn" id="acBack" aria-label="Back">${I.back}</button><h2 style="flex:1;font-size:18px">Your account</h2></div>
+    <div class="scroll pad">
+      <section class="acsec"><h3>Take a break</h3><p class="muted">Deactivate your account for as long as you like. Nothing is deleted.</p>
+        <ul class="acfacts">${fact(ICO_MOON,"You disappear from People, Liked You and PandaGo")}${fact(I.chat,"Your matches and chats stay. Your matches still see your name, but not your photo, and they can't message or call you")}${fact(ICO_BELL,"You get no notifications")}</ul>
+        <h4>How long?</h4><div class="chips" id="acOpt">${OPT.map(([k,t])=>`<button type="button" class="chip${k===pickd?" on":""}" data-k="${k}" aria-pressed="${k===pickd}">${t}</button>`).join("")}</div>
+        <input type="date" class="input" id="acDate" aria-label="Come back on" min="${iso(day(1))}" max="${iso(day(730))}" hidden>
+        <p class="acnote" id="acNote" aria-live="polite"></p>
+        <button class="btn" id="acOff">Deactivate account</button></section>
+      <section class="acsec"><h3>Leave for good</h3><p class="muted">Your profile, photos, likes and matches are deleted right away. This can't be undone.</p>
+        <button class="btn ghost acdel" id="delBtn">${ICO_BIN}Delete account</button></section></div>`;
+  $("#frame").appendChild(s);
+  const until=()=>pickd===""?0:pickd==="date"?(date?new Date(date+"T00:00:00").getTime():NaN):day(+pickd).getTime();
+  const paint=()=>{ $$("#acOpt .chip",s).forEach(c=>{ const on=c.dataset.k===pickd; c.classList.toggle("on",on); c.setAttribute("aria-pressed",on); });
+    $("#acDate",s).hidden=pickd!=="date"; const u=until(), ok=u===0||u>Date.now()+36e5;
+    $("#acNote",s).textContent=u===0?"Log in and tap Reactivate whenever you're ready.":ok?`Your account comes back by itself on ${fmtDay(new Date(u))}. You can also come back earlier.`:"Choose the day you want to be back.";
+    $("#acOff",s).disabled=!ok; };
+  $$("#acOpt .chip",s).forEach(c=>c.onclick=()=>{ pickd=c.dataset.k; paint(); if(pickd==="date"&&!date) try{ $("#acDate",s).showPicker(); }catch(e){} });
+  $("#acDate",s).oninput=$("#acDate",s).onchange=e=>{ date=e.target.value; paint(); };
+  $("#acBack",s).onclick=()=>s.remove();
+  $("#acOff",s).onclick=async e=>{ const u=until(); if(!(u===0||u>Date.now())) return;
+    if(Call.cur){ toast("End your call first"); return; }
+    const b=e.currentTarget, me=App.me; b.disabled=true; b.textContent="Deactivating…";
+    const r=await Account.pause(u); if(App.me!==me) return;
+    if(!r.ok){ b.textContent="Deactivate account"; paint(); toast("Couldn't deactivate. Check your connection and try again.",3600); return; }
+    const m=App.profile; shiftScreen(true,()=>{ if(App.me===me&&App.profile===m) pauseHere(r.until); }); };
+  $("#delBtn",s).onclick=deleteDialog;
+  paint();
+}
+function deleteDialog(){
+  const b=modal("Delete your account?",`${App.email?`<p class="delwho">${esc(App.email)}</p>`:""}<p class="muted small" style="margin-bottom:14px;line-height:1.6">Your profile, photos, likes and matches are deleted right away and can't be brought back. The people you chatted with can still read your messages for 7 days, without your name and photo.${hasPro()?" Your remaining Pro time ends too.":""}</p>
+    <label class="small" for="delWord" style="display:block;margin-bottom:6px">Type <b>DELETE</b> to confirm</label>
+    <input class="input" id="delWord" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="12">
+    <button class="btn danger" id="okDelAcc" style="margin-top:12px" disabled>Delete my account</button>
+    <button class="btn ghost" id="noDelAcc" style="margin-top:10px">Keep my account</button>`);
+  $("#noDelAcc",b).onclick=closeModal;
+  const sure=()=>$("#delWord",b).value.trim().toUpperCase()==="DELETE"; $("#delWord",b).oninput=()=>{ $("#okDelAcc",b).disabled=!sure(); };
+  $("#okDelAcc",b).onclick=async()=>{ if(!sure()) return;
+    const btn=$("#okDelAcc",b); btn.disabled=true; btn.textContent="Deleting…";
+    const r=await Account.deleteMine();
+    if(!r.ok){ closeModal(); console.warn("[delete]",r.message); toast("Couldn't delete your account. Check your connection and try again.",4200); return; }
+    closeModal(); $$("#frame .sheet").forEach(x=>x.remove());
+    try{ Object.keys(localStorage).filter(k=>k.startsWith("zm:")&&k!=="zm:theme").forEach(k=>localStorage.removeItem(k)); }catch(e){}
+    await logout("Your account has been deleted. Goodbye.");
+  };
+}
 const isBannedProfile=p=>BAD_STATUS.includes(String((p&&p.status)||"active").toLowerCase());
 async function startSession(user){
   const code=codeOf(user);
@@ -3158,40 +3219,49 @@ window.addEventListener("offline",paintNet);
 window.addEventListener("online",()=>{ paintNet(); if(App.me&&!App.preview&&App.screen==="app"&&!$("#frame .sheet")){ App._all=null; startRealtime(); quietSync(); if(App.tab==="people"&&!App.deck.length||App.tab==="discover") go("app",{tab:App.tab}); } });
 
 /* ------------------------- no connection on start ------------------------ */
-/* stop everything that runs for an active member and show the "come back" screen */
-function pauseHere(until){
-  clearInterval(startGuard._t); App.watchers.forEach(u=>{try{u()}catch(e){}}); App.watchers=[];
-  try{ PGLoc.stop(); LSset("zm:pgopen",""); }catch(e){}
-  closeModal(); $$("#frame .sheet").forEach(x=>x.remove()); $("#matchui").classList.remove("on"); App.openChatPid=null;
-  App.profile.pausedUntil=until; Profiles.remember(App.profile);
-  go("paused");
-}
-/* active again: start like after signing in */
-function comeBack(msg){
-  App.profile.pausedUntil=0; Profiles.remember(App.profile); profileCache.set(App.me,App.profile);
-  App.deck=[]; App._deckAt=0; App._all=null; App._socialFor=null; App._socialAt=0;
-  startGuard(); startRealtime(); Members.touch(App.me);
-  go("app",{tab:"people"}); if(msg) toast(msg,2600);
-}
-const ICO_MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.200A8.500 8.500 0 1 1 9.800 3.500a7 7 0 0 0 10.700 10.700z"/></svg>';
-const ICO_BIN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4.500h6V7M6.500 7l.8 12.500h9.400L17.500 7M10 11v5M14 11v5"/></svg>';
-ROUTES.paused = ()=>{
-  const nav=$("#nav"); if(nav) nav.classList.add("hide");
-  const p=App.profile||{}, u=p.pausedUntil||FOREVER, me=App.me;
-  render(`<div class="page"><div class="scroll pad pausedpg">
-    <span class="pz-av"><img src="${esc((p.photos&&p.photos[0])||artFor(p.code,p.name))}" alt=""><i>${ICO_MOON}</i></span>
-    <h1>Your account is deactivated</h1>
-    <p class="muted">No one new can find you${u>=FOREVER?"":` until <b>${esc(fmtDay(new Date(u)))}</b>`}. Your profile, matches and chats are kept.</p>
-    <button class="btn" id="pzOn">Reactivate account</button>
-    <button class="btn ghost" id="pzOut">Log out</button>
-    <button class="linkbtn" id="pzDel">Delete account</button></div></div>`);
-  const t=setInterval(()=>{ if(App.screen!=="paused"||App.me!==me){ clearInterval(t); return; } if(!isPaused(App.profile)){ clearInterval(t); comeBack("Your account is active again"); } },15000);
-  $("#pzOn").onclick=async e=>{ const b=e.currentTarget; b.disabled=true; b.textContent="Reactivating…";
-    const ok=await Account.resume(); if(App.me!==me||App.screen!=="paused") return;
-    if(ok) comeBack("Welcome back"); else { b.disabled=false; b.textContent="Reactivate account"; toast("Couldn't reactivate. Check your connection and try again.",3600); } };
-  $("#pzOut").onclick=()=>logout("You've been logged out. Your account stays deactivated.");
-  $("#pzDel").onclick=deleteDialog;
-};
+/* the short moment between active and deactivated. `then` changes the page underneath while it is covered */
+async function shiftScreen(off,then){
+  const p=App.profile||{}, o=el("div","shft "+(off?"off":"back")), first=esc((p.name||"").split(" ")[0]); o.setAttribute("role","status");
+  o.innerHTML=`<div class="ph"><svg viewBox="0 0 132 132" aria-hidden="true"><defs><linearGradient id="shG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7A3CF5"/><stop offset="1" stop-color="#E0489B"/></linearGradient></defs><circle class="tr" cx="66" cy="66" r="63.500"/><circle class="rg" cx="66" cy="66" r="63.500" pathLength="100"/></svg><img src="${esc((p.photos&&p.photos[0])||artFor(p.code,p.name))}" alt=""></div>
+    <div class="tw"><h2>${off?"Taking a break":"Bringing you back"}</h2><p>${off?"Hiding your profile":"Showing your profile again"}</p></div>`;
+  $("#frame").appendChild(o); void o.offsetWidth; o.classList.add("on"); await sleep(260); o.classList.add("run"); await sleep(1050);
+  const w=$(".tw",o); w.classList.add("sw"); await sleep(260); w.innerHTML=off?`<h2>You're hidden now</h2><p>Everything is kept for you</p>`:`<h2>Welcome back${first?", "+first:""}</h2><p>People can see you again</p>`; w.classList.remove("sw"); buzz(10);
+  try{ then(); }catch(e){ console.warn("[shift]",e); } await sleep(900); o.classList.add("bye"); setTimeout(()=>o.remove(),420);
+}
+/* stop everything that runs for an active member and show the "come back" screen */
+function pauseHere(until){
+  clearInterval(startGuard._t); App.watchers.forEach(u=>{try{u()}catch(e){}}); App.watchers=[];
+  try{ PGLoc.stop(); LSset("zm:pgopen",""); }catch(e){}
+  closeModal(); $$("#frame .sheet").forEach(x=>x.remove()); $("#matchui").classList.remove("on"); App.openChatPid=null;
+  App.profile.pausedUntil=until; Profiles.remember(App.profile);
+  go("paused");
+}
+/* active again: start like after signing in */
+function comeBack(msg){
+  App.profile.pausedUntil=0; Profiles.remember(App.profile); profileCache.set(App.me,App.profile);
+  App.deck=[]; App._deckAt=0; App._all=null; App._socialFor=null; App._socialAt=0;
+  startGuard(); startRealtime(); Members.touch(App.me);
+  go("app",{tab:"people"}); if(msg) toast(msg,2600);
+}
+const ICO_MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.200A8.500 8.500 0 1 1 9.800 3.500a7 7 0 0 0 10.700 10.700z"/></svg>';
+const ICO_BIN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4.500h6V7M6.500 7l.8 12.500h9.400L17.500 7M10 11v5M14 11v5"/></svg>';
+ROUTES.paused = ()=>{
+  const nav=$("#nav"); if(nav) nav.classList.add("hide");
+  const p=App.profile||{}, u=p.pausedUntil||FOREVER, me=App.me;
+  render(`<div class="page"><div class="scroll pad pausedpg">
+    <span class="pz-av"><img src="${esc((p.photos&&p.photos[0])||artFor(p.code,p.name))}" alt=""><i>${ICO_MOON}</i></span>
+    <h1>Your account is deactivated</h1>
+    <p class="muted">No one new can find you${u>=FOREVER?"":` until <b>${esc(fmtDay(new Date(u)))}</b>`}. Your profile, matches and chats are kept.</p>
+    <button class="btn" id="pzOn">Reactivate account</button>
+    <button class="btn ghost" id="pzOut">Log out</button>
+    <button class="linkbtn" id="pzDel">Delete account</button></div></div>`);
+  const t=setInterval(()=>{ if(App.screen!=="paused"||App.me!==me){ clearInterval(t); return; } if(!isPaused(App.profile)){ clearInterval(t); comeBack("Your account is active again"); } },15000);
+  $("#pzOn").onclick=async e=>{ const b=e.currentTarget; b.disabled=true; b.textContent="Reactivating…";
+    const ok=await Account.resume(); if(App.me!==me||App.screen!=="paused") return;
+    if(ok) shiftScreen(false,()=>{ if(App.me===me&&App.screen==="paused") comeBack(); }); else { b.disabled=false; b.textContent="Reactivate account"; toast("Couldn't reactivate. Check your connection and try again.",3600); } };
+  $("#pzOut").onclick=()=>logout("You've been logged out. Your account stays deactivated.");
+  $("#pzDel").onclick=deleteDialog;
+};
 ROUTES.offline = ({retry})=>{
   $("#nav").classList.add("hide");
   render(`<div class="page"><div class="scroll pad" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
@@ -3257,18 +3327,19 @@ ROUTES.setup = ({step=0})=>{
     <div style="padding:10px 20px calc(16px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--paper)">
       <button class="btn" id="nextBtn">${step===SETUP_STEPS-1?"Continue to interests":"Continue"}</button>
     </div></div>`);
+  /* leaving keeps the account and what is filled in. Deleting is only ever done in the delete dialog, by typing the word */
   const askLeave=()=>{
-    const b=modal("Leave account setup?",`<p class="muted small" style="margin-bottom:16px;line-height:1.6">Your account isn't finished yet. You can continue where you left off, or cancel and remove this account.</p>
-      <button class="btn" id="contAcc">Continue account creation</button>
-      <button class="btn danger" id="cancelAcc" style="margin-top:10px">Cancel account creation</button>`,{dismissable:false});
+    const b=modal("Finish later?",`<p class="muted small" style="margin-bottom:16px;line-height:1.6">Your account is kept. Log in again whenever you like and carry on from here.</p>
+      <button class="btn" id="contAcc">Keep going</button>
+      <button class="btn ghost" id="laterAcc" style="margin-top:10px">Log out and finish later</button>
+      <button class="linkbtn" id="dropAcc" style="display:block;margin:16px auto 0;color:var(--ink-3)">Delete this account</button>`,{dismissable:false});
     $("#contAcc",b).onclick=closeModal;
-    $("#cancelAcc",b).onclick=async()=>{
-      const btn=$("#cancelAcc",b); btn.disabled=true; btn.textContent="Cancelling…";
-      if(!App.preview){ try{ await Account.deleteMine(); }catch(e){ console.warn(e); } }   /* removes the half-made account; if that isn't possible we still sign out */
-      closeModal();
-      try{ Object.keys(localStorage).filter(k=>k.startsWith("zm:")&&k!=="zm:theme").forEach(k=>localStorage.removeItem(k)); }catch(e){}
-      App.setupDraft=null;
-      await logout("Account creation cancelled.");
+    $("#dropAcc",b).onclick=()=>{ closeModal(); deleteDialog(); };
+    $("#laterAcc",b).onclick=async()=>{
+      const btn=$("#laterAcc",b); btn.disabled=true; btn.textContent="Saving…";
+      if(!App.preview&&d.photos&&d.photos.some(Boolean)) try{ await Promise.race([Profiles.save(d),sleep(6000)]); }catch(e){ console.warn("[setup]",e); }
+      closeModal(); App.setupDraft=null;
+      await logout("Your account is saved. Log in any time to finish it.");
     };
   };
   /* a member whose profile is finished only came here to add something new: they can leave, and are never offered to remove the account */
@@ -3320,11 +3391,11 @@ function setupPhotos(body,d){
   const draw=()=>{
     grid.innerHTML=Array.from({length:MAX_PHOTOS},(_,i)=>{
       const src=d.photos[i];
-      return `<div class="pslot ${src?"filled":""}" data-i="${i}">
+      return `<div class="pcell"><div class="pslot ${src?"filled":""}" data-i="${i}">
         ${src?`<img src="${src}" alt="">
-          <button class="x" data-del="${i}" aria-label="Remove photo">×</button>
-          ${i===0?`<span class="main">Main</span>`:""}`
-        :`<span class="add">${I.plus}</span><span class="req">${i<REQ_PHOTOS?"Required":"Optional"}</span>`}</div>`;
+          <button class="x" data-del="${i}" aria-label="Remove photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+          `
+        :`<span class="add">${I.plus}</span>`}</div><p class="pcap${src?" has":""}">${i===0?"Profile photo":src?"Photo "+(i+1):i<REQ_PHOTOS?"Required":"Optional"}</p></div>`;
     }).join("");
     $$(".pslot",grid).forEach(s=>s.onclick=e=>{
       if(busy) return;
@@ -3390,20 +3461,16 @@ function setupLocation(body,d){
   const chip=(label,name)=>`<button class="chip" data-label="${esc(label)}" aria-pressed="${d.loc.label===label}">${pinIc} ${esc(name)}</button>`;
   const rad=Math.min(d.loc.radius||DEFAULT_RADIUS,MAX_RADIUS);
   body.innerHTML=`
-    <button class="card" id="gpsBtn" style="width:100%;display:flex;gap:13px;align-items:center;text-align:left;margin-bottom:12px">
-      <span class="iconbtn" style="background:var(--honey);border-color:transparent">${I.gps}</span>
-      <span style="flex:1"><b style="display:block;font-size:15.5px">Use current location</b>
-      <span class="small muted" id="gpsState">Detect where you are right now with GPS</span></span></button>
-    <div class="field" style="margin-top:6px"><label>Divisions of Bangladesh</label>
+    <div class="lcgrp">
+      <button type="button" id="gpsBtn" aria-pressed="${d.loc.mode==="gps"&&!!d.loc.label}"><i>${I.gps}</i><span><b>Use my current location</b><small id="gpsState" aria-live="polite">Your exact spot is never shown</small></span><em></em></button>
+      <button type="button" id="globalBtn" aria-pressed="${d.loc.mode==="global"}"><i>${I.globe}</i><span><b>Anywhere in the world</b><small>Meet people outside your city</small></span><em></em></button>
+    </div>
+    <div class="field"><label>Divisions of Bangladesh</label>
       <div class="chips" id="divs">${DIVISIONS.map(x=>chip(x,x)).join("")}</div></div>
     <div class="field"><label for="sq">Search any area or postcode</label>
       <div class="search"><span>${I.search}</span>
       <input id="sq" placeholder="e.g. Bashundhara, 1229, London" style="padding-left:42px;height:54px;border-radius:14px;width:100%;border:1.5px solid var(--line);background:var(--paper)"></div>
       <div class="help">Type an area and press enter to pin it as your discovery location.</div></div>
-    <button class="card" id="globalBtn" style="width:100%;display:flex;gap:13px;align-items:center;text-align:left;margin-bottom:16px;${d.loc.mode==="global"?"border-color:var(--violet)":""}">
-      <span class="iconbtn" style="background:var(--love);border-color:transparent;color:#fff">${I.globe}</span>
-      <span style="flex:1"><b style="display:block;font-size:15.5px">Anywhere in the world</b>
-      <span class="small muted">Discovery mode — explore people outside your city</span></span></button>
     <div class="field"><label>Discovery radius — <b id="rv">${rad} km</b></label>
       <input type="range" id="rad" min="5" max="${MAX_RADIUS}" step="5" value="${rad}">
       <div class="help" style="display:flex;justify-content:space-between"><span>5 km</span><span>${MAX_RADIUS} km</span></div></div>
@@ -3415,7 +3482,7 @@ function setupLocation(body,d){
     d.loc.lat=coords?+(+coords[0]).toFixed(2):null; d.loc.lng=coords?+(+coords[1]).toFixed(2):null;   /* ~1 km: other members can read this, so never store an exact spot */
     $("#locNow").textContent=label;
     $$("[data-label]",body).forEach(x=>x.setAttribute("aria-pressed",x.dataset.label===label));
-    $("#globalBtn").style.borderColor = mode==="global"?"var(--violet)":"var(--line)";
+    $("#globalBtn").setAttribute("aria-pressed",mode==="global"); $("#gpsBtn").setAttribute("aria-pressed",mode==="gps");
   };
   $$("[data-label]",body).forEach(b=>b.onclick=()=>setLoc(b.dataset.label,"hub",coordsFromLabel(b.dataset.label)));
   $("#globalBtn").onclick=()=>{ d.loc.radius=MAX_RADIUS; $("#rad").value=MAX_RADIUS; $("#rv").textContent=MAX_RADIUS+" km";
@@ -3427,14 +3494,14 @@ function setupLocation(body,d){
 
   $("#gpsBtn").onclick=async()=>{
     const st=$("#gpsState"), btn=$("#gpsBtn");
-    btn.disabled=true; st.textContent="Locating you… allow location access if your browser asks";
+    btn.disabled=true; btn.classList.add("busy"); st.textContent="Finding you. Allow location if your phone asks";
     try{
       const pos=await locateMe();
       const lat=pos.coords.latitude, lng=pos.coords.longitude;
-      st.textContent="Found you — finding the area name…";
+      st.textContent="Found you. Getting the area name";
       const name=await reverseGeocode(lat,lng);
       const label=name||nearestPlace(lat,lng);
-      if(!label){ st.textContent="Found you, but couldn't get the area name. Try again, or type your area below."; btn.disabled=false; return; }
+      if(!label){ st.textContent="Found you, but couldn't get the area name. Try again, or type your area below."; btn.disabled=false; btn.classList.remove("busy"); return; }
       setLoc(label,"gps",[lat,lng]);
       const acc=pos.coords.accuracy;
       st.textContent="Located: "+label+(acc?` (±${acc>1000?(acc/1000).toFixed(1)+" km":Math.round(acc)+" m"})`:"");
@@ -3442,7 +3509,7 @@ function setupLocation(body,d){
     }catch(err){
       st.textContent=geoErrorText(err); toast(geoErrorText(err),4200);
     }
-    btn.disabled=false;
+    btn.disabled=false; btn.classList.remove("busy");
   };
 }
 
@@ -3666,7 +3733,7 @@ const ZP=(()=>{ const O=[[24,12.500],[17.500,6.500],[9.500,7],[3.500,14.500],[5,
   return v=>v===false?B:A; })();
 /* a flash of light over every Pro mark on screen, like a stone that catches the sun. Between two flashes nothing runs. */
 const proShine=()=>{ if(document.hidden||matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  $$(".zpon").forEach((x,i)=>{ if(!x.getClientRects().length) return; setTimeout(()=>{ x.classList.add("go"); setTimeout(()=>x.classList.remove("go"),1300); },Math.min(i,8)*110); }); };
+  $$(".zpon").forEach((x,i)=>{ if(!x.getClientRects().length||x.closest(".zpass.off")) return; setTimeout(()=>{ x.classList.add("zpflash"); setTimeout(()=>x.classList.remove("zpflash"),1300); },Math.min(i,8)*110); }); };
 setInterval(proShine,4500);
 const proMark=p=>isMember(p)?`<span class="zpm" role="img" aria-label="Zooians Pro" title="Zooians Pro">${ZP()}</span>`:"";
 const proPill=p=>isMember(p)?`<span class="vpill zpv">${ZP()}Pro</span>`:"";
@@ -3676,10 +3743,10 @@ const PASS_LINES=(()=>{ let h=""; return ()=>{ if(h) return h; const W=350,H=221
 /* the pass: tilts with the finger, its foil moves with it */
 function passHTML(p){
   const on=isMember(p), left=p.memberUntil?Math.max(1,Math.ceil((p.memberUntil-Date.now())/864e5)):0;
-  return `<div class="zpw"><div class="zpass ${on?"":"off"}" id="zpass"><i class="tone"></i>${PASS_LINES()}<i class="glare"></i>
-    <div class="zpt">Zooians <b>Pro</b></div><div class="zpa">${ZP(on)}</div>
-    <div class="zpb"><div><small>${on?"Member":"Paused"}</small><b>${esc((p.name||"").split(" ")[0])}</b></div><div class="r"><small>${p.memberUntil?"Valid until":"Valid"}</small><b>${p.memberUntil?proLast(p):"No end date"}</b></div></div></div></div>
-    <button type="button" class="zsw" id="proSw" role="switch" aria-checked="${on}"><span class="tx"><b>${on?"Pro is on":"Pro is off"}</b><small>${on?`${left?`${left} day${left===1?"":"s"} left. `:""}Others see the Pro mark next to your name.`:`You're using the free app now. Switch it back on whenever you like${p.memberUntil?" until "+proLast(p):""}.`}</small></span><i></i></button>
+  return `<div class="zpw"><div class="zpass ${on?"":"off"}" id="zpass"><i class="grey"></i><i class="tone"></i>${PASS_LINES()}<i class="glare"></i><i class="sheen"></i>
+    <div class="zpt">Zooians <b>Pro</b></div><div class="zpa">${ZP(false)}${ZP()}</div>
+    <div class="zpb"><div><small class="zpst">${on?"Member":"Paused"}</small><b>${esc((p.name||"").split(" ")[0])}</b></div><div class="r"><small>${p.memberUntil?"Valid until":"Valid"}</small><b>${p.memberUntil?proLast(p):"No end date"}</b></div></div></div></div>
+    <button type="button" class="zsw" id="proSw" role="switch" aria-checked="${on}"><span class="tx"><b>${on?"Pro is on":"Pro is off"}</b><small>${on?`${left?`${left} day${left===1?"":"s"} left. `:""}Others see the Pro mark next to your name.`:`You're using the free app. Switch it on any time${p.memberUntil?" until "+proLast(p):""}.`}</small></span><i></i></button>
     <p class="zpn">${on?"You can switch it off and on as often as you want.":"Nothing is lost."}${p.memberUntil?" The days keep counting while it's off.":""}</p>`;
 }
 function wirePass(root){
@@ -3687,10 +3754,16 @@ function wirePass(root){
   const mv=e=>{ const r=w.getBoundingClientRect(), x=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)), y=Math.min(1,Math.max(0,(e.clientY-r.top)/r.height)); c.classList.add("held"); c.style.setProperty("--x",x.toFixed(3)); c.style.setProperty("--y",y.toFixed(3)); };
   w.addEventListener("pointermove",mv); w.addEventListener("pointerdown",mv);
   ["pointerleave","pointerup","pointercancel"].forEach(n=>w.addEventListener(n,()=>c.classList.remove("held")));
-  $("#proSw",root).onclick=async e=>{ const b=e.currentTarget, on=!isMember(); if(b.disabled) return; b.disabled=true; b.setAttribute("aria-checked",on); buzz(18);
-    const ok=await Pro.set(on); if(!root.isConnected) return;
-    if(!ok){ b.disabled=false; b.setAttribute("aria-checked",!on); return; }
-    root.innerHTML=passHTML(App.profile); wirePass(root); setTimeout(proShine,150); $("#proSw",root).focus({preventScroll:true}); };
+  /* the colours come and go facet by facet, in the order the light runs */
+  $$(".zpon>path:not(.zpg)",c).forEach((x,i)=>{ const f=$$(".zpf path",c)[i]; if(f) x.style.setProperty("--d",f.style.getPropertyValue("--t")); });
+  /* First the server says yes, meanwhile the heart breathes. Then the card changes, and the words last. */
+  $("#proSw",root).onclick=async e=>{ const b=e.currentTarget, on=!isMember(), put=v=>b.setAttribute("aria-checked",v); if(b.disabled) return; b.disabled=true; put(on); buzz(12); c.classList.add("busy");
+    const [ok]=await Promise.all([Pro.set(on),sleep(420)]); if(!root.isConnected) return; c.classList.remove("busy","lit");
+    if(!ok){ b.disabled=false; put(!on); return; }
+    c.classList.toggle("off",!on); root.classList.add("turn"); await sleep(210); if(!root.isConnected) return;
+    const n=el("div"); n.innerHTML=passHTML(App.profile); [".zpb .zpst",".zsw .tx",".zpn"].forEach(q=>$(q,root).innerHTML=$(q,n).innerHTML);
+    root.classList.remove("turn"); await sleep(940); if(!root.isConnected) return;
+    if(on){ c.classList.add("lit"); proShine(); buzz(8); } b.disabled=false; };
 }
 const Pro={
   async set(on){ const me=App.me, {data,error}=await sb.rpc("zm_pro_switch",{p_on:on}).then(r=>r,e=>({error:e||{}})); if(App.me!==me) return false;
@@ -5046,33 +5119,33 @@ async function showMatch(other){
    LIKED YOU
    ========================================================================== */
 async function viewLiked(root){
-  /* the server picks today's people: 2 a day, 10 with Pro. The rest is only a number */
-  if(!root) return; const run=viewLiked._n=(viewLiked._n||0)+1;
-  const pro=isMember(), Q=App.liked||{}, incoming=waitingLikes(), rest=Math.max(0,waitingCount()-incoming.length), limit=Q.limit||(pro?PLAN.likedPro:PLAN.likedFree);
-  const old=Q.next&&Date.now()>=Q.next, sig=()=>waitingLikes().map(l=>l.from).join()+"|"+waitingCount();
-  if(old||Date.now()-(viewLiked._at||0)>30000||viewLiked._for!==App.me+pro){ viewLiked._at=Date.now(); viewLiked._for=App.me+pro; const was=sig(), me=App.me;      /* a new day, new Pro or simply a while ago: ask again */
-    Social.likedBy(me).then(l=>{ if(App.me!==me) return; App.likedYou=l; paintBadges(); if(run===viewLiked._n&&root.isConnected&&App.tab==="liked"&&sig()!==was) viewLiked(root); }); }
-  root.innerHTML=`<div class="topbar"><h2>Liked you</h2></div><div id="likedList"></div><div id="likedMore"></div>`;
-  const list=$("#likedList"), more=$("#likedMore");
-  const tomorrow=(()=>{ if(!Q.next) return "tomorrow"; const h=Math.ceil((Q.next-Date.now())/36e5); return h<=1?"within an hour":h<24?`in ${h} hours`:"tomorrow"; })();
-  if(rest){
-    const extra=Math.min(rest,PLAN.likedPro-PLAN.likedFree);
-    more.innerHTML=`<div class="lkmore"><div class="lkrow">${Array.from({length:Math.min(5,rest)},()=>`<i>${I.lock}</i>`).join("")}</div>
-      <b>${rest} more ${rest===1?"person likes":"people like"} you</b>
-      <p>${pro?`You see ${limit} people a day. The next ones come ${tomorrow}.`:`You see ${limit} people a day for free. The next ones come ${tomorrow}, or see up to ${PLAN.likedPro-PLAN.likedFree} more today with Pro.`}</p>
-      ${pro?"":`<button class="btn" id="seeWho">See ${extra} more now</button>`}</div>`;
-    if($("#seeWho")) $("#seeWho").onclick=()=>openPro("liked",`See up to ${PLAN.likedPro} people who liked you every day, instead of ${PLAN.likedFree}.`);
-  }
-  if(!incoming.length){
-    list.innerHTML=`<div style="text-align:center;padding:44px 30px ${rest?14:44}px">
-      <div style="width:140px;margin:0 auto">${pandaSVG("m")}</div>
-      <h2 style="margin-top:12px">${rest?"That's everyone for today":"Nobody waiting yet"}</h2>
-      <p class="muted small" style="margin-top:8px;line-height:1.6">${rest?"You answered everyone you could see today. You may also come across the others in People.":"When someone likes you, they appear here with their name and photo. Like them back and you match right away."}</p>
-      <button class="btn sm" id="goSwipe" style="margin:16px auto 0">Start swiping</button></div>`;
-    $("#goSwipe").onclick=()=>go("app",{tab:"people"}); return;
-  }
-  list.innerHTML=`<div class="lkday"><b>Today's likes</b><span class="small muted">${incoming.length}${rest?` of ${incoming.length+rest}`:""}</span></div>`;
-  await warmProfiles(incoming.map(l=>l.from)); if(run!==viewLiked._n||!list.isConnected) return;
+  /* the server picks today's people: 2 a day, 10 with Pro. The rest is only a number */
+  if(!root) return; const run=viewLiked._n=(viewLiked._n||0)+1;
+  const pro=isMember(), Q=App.liked||{}, incoming=waitingLikes(), rest=Math.max(0,waitingCount()-incoming.length), limit=Q.limit||(pro?PLAN.likedPro:PLAN.likedFree);
+  const old=Q.next&&Date.now()>=Q.next, sig=()=>waitingLikes().map(l=>l.from).join()+"|"+waitingCount();
+  if(old||Date.now()-(viewLiked._at||0)>30000||viewLiked._for!==App.me+pro){ viewLiked._at=Date.now(); viewLiked._for=App.me+pro; const was=sig(), me=App.me;      /* a new day, new Pro or simply a while ago: ask again */
+    Social.likedBy(me).then(l=>{ if(App.me!==me) return; App.likedYou=l; paintBadges(); if(run===viewLiked._n&&root.isConnected&&App.tab==="liked"&&sig()!==was) viewLiked(root); }); }
+  root.innerHTML=`<div class="topbar"><h2>Liked you</h2></div><div id="likedList"></div><div id="likedMore"></div>`;
+  const list=$("#likedList"), more=$("#likedMore");
+  const tomorrow=(()=>{ if(!Q.next) return "tomorrow"; const h=Math.ceil((Q.next-Date.now())/36e5); return h<=1?"within an hour":h<24?`in ${h} hours`:"tomorrow"; })();
+  if(rest){
+    const extra=Math.min(rest,PLAN.likedPro-PLAN.likedFree);
+    more.innerHTML=`<div class="lkmore"><div class="lkrow">${Array.from({length:Math.min(5,rest)},()=>`<i>${I.lock}</i>`).join("")}</div>
+      <b>${rest} more ${rest===1?"person likes":"people like"} you</b>
+      <p>${pro?`You see ${limit} people a day. The next ones come ${tomorrow}.`:`You see ${limit} people a day for free. The next ones come ${tomorrow}, or see up to ${PLAN.likedPro-PLAN.likedFree} more today with Pro.`}</p>
+      ${pro?"":`<button class="btn" id="seeWho">See ${extra} more now</button>`}</div>`;
+    if($("#seeWho")) $("#seeWho").onclick=()=>openPro("liked",`See up to ${PLAN.likedPro} people who liked you every day, instead of ${PLAN.likedFree}.`);
+  }
+  if(!incoming.length){
+    list.innerHTML=`<div style="text-align:center;padding:44px 30px ${rest?14:44}px">
+      <div style="width:140px;margin:0 auto">${pandaSVG("m")}</div>
+      <h2 style="margin-top:12px">${rest?"That's everyone for today":"Nobody waiting yet"}</h2>
+      <p class="muted small" style="margin-top:8px;line-height:1.6">${rest?"You answered everyone you could see today. You may also come across the others in People.":"When someone likes you, they appear here with their name and photo. Like them back and you match right away."}</p>
+      <button class="btn sm" id="goSwipe" style="margin:16px auto 0">Start swiping</button></div>`;
+    $("#goSwipe").onclick=()=>go("app",{tab:"people"}); return;
+  }
+  list.innerHTML=`<div class="lkday"><b>Today's likes</b><span class="small muted">${incoming.length}${rest?` of ${incoming.length+rest}`:""}</span></div>`;
+  await warmProfiles(incoming.map(l=>l.from)); if(run!==viewLiked._n||!list.isConnected) return;
   for(const l of incoming){
     const p=await profileOf(l.from); if(run!==viewLiked._n) return;
     const matched=App.matches.some(m=>m.members.includes(p.code));
@@ -5088,7 +5161,7 @@ async function viewLiked(root){
         <button class="roundbtn" data-like="${p.code}">${I.heart}</button>`}`;
     row.querySelector("img").onclick=()=>openProfileSheet(p,{readonly:true});
     row.querySelector(".t").onclick=()=>openProfileSheet(p,{readonly:true});
-    const gone=()=>{ if(App.liked&&App.liked.waiting) App.liked.waiting--; if(App.plan&&App.plan.likes_waiting) App.plan.likes_waiting--; paintBadges(); viewLiked(root); };
+    const gone=()=>{ if(App.liked&&App.liked.waiting) App.liked.waiting--; if(App.plan&&App.plan.likes_waiting) App.plan.likes_waiting--; paintBadges(); viewLiked(root); };
     const lb=row.querySelector("[data-like]");
     if(lb) lb.onclick=async()=>{ if(row._b) return; row._b=1; row.style.opacity=".5"; const r=await doLike(p,false);
       if(r==="limit"||r==="error"){ row._b=0; row.style.opacity=""; if(r==="limit"&&!$("#frame .sheet")) openPro("swipes","You've used your free swipes for now. This like will wait for you."); return; }
@@ -5105,31 +5178,31 @@ async function viewLiked(root){
 /* ==========================================================================
    CHATS
    ========================================================================== */
-/* press and hold (or right-click) = a small menu. The tap that follows the hold is swallowed. */
-function onHold(node,fn){
-  let t=0,x=0,y=0,fired=0,ate=false; const stop=()=>{ clearTimeout(t); t=0; };
-  const fire=e=>{ stop(); if(fn.can&&!fn.can(e)) return; fired=Date.now(); ate=true; getSelection&&getSelection().removeAllRanges(); buzz(15); fn(e); };
-  node.addEventListener("pointerdown",e=>{ stop(); ate=false; if(e.pointerType==="mouse"||!e.isPrimary) return; x=e.clientX; y=e.clientY; t=setTimeout(()=>fire(e),430); });
-  node.addEventListener("pointermove",e=>{ if(t&&Math.hypot(e.clientX-x,e.clientY-y)>9) stop(); });
-  ["pointerup","pointercancel","pointerleave"].forEach(n=>node.addEventListener(n,stop));
-  node.addEventListener("contextmenu",e=>{ if(Date.now()-fired<900){ e.preventDefault(); return; } if(fn.can&&!fn.can(e)) return; e.preventDefault(); fire(e); });
-  node.addEventListener("click",e=>{ if(ate){ ate=false; e.preventDefault(); e.stopImmediatePropagation(); } },true);
-}
-/* the two choices that belong to one chat; used by the menu in the chat and by holding a row in the list */
-const chatOpts=p=>{ const m=App.matches.find(x=>x.members.includes(p.code)); return m?`<button class="listopt" id="mMute">${m.muted?I.bell:I.belloff}<span>${m.muted?"Unmute":"Mute"}</span></button>
-    ${m.lastMsg||(App.notes||[]).some(n=>n.from===p.code)||(App.openChatPid===m.id&&$("#msgs .bub"))?`<button class="listopt" id="mClear">${I.trash}<span>Delete chat</span></button>`:""}`:""; };
-function wireChatOpts(b,p){
-  const m=App.matches.find(x=>x.members.includes(p.code)), mu=$("#mMute",b), cl=$("#mClear",b);
-  if(mu) mu.onclick=()=>{ closeModal(); Chat.mute(p,!m.muted); };
-  if(cl) cl.onclick=()=>{
-    const c=modal("Delete this chat?",`<p class="muted small" style="margin-bottom:14px;line-height:1.55">All messages are deleted for you only and can't be brought back. ${esc(p.name)} still has the chat, and you stay matched.</p>
-      <button class="btn danger" id="okCl">Delete chat</button>
-      <button class="btn ghost" id="noCl" style="margin-top:10px">Cancel</button>`);
-    $("#noCl",c).onclick=closeModal;
-    $("#okCl",c).onclick=async()=>{ const x=$("#okCl",c); x.disabled=true; x.textContent="Deleting…"; const done=await Chat.clear(p); closeModal(); if(!done) return;
-      paintBadges(); toast("Chat deleted"); const back=App.openChatPid&&$("#cBack"); if(back) back.click(); else if(viewChats.soft) viewChats.soft(); }; };
-}
-function chatMenu(p){ wireChatOpts(modal(p.name,chatOpts(p)),p); }
+/* press and hold (or right-click) = a small menu. The tap that follows the hold is swallowed. */
+function onHold(node,fn){
+  let t=0,x=0,y=0,fired=0,ate=false; const stop=()=>{ clearTimeout(t); t=0; };
+  const fire=e=>{ stop(); if(fn.can&&!fn.can(e)) return; fired=Date.now(); ate=true; getSelection&&getSelection().removeAllRanges(); buzz(15); fn(e); };
+  node.addEventListener("pointerdown",e=>{ stop(); ate=false; if(e.pointerType==="mouse"||!e.isPrimary) return; x=e.clientX; y=e.clientY; t=setTimeout(()=>fire(e),430); });
+  node.addEventListener("pointermove",e=>{ if(t&&Math.hypot(e.clientX-x,e.clientY-y)>9) stop(); });
+  ["pointerup","pointercancel","pointerleave"].forEach(n=>node.addEventListener(n,stop));
+  node.addEventListener("contextmenu",e=>{ if(Date.now()-fired<900){ e.preventDefault(); return; } if(fn.can&&!fn.can(e)) return; e.preventDefault(); fire(e); });
+  node.addEventListener("click",e=>{ if(ate){ ate=false; e.preventDefault(); e.stopImmediatePropagation(); } },true);
+}
+/* the two choices that belong to one chat; used by the menu in the chat and by holding a row in the list */
+const chatOpts=p=>{ const m=App.matches.find(x=>x.members.includes(p.code)); return m?`<button class="listopt" id="mMute">${m.muted?I.bell:I.belloff}<span>${m.muted?"Unmute":"Mute"}</span></button>
+    ${m.lastMsg||(App.notes||[]).some(n=>n.from===p.code)||(App.openChatPid===m.id&&$("#msgs .bub"))?`<button class="listopt" id="mClear">${I.trash}<span>Delete chat</span></button>`:""}`:""; };
+function wireChatOpts(b,p){
+  const m=App.matches.find(x=>x.members.includes(p.code)), mu=$("#mMute",b), cl=$("#mClear",b);
+  if(mu) mu.onclick=()=>{ closeModal(); Chat.mute(p,!m.muted); };
+  if(cl) cl.onclick=()=>{
+    const c=modal("Delete this chat?",`<p class="muted small" style="margin-bottom:14px;line-height:1.55">All messages are deleted for you only and can't be brought back. ${esc(p.name)} still has the chat, and you stay matched.</p>
+      <button class="btn danger" id="okCl">Delete chat</button>
+      <button class="btn ghost" id="noCl" style="margin-top:10px">Cancel</button>`);
+    $("#noCl",c).onclick=closeModal;
+    $("#okCl",c).onclick=async()=>{ const x=$("#okCl",c); x.disabled=true; x.textContent="Deleting…"; const done=await Chat.clear(p); closeModal(); if(!done) return;
+      paintBadges(); toast("Chat deleted"); const back=App.openChatPid&&$("#cBack"); if(back) back.click(); else if(viewChats.soft) viewChats.soft(); }; };
+}
+function chatMenu(p){ wireChatOpts(modal(p.name,chatOpts(p)),p); }
 async function viewChats(root){
   const FL={all:"All chats",recent:"Recent",unread:"Unread",older:"Older"};
   App.chatFilter=FL[App.chatFilter]?App.chatFilter:"all";
@@ -5475,11 +5548,11 @@ async function pgUnblock(code){
   return true;
 }
 /* ---------------- block (works everywhere: People, Discover, chats, notes and PandaGo) ---------------- */
-/* the match ended: nothing of the old chat or its notes may come back if the two match again */
-function forgetPerson(code){
-  App.notes=(App.notes||[]).filter(n=>n.from!==code);
-  (App.matches||[]).forEach(m=>{ if(m.members.includes(code)) threadCache.delete(App.me+"|"+m.id); });
-}
+/* the match ended: nothing of the old chat or its notes may come back if the two match again */
+function forgetPerson(code){
+  App.notes=(App.notes||[]).filter(n=>n.from!==code);
+  (App.matches||[]).forEach(m=>{ if(m.members.includes(code)) threadCache.delete(App.me+"|"+m.id); });
+}
 async function blockUser(p){
   if(!sb||App.preview||!isUuid(p.code)){ toast("Not available in preview mode"); return false; }
   const {error}=await sb.rpc("zm_block_user",{other:p.code});
@@ -5841,9 +5914,9 @@ const Call={ cur:null,
     if(!row||row.status!=="ringing"||Date.now()-new Date(row.created_at).getTime()>RING_MS) return;
     if(this.cur){ if(this.cur.id!==row.id) sb.from("zm_calls").update({status:"busy",ended_at:new Date().toISOString()}).eq("id",row.id).then(()=>{},()=>{}); return; }
     if(this._inc===row.id) return; this._inc=row.id;           /* the live event and the start-up check can both bring the same call */
-    let q=App.matches.find(m=>m.members.includes(row.caller));
-    if(!q){ const r=await sb.from("chat_state").select("muted").eq("other_id",row.caller).maybeSingle().then(x=>x,()=>({})); q=r.data; }
-    if(q&&q.muted) return;                                     /* muted: no ringing; it shows as a missed call in the chat */
+    let q=App.matches.find(m=>m.members.includes(row.caller));
+    if(!q){ const r=await sb.from("chat_state").select("muted").eq("other_id",row.caller).maybeSingle().then(x=>x,()=>({})); q=r.data; }
+    if(q&&q.muted) return;                                     /* muted: no ringing; it shows as a missed call in the chat */
     const other=await profileOf(row.caller); if(this.cur||!App.me) return;
     const c=this.cur={role:"callee",id:row.id,row,pid:row.match_id,other,status:"ringing"};
     this.ui(other,"Incoming audio call…"); $("#callAv").classList.add("pulse"); this.buttons("incoming"); this.tone("ring");
@@ -5904,7 +5977,7 @@ const Call={ cur:null,
 if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener("devicechange",()=>{ if(Call.cur&&Call.cur.stream) Call.route(); });      /* headset plugged in or out */
 window.addEventListener("pagehide",()=>{ if(Call.cur&&Call.cur.id) Call.finish(Call.cur.t0?"done":"missed"); });
 
-const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], fmtDay=d=>`${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`;      /* 27 Dec 2026, the same on every phone */
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], fmtDay=d=>`${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`;      /* 27 Dec 2026, the same on every phone */
 /* Hold a message: it lifts out of the chat with the six reactions above it and what you can do below it.
    Lives in #modalRoot, so Back, Esc and a tap next to it close it like every other popup. */
 function msgMenu(b,{pg,rx,cur,react,acts}){
@@ -6165,7 +6238,7 @@ async function openChat(pid,other){
   };
   if(isUuid(other.code)&&!App.preview) Members.paused(other.code).then(v=>{ if(v===null||!sheet.isConnected) return; const was=away; other.pausedUntil=v; away=isPaused(other); if(was===away) return;
     gate(); profileCache.delete(other.code); profileOf(other.code).then(q=>{ if(q.code!==other.code||!sheet.isConnected) return; Object.assign(other,q); profileCache.set(other.code,other); away=isPaused(other); gate();      /* they left or came back: photo and all */
-      const src=(other.photos&&other.photos[0])||artFor(other.code,other.name); [$("#cAv",sheet),$(".pgf.b img",sheet)].forEach(i=>{ if(i){ i.dataset.face=(other.photos&&other.photos[0])||""; i.src=src; } }); }); });
+      const src=(other.photos&&other.photos[0])||artFor(other.code,other.name); [$("#cAv",sheet),$(".pgf.b img",sheet)].forEach(i=>{ if(i){ i.dataset.face=(other.photos&&other.photos[0])||""; i.src=src; } }); }); });
   gate(); pull();                                            /* the screen is usable while this loads; the timer above tries again */
   ta.addEventListener("input",()=>{ ta.style.height="auto"; ta.style.height=Math.min(ta.scrollHeight,110)+"px"; });
   /* the bubble shows at once; messages leave one after the other, so the order never changes */
@@ -6175,7 +6248,7 @@ async function openChat(pid,other){
     if(!error){ if(data){ settle(m,data); const x=App.matches.find(k=>k.id===pid||k.members.includes(other.code)); if(x&&data.at>=(x.lastAt||0)){ x.lastMsg=data.text; x.lastAt=data.at; x.lastFrom=App.me; } } else m.pending=false;
       sortList(); if(sheet.isConnected){ paint(); markRead(pid); gate(); } return; }
     const e=error.message||"", rule=/^paused/.test(e)?`${other.name} has deactivated their account for now`:/pandago_wait/.test(e)?"Wait for their reply before sending another message":/blocked/.test(e)?"You can't message this person":/row-level|policy|foreign key/i.test(e)?"This chat is closed":"";
-    if(/^paused/.test(e)) away=true;
+    if(/^paused/.test(e)) away=true;
     if(rule){ list=list.filter(x=>x!==m); if(!ta.value) ta.value=m.text; } else { m.pending=false; m.failed=true; }
     if(sheet.isConnected){ paint(); gate(); }
     toast(rule||(sheet.isConnected?"Message not sent. Tap it to try again.":`Your message to ${other.name} wasn't sent.`),3800);
@@ -6243,7 +6316,7 @@ async function viewProfile(root){
       <div class="pf-two"><button class="btn" id="editBtn">Edit profile</button><button class="btn ghost" id="previewBtn">Preview</button></div>
       <div class="pf-stats"><button id="stM"><b>${App.matches.length}</b><span>Matches</span></button><button id="stL"><b>${waitingLikes().length}</b><span>New likes</span></button><button id="stN"><b>${pendingNotes().length}</b><span>Requests</span></button></div>
       ${todo.length?`<div class="pf-sec pf-next"><div class="t"><b>Finish your profile</b><span>${todo.length} left</span></div><div class="pf-todo">${todo.map(i=>`<button data-go="${i[2]}">${i[3]}${i[1]}</button>`).join("")}</div></div>`:""}
-      ${has?"":`<button class="procard" id="proBtn"><span class="pl">${ZP()}Zooians Pro</span><p>Unlimited swipes, see who liked you and a 70 m PandaGo range.</p><span class="go">See what's included</span></button>`}
+      ${has?"":`<button class="procard" id="proBtn"><span class="pl">${ZP()}Zooians Pro</span><p>Unlimited swipes, see who liked you and a 70 m PandaGo range.</p><span class="go">See what's included</span></button>`}
       <h3 class="pf-h">Trust</h3>
       <div class="pf-sec">
         <button class="pf-row" id="verBtn"><span class="pf-ico ${p.verified?"ok":App.verifyState==="failed"?"bad":"v"}">${I.okc}</span><span class="tx"><b>Photo verification</b><small>${p.verified?"Others see a blue tick next to your name":App.verifyState==="review"?"Comparing your selfie with your photos":App.verifyState==="failed"?"The selfie didn't match. Use good light and try again":"Take a selfie to get a blue tick"}</small></span>${st}</button>
@@ -6288,7 +6361,7 @@ async function viewProfile(root){
     <button class="btn danger" id="okOut">Log out</button><button class="btn ghost" id="noOut" style="margin-top:10px">Stay</button>`);
     $("#okOut",b).onclick=()=>{closeModal();logout()}; $("#noOut",b).onclick=closeModal; };
   $("#helpBtn").onclick=openHelpCenter;
-  $("#accBtn").onclick=openAccount;
+  $("#accBtn").onclick=openAccount;
   $("#themeBtn").onclick=()=>{
     const order=["auto","light","dark"]; const cur=LSget("zm:theme")||"auto";
     const next=order[(order.indexOf(cur)+1)%3];
@@ -6788,6 +6861,7 @@ const BackNav=(()=>{
   const guard=()=>{ if(onGuard()) return; try{ history.pushState({zmBack:1},"",location.href); }catch(e){} };
   const on=id=>{ const x=$(id); return !!(x&&x.classList.contains("on")); };
   function stepBack(){
+    if($("#frame .shft")) return true;                                    /* between active and deactivated */
     if(on("#callui")) return true;                                       /* stay put during a call */
     if(on("#matchui")){ const k=$("#matchKeep"); if(k) k.click(); else $("#matchui").classList.remove("on"); return true; }
     if($("#modalRoot").innerHTML.trim()){ closeModal(); return true; }
