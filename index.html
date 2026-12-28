@@ -1554,6 +1554,10 @@ code.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var
 .pf-sec{background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden}
 .pf-h{font-size:14px;font-weight:700;color:var(--ink-2);margin:10px 4px -4px;font-family:var(--ff-b);letter-spacing:0}
 .pf-row{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;text-align:left;min-height:62px;transition:background .15s;color:var(--ink)}
+.pf-row.pf-out .tx b{color:var(--alert)}
+[data-theme=dark] .pf-row.pf-out .tx b{color:#FF7A80}
+.yaccpg .pf-h{margin:22px 4px 9px}.yaccpg .pf-h:first-child{margin-top:4px}
+.yaccpg .ya-em{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pf-row+.pf-row{border-top:1px solid var(--line)}
 .pf-row:hover,.pf-row:active{background:var(--honey-wash)}
 .pf-row .tx{flex:1;min-width:0}
@@ -2154,7 +2158,7 @@ const PHOTO_MAX_JPEG  = 120 * 1024;  // older iPhones that can't write WebP send
 
 const SHOW_SAMPLE_PROFILES = false;  // fake demo people (they can't be liked in a real database)
 const SHOW_PREVIEW_BUTTON  = false;  // builder shortcut on the login screen
-const APP_VERSION = "1.1.30";
+const APP_VERSION = "1.1.31";
 const ALLOW_TEMP_MAIL = false;     // fallback only. The real switch lives in Supabase: select public.set_temp_mail(true/false);
 const MEMBERSHIP_URL = "https://jointhezoogc.vercel.app/";
 const SUPPORT_URL    = "https://wa.me/message/F2JDXVCG2XHBI1";
@@ -3313,13 +3317,41 @@ function previewNewMember(){
   go("setup",{step:0});
 }
 
+/* ---------- your account: how I log in, keeping it safe, taking a break or leaving ---------- */
+function openYourAccount(){
+  if(App.preview){ toast("Not available in preview mode"); return; }
+  $$("#frame .yaccpg").forEach(x=>x.remove());
+  const pw=Auth.hasPassword(), u=(Auth.stored()||{}).user||{}, m=u.app_metadata||{}, g=(m.providers||[m.provider]).includes("google"), s=el("div","sheet yaccpg");
+  const chev='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
+  const row=(id,ico,title,sub)=>`<button class="pf-row" id="${id}"><span class="pf-ico">${ico}</span><span class="tx"><b>${title}</b><small>${sub}</small></span>${chev}</button>`;
+  s.innerHTML=`<div class="topbar line"><button class="iconbtn" id="yaBack" aria-label="Back">${I.back}</button><h2 style="flex:1;font-size:18px">Your account</h2></div>
+    <div class="scroll pad">
+      <h3 class="pf-h">Login</h3>
+      <div class="pf-sec"><div class="pf-row static"><span class="pf-ico">${I.mail}</span><span class="tx"><b class="ya-em">${esc(App.email||"No email")}</b><small>${g&&pw?"You log in with Google or a password":g?"You log in with Google":"You log in with this email"}. Only you can see it</small></span></div>
+        ${row("pwBtn",I.lock,pw?"Change password":"Add a password",pw?"Use one you don't use anywhere else":"Then you can also log in with your email")}</div>
+      <h3 class="pf-h">Safety</h3>
+      <div class="pf-sec">${row("othBtn",ICO_INSTALL_PHONE,"Log out other devices","Lost a phone, or used someone else's? You stay logged in here")}</div>
+      <h3 class="pf-h">Take a break or leave</h3>
+      <div class="pf-sec">${row("accBtn",ICO_MOON,"Deactivate or delete account","Hide your profile for a while, or remove it for good")}</div></div>`;
+  $("#frame").appendChild(s);
+  $("#yaBack",s).onclick=()=>s.remove();
+  $("#pwBtn",s).onclick=()=>{ s.remove(); go("changepw",{}); };
+  $("#accBtn",s).onclick=openAccount;
+  $("#othBtn",s).onclick=()=>{ const b=modal("Log out other devices?",`<p class="muted small" style="margin-bottom:14px;line-height:1.6">Every other phone and browser has to log in again. It can take up to an hour until they are all out.${pw?" If someone knows your password, change that too.":""}</p>
+      <button class="btn" id="othGo">Log out other devices</button><button class="btn ghost" id="othNo" style="margin-top:10px">Not now</button>`);
+    $("#othNo",b).onclick=closeModal;
+    $("#othGo",b).onclick=async()=>{ const x=$("#othGo",b); x.disabled=true; x.textContent="Logging out…"; let e; try{ e=(await sb.auth.signOut({scope:"others"})).error; }catch(z){ e=z; }
+      if(!x.isConnected) return; closeModal(); if(loginGone(e)){ loginEnded(); return; } toast(e?"Couldn't do that. Check your connection and try again.":"Other devices are being logged out",3600); }; };
+}
+const backToAccount=async()=>{ await go("app",{tab:"profile"}); if(App.screen==="app"&&App.tab==="profile") openYourAccount(); };
+const ICO_INSTALL_PHONE='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.500" width="12.500" height="9.500" rx="2"/><path d="M6.500 18H11M9.200 14v4"/><rect x="15" y="9.500" width="6" height="10.500" rx="1.600"/></svg>';
 /* ---------- deactivate or delete my account ---------- */
 function openAccount(){
   if(App.preview){ toast("Not available in preview mode"); return; }
   const s=el("div","sheet accpg"), day=n=>{ const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()+n); return d; }, iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
   const OPT=[["","Until I come back"],["7","1 week"],["30","1 month"],["90","3 months"],["date","Pick a date"]]; let pickd="", date="";
   const fact=(i,t)=>`<li>${i}<span>${t}</span></li>`;
-  s.innerHTML=`<div class="topbar line"><button class="iconbtn" id="acBack" aria-label="Back">${I.back}</button><h2 style="flex:1;font-size:18px">Your account</h2></div>
+  s.innerHTML=`<div class="topbar line"><button class="iconbtn" id="acBack" aria-label="Back">${I.back}</button><h2 style="flex:1;font-size:18px">Deactivate or delete</h2></div>
     <div class="scroll pad">
       <section class="acsec"><h3>Take a break</h3><p class="muted">Deactivate your account for as long as you like. Nothing is deleted.</p>
         <ul class="acfacts">${fact(ICO_MOON,"You disappear from People, Liked You and PandaGo")}${fact(I.chat,"Your matches and chats stay. Your matches still see your name, but not your photo, and they can't message or call you")}${fact(ICO_BELL,"You get no notifications")}</ul>
@@ -3585,7 +3617,7 @@ ROUTES.changepw = ({reset}={})=>{
       <button class="btn" id="savePw" type="submit">Save password</button>
     </form></div>`);
   const page=$("#pwForm"), here=()=>page.isConnected, al=(k,m)=>{ $("#pwAlert").innerHTML=m?`<div class="alert ${k}">${k==="ok"?I.okc:I.alert}<span>${esc(m)}</span></div>`:""; if(m) page.scrollTop=0; };
-  if(!reset) $("#bk").onclick=()=>go("app",{tab:"profile"});
+  if(!reset) $("#bk").onclick=backToAccount;
   $$("[data-eye]",page).forEach(b=>b.onclick=()=>{ const i=$("#"+b.dataset.eye), s=i.type==="password"; i.type=s?"text":"password"; b.innerHTML=s?I.eyeOff:I.eye; b.setAttribute("aria-label",s?"Hide password":"Show password"); });
   page.onsubmit=async e=>{ e.preventDefault(); const bt=$("#savePw"); if(bt.disabled) return;
     const o=has?$("#op").value:"", a=$("#np").value, b=$("#np2").value;
@@ -3600,7 +3632,7 @@ ROUTES.changepw = ({reset}={})=>{
     if(!here()) return;
     if(!old&&loginGone(error)){ loginEnded(); return; }
     if(error){ bt.disabled=false; bt.textContent="Save password"; al("err",old&&/invalid login/i.test(error.message||"")?"That's not your current password.":authError(error)); return; }
-    toast(has||reset?"Password changed. Other devices need to log in again.":"Password added",3800); if(reset) startSession(reset); else go("app",{tab:"profile"});
+    toast(has||reset?"Password changed. Other devices need to log in again.":"Password added",3800); if(reset) startSession(reset); else backToAccount();
   };
   if(has) $("#pwForgot").onclick=()=>forgotSheet(App.email);
 };
@@ -5448,7 +5480,7 @@ function faceCrop(url){
   const job=_faceQ.then(async()=>{
     try{
       await faceIdle();
-      const f=await loadFD(); const im=await loadFaceImg(url);
+      const f=await loadFD(); const im=await loadFaceImg(url); await faceIdle();   /* loading took a while: still quiet? */
       const d=await f.detectSingleFace(im,new f.TinyFaceDetectorOptions({inputSize:416,scoreThreshold:.35}));
       let out=null;
       if(d){
@@ -5469,7 +5501,7 @@ function faceCrop(url){
 let _lastTouch=Date.now(); ["pointerdown","touchmove","wheel","keydown"].forEach(t=>window.addEventListener(t,()=>{ _lastTouch=Date.now(); },{passive:true,capture:true}));
 async function faceIdle(){
   const nc=navigator.connection||{}; if(nc.saveData||/2g|3g/.test(nc.effectiveType||"")||(navigator.deviceMemory||8)<3) throw new Error("skip");
-  while(document.hidden||Date.now()-_lastTouch<5000||App.screen!=="app"||App.tab==="people"||$("#frame .sheet")||$("#modalRoot").innerHTML) await sleep(2500);
+  while(!quietScreen()||Date.now()-_lastTouch<5000||App.tab==="people") await sleep(2500);
   if(window.requestIdleCallback) await new Promise(r=>requestIdleCallback(r,{timeout:4000}));
 }
 function hydrateFaces(root){
@@ -6758,8 +6790,7 @@ async function viewProfile(root){
       ${has?"":`<button class="procard" id="proBtn"><span class="pl">${ZP()}Zooians Pro</span><p>Unlimited swipes, see who liked you and a 70 m PandaGo range.</p><span class="go">See what's included</span></button>`}
       <h3 class="pf-h">Trust</h3>
       <div class="pf-sec">
-        <button class="pf-row" id="verBtn"><span class="pf-ico ${p.verified?"ok":App.verifyState==="failed"?"bad":"v"}">${I.okc}</span><span class="tx"><b>Photo verification</b><small>${p.verified?"Others see a blue tick next to your name":App.verifyState==="review"?"Comparing your selfie with your photos":App.verifyState==="failed"?"The selfie didn't match. Use good light and try again":"Take a selfie to get a blue tick"}</small></span>${st}</button>
-        <div class="pf-row static"><span class="pf-ico">${I.mail}</span><span class="tx"><b style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(App.email||"No email")}</b><small>Your login. Only you can see this</small></span></div></div>
+        <button class="pf-row" id="verBtn"><span class="pf-ico ${p.verified?"ok":App.verifyState==="failed"?"bad":"v"}">${I.okc}</span><span class="tx"><b>Photo verification</b><small>${p.verified?"Others see a blue tick next to your name":App.verifyState==="review"?"Comparing your selfie with your photos":App.verifyState==="failed"?"The selfie didn't match. Use good light and try again":"Take a selfie to get a blue tick"}</small></span>${st}</button></div>
       <h3 class="pf-h">Who you see</h3>
       <div class="pf-sec">${row("fltBtn",I.filter,"Filters","",`<span class="val">${filterCount()?filterCount()+" on":""}</span>`)}${row("intBtn",I.heart,"Interests","",`<span class="val">${ints.length}</span>`)}${row("pgBlockedBtn",I.ban,"Blocked people")}</div>
       <h3 class="pf-h">Settings</h3>
@@ -6767,11 +6798,10 @@ async function viewProfile(root){
         ${has?row("proBtn",ZP(pro),"Zooians Pro",(p.memberUntil?(pro?"Until ":"Switched off. Yours until ")+proLast(p):pro?"Active":"Switched off"),`<span class="val">${pro?"On":"Off"}</span>`,"zprow"):""}
         ${row("notifBtn",ICO_BELL,"Notifications","",'<span class="val" id="notifNow">…</span>')}
         ${row("themeBtn",I.sunmoon,"Appearance","",`<span class="val" id="themeNow">${LSget("zm:theme")||"auto"}</span>`)}
-        ${row("pwBtn",I.lock,Auth.hasPassword()?"Change password":"Add a password")}
         ${row("installBtn",ICO_INSTALL,"Install app","","","hide")}
         <button class="pf-row" id="supBtn"><span class="pf-ico">${I.chat}</span><span class="tx"><b>Support<i class="sup-dot hide" id="supDot"></i></b></span><span id="supBadge">${SUP.badgeHTML()}</span>${chev}</button></div>
-      <div class="pf-sec">${row("accBtn",ICO_MOON,"Deactivate or delete account")}
-        <button class="pf-row" id="outBtn"><span class="pf-ico">${I.out}</span><span class="tx"><b>Log out</b></span></button></div>
+      <div class="pf-sec">${row("yaBtn",I.user||I.lock,"Your account","Login, password, deactivate or delete")}
+        <button class="pf-row pf-out" id="outBtn"><span class="pf-ico">${I.out}</span><span class="tx"><b>Log out</b></span></button></div>
       <p class="tiny muted" style="text-align:center">Zooians Match ${APP_VERSION}</p>
     </div>`;
   const zb=$("#zpill"); if(zb) zb.onclick=()=>openPro(); if(pro) setTimeout(proShine,900);
@@ -6794,13 +6824,12 @@ async function viewProfile(root){
   $("#editBtn").onclick=()=>go("edit",{});
   $("#intBtn").onclick=()=>go("interests",{setup:false});
   $("#previewBtn").onclick=()=>openProfileSheet(App.profile,{readonly:true});
-  $("#pwBtn").onclick=()=>go("changepw",{});
   $("#pgBlockedBtn").onclick=pgBlockedProfilesDialog;
   $("#outBtn").onclick=()=>{ const b=modal("Log out?",`<p class="muted small" style="margin-bottom:14px">You'll need your email and password to get back in.</p>
     <button class="btn danger" id="okOut">Log out</button><button class="btn ghost" id="noOut" style="margin-top:10px">Stay</button>`);
     $("#okOut",b).onclick=()=>{closeModal();logout()}; $("#noOut",b).onclick=closeModal; };
   $("#helpBtn").onclick=openHelpCenter;
-  $("#accBtn").onclick=openAccount;
+  $("#yaBtn").onclick=openYourAccount;
   $("#themeBtn").onclick=()=>{
     const order=["auto","light","dark"]; const cur=LSget("zm:theme")||"auto";
     const next=order[(order.indexOf(cur)+1)%3];
