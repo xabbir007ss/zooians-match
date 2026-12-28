@@ -1536,11 +1536,6 @@ code.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var
 .zpon.zpflash .zpg{animation:zpGlint .62s .5s ease-out both}
 @keyframes zpFacet{0%,100%{opacity:0}32%{opacity:var(--o)}}
 @keyframes zpGlint{0%{opacity:0;transform:scale(.2) rotate(-25deg)}40%{opacity:1;transform:scale(1) rotate(0)}100%{opacity:0;transform:scale(.3) rotate(20deg)}}
-.zpm{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:#17122F;flex:none;vertical-align:middle;position:relative;top:-1.5px;margin-left:7px}
-.zpm .zpart{width:13px;height:13px}
-:root[data-theme="dark"] .zpm{background:#2C2450}
-.thread .t .zpm{width:18px;height:18px;margin-left:6px}
-.thread .t .zpm .zpart{width:12px;height:12px}
 .vpill.zpv{margin:0;color:#fff;background:rgba(20,16,40,.72)}
 .zpv .zpart{width:15px;height:15px}
 .zpill{position:relative;display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 13px 0 10px;border-radius:9px;color:#fff;font-size:13px;font-weight:700;letter-spacing:.2px;background:#17122F;overflow:hidden;transition:opacity .15s}
@@ -1987,7 +1982,7 @@ const PHOTO_MAX_JPEG  = 120 * 1024;  // older iPhones that can't write WebP send
 
 const SHOW_SAMPLE_PROFILES = false;  // fake demo people (they can't be liked in a real database)
 const SHOW_PREVIEW_BUTTON  = false;  // builder shortcut on the login screen
-const APP_VERSION = "1.1.20";
+const APP_VERSION = "1.1.21";
 const ALLOW_TEMP_MAIL = false;     // fallback only. The real switch lives in Supabase: select public.set_temp_mail(true/false);
 const MEMBERSHIP_URL = "https://jointhezoogc.vercel.app/";
 const SUPPORT_URL    = "https://wa.me/message/F2JDXVCG2XHBI1";
@@ -3735,7 +3730,6 @@ const ZP=(()=>{ const O=[[24,12.500],[17.500,6.500],[9.500,7],[3.500,14.500],[5,
 const proShine=()=>{ if(document.hidden||matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   $$(".zpon").forEach((x,i)=>{ if(!x.getClientRects().length||x.closest(".zpass.off")) return; setTimeout(()=>{ x.classList.add("zpflash"); setTimeout(()=>x.classList.remove("zpflash"),1300); },Math.min(i,8)*110); }); };
 setInterval(proShine,4500);
-const proMark=p=>isMember(p)?`<span class="zpm" role="img" aria-label="Zooians Pro" title="Zooians Pro">${ZP()}</span>`:"";
 const proPill=p=>isMember(p)?`<span class="vpill zpv">${ZP()}Pro</span>`:"";
 const proTag=()=>`<span class="protag">${ZP()}Pro</span>`;
 /* fine engraved lines, like on a banknote; drawn once */
@@ -3746,7 +3740,7 @@ function passHTML(p){
   return `<div class="zpw"><div class="zpass ${on?"":"off"}" id="zpass"><i class="grey"></i><i class="tone"></i>${PASS_LINES()}<i class="glare"></i><i class="sheen"></i>
     <div class="zpt">Zooians <b>Pro</b></div><div class="zpa">${ZP(false)}${ZP()}</div>
     <div class="zpb"><div><small class="zpst">${on?"Member":"Paused"}</small><b>${esc((p.name||"").split(" ")[0])}</b></div><div class="r"><small>${p.memberUntil?"Valid until":"Valid"}</small><b>${p.memberUntil?proLast(p):"No end date"}</b></div></div></div></div>
-    <button type="button" class="zsw" id="proSw" role="switch" aria-checked="${on}"><span class="tx"><b>${on?"Pro is on":"Pro is off"}</b><small>${on?`${left?`${left} day${left===1?"":"s"} left. `:""}Others see the Pro mark next to your name.`:`You're using the free app. Switch it on any time${p.memberUntil?" until "+proLast(p):""}.`}</small></span><i></i></button>
+    <button type="button" class="zsw" id="proSw" role="switch" aria-checked="${on}"><span class="tx"><b>${on?"Pro is on":"Pro is off"}</b><small>${on?`${left?`${left} day${left===1?"":"s"} left. `:""}Others see the Pro mark on your profile.`:`You're using the free app. Switch it on any time${p.memberUntil?" until "+proLast(p):""}.`}</small></span><i></i></button>
     <p class="zpn">${on?"You can switch it off and on as often as you want.":"Nothing is lost."}${p.memberUntil?" The days keep counting while it's off.":""}</p>`;
 }
 function wirePass(root){
@@ -5299,7 +5293,7 @@ async function viewChats(root){
     show.forEach(r=>{
       const unread=isUnread(r), row=el("button","thread"+(r.p.gone?" gone":""));
       row.innerHTML=`<img class="av sm" data-face="${(r.p.photos&&r.p.photos[0])||""}" src="${img(r.p)}" alt="">
-        <div class="t"><b>${esc(r.p.name)}</b>${proMark(r.p)}${r.m.muted?`<span class="mut" role="img" aria-label="Muted">${I.belloff}</span>`:""}
+        <div class="t"><b>${esc(r.p.name)}</b>${r.m.muted?`<span class="mut" role="img" aria-label="Muted">${I.belloff}</span>`:""}
           <p style="${unread?"color:var(--ink);font-weight:600":""}">${esc(rowText(r.m))}</p></div>
         <div class="meta">${timeAgo(r.m.lastAt||r.m.at)}${unread?`<div style="margin-top:5px"><span class="udot${r.m.muted?" quiet":""}"></span></div>`:""}</div>`;
       row.onclick=()=>openChat(r.m.id,r.p); onHold(row,()=>r.p.gone?Gone.menu(r.p):chatMenu(r.p));
@@ -6007,7 +6001,7 @@ async function openChat(pid,other){
     <div class="topbar line">
       <button class="iconbtn" id="cBack">${I.back}</button>
       <img class="av sm" id="cAv" data-face="${(other.photos&&other.photos[0])||""}" style="width:38px;height:38px;border-radius:50%" src="${(other.photos&&other.photos[0])||artFor(other.code,other.name)}" alt="">
-      <h2 id="cName" style="flex:1;font-size:17px;cursor:pointer">${esc(other.name)}${proMark(other)}</h2>
+      <h2 id="cName" style="flex:1;font-size:17px;cursor:pointer">${esc(other.name)}</h2>
       <button class="iconbtn callhd" id="cCall" aria-label="Audio call">${I.phone}</button>
       <button class="iconbtn" id="cMore">⋯</button></div>
     <div class="msgs" id="msgs"></div>

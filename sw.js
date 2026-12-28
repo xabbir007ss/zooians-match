@@ -1,7 +1,7 @@
 /* ZOOIANS MATCH service worker: installable app + push notifications.
    The copy on the phone opens at once, without waiting for the network. The newest page is fetched meanwhile and kept;
    the app itself notices a new version and changes to it at a quiet moment (see Update in index.html). */
-const VERSION = "1.1.20";      // always the same as APP_VERSION in index.html: open apps look here and update themselves
+const VERSION = "1.1.21";      // always the same as APP_VERSION in index.html: open apps look here and update themselves
 const CACHE = "zm-shell-v4";
 const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png"];      // the page holds its own fonts, pictures and library
 
