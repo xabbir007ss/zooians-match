@@ -1655,6 +1655,24 @@ code.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var
 .shft.back.run .rg{stroke-dashoffset:0}
 .shft.back img{filter:grayscale(1) opacity(.72);transform:scale(.95)}
 .shft.back.run img{filter:none;transform:none}
+.zmk .ph img{filter:blur(8px) saturate(.5);transition:filter 1s ease,transform .7s var(--ease)}
+.zmk-r{stroke:url(#mkG);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset 1.1s cubic-bezier(.5,0,.2,1)}
+.zmk-h{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,#A646D8 42%,transparent),transparent 68%);opacity:0;transition:opacity .7s ease,transform 1s var(--ease)}
+.zmk.fin .zmk-h{opacity:1;transform:scale(1.75)}
+.zmk.fin .ph img{transform:scale(1.03)}
+.zmk-ok{position:absolute;right:1px;bottom:5px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#7A3CF5,#E0489B);border:3px solid var(--cream);color:#fff;transform:scale(0);transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
+.shft .ph .zmk-ok svg{position:static;width:16px;height:16px;transform:none}
+.zmk.fin .zmk-ok{transform:none}
+.zmk-l{list-style:none;margin:28px 0 0;padding:0;text-align:left;min-height:108px;transition:opacity .26s ease}
+.zmk-l.sw{opacity:0}
+.zmk-l li{display:flex;align-items:center;gap:12px;height:36px;font-size:15px;color:var(--ink-3);opacity:.55;transition:opacity .35s,color .35s}
+.zmk-l li.now,.zmk-l li.ok{opacity:1;color:var(--ink)}
+.zmk-l li.now{font-weight:600}
+.zmk-l em{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);color:#fff;transition:background .3s,border-color .3s}
+.zmk-l em svg{width:12px;height:12px;opacity:0;transform:scale(.4);transition:opacity .2s,transform .35s var(--ease)}
+.zmk-l .now em{border-color:color-mix(in srgb,var(--accent) 22%,transparent);border-top-color:var(--accent);animation:lcTurn .8s linear infinite}
+.zmk-l .ok em{background:var(--accent);border-color:var(--accent)}
+.zmk-l .ok em svg{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.zpass .tone,.zpa .zpon>path,.shft *,.zpbox .zsw>i::after{transition-duration:.01s!important;transition-delay:0s!important}.zpass.busy .zpa,.zpass.lit .sheen{animation:none}}
 .delwho{margin-bottom:8px;font-weight:600;overflow-wrap:anywhere}
 .zsw{display:flex;align-items:center;gap:14px;width:100%;margin-top:22px;padding:14px 16px;border-radius:18px;background:var(--paper);border:1px solid var(--line);text-align:left}
@@ -2034,7 +2052,7 @@ const PHOTO_MAX_JPEG  = 120 * 1024;  // older iPhones that can't write WebP send
 
 const SHOW_SAMPLE_PROFILES = false;  // fake demo people (they can't be liked in a real database)
 const SHOW_PREVIEW_BUTTON  = false;  // builder shortcut on the login screen
-const APP_VERSION = "1.1.25";
+const APP_VERSION = "1.1.26";
 const ALLOW_TEMP_MAIL = false;     // fallback only. The real switch lives in Supabase: select public.set_temp_mail(true/false);
 const MEMBERSHIP_URL = "https://jointhezoogc.vercel.app/";
 const SUPPORT_URL    = "https://wa.me/message/F2JDXVCG2XHBI1";
@@ -3275,6 +3293,26 @@ async function shiftScreen(off,then){
   const w=$(".tw",o); w.classList.add("sw"); await sleep(260); w.innerHTML=off?`<h2>You're hidden now</h2><p>Everything is kept for you</p>`:`<h2>Welcome back${first?", "+first:""}</h2><p>People can see you again</p>`; w.classList.remove("sw"); buzz(10);
   try{ then(); }catch(e){ console.warn("[shift]",e); } await sleep(900); o.classList.add("bye"); setTimeout(()=>o.remove(),420);
 }
+/* the first time a profile is finished. Every line gets its tick when that part is really done: saved, interests in, first people loaded */
+function makingScreen(p){
+  const o=el("div","shft zmk"), first=esc((p.name||"").split(" ")[0]), t0=performance.now(), at=ms=>sleep(Math.max(0,ms-(performance.now()-t0)));
+  o.setAttribute("role","status");
+  o.innerHTML=`<div class="ph"><i class="zmk-h"></i><svg viewBox="0 0 132 132" aria-hidden="true"><defs><linearGradient id="mkG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7A3CF5"/><stop offset="1" stop-color="#E0489B"/></linearGradient></defs><circle class="tr" cx="66" cy="66" r="63.500"/><circle class="zmk-r" cx="66" cy="66" r="63.500" pathLength="100"/></svg><img src="${esc((p.photos&&p.photos[0])||artFor(p.code,p.name))}" alt=""><b class="zmk-ok">${I.check}</b></div>
+    <div class="tw"><h2>Creating your profile</h2><p>This takes a few seconds</p></div>
+    <ul class="zmk-l">${["Saving your photos and details","Adding your interests","Finding people for you"].map(x=>`<li><em>${I.check}</em>${x}</li>`).join("")}</ul>`;
+  $("#frame").appendChild(o); void o.offsetWidth; o.classList.add("on");
+  const li=$$("li",o), img=$(".ph img",o), ring=n=>{ $(".zmk-r",o).style.strokeDashoffset=100-n; }, now=i=>{ li.forEach((x,k)=>{ x.classList.toggle("ok",k<i); x.classList.toggle("now",k===i); }); };
+  const gone=()=>{ o.classList.add("bye"); setTimeout(()=>o.remove(),420); };
+  return {
+    shown:sleep(420).then(()=>{ now(0); ring(34); img.style.filter="blur(5px) saturate(.7)"; }),
+    stop:gone,
+    async saved(){ await at(1700); now(1); ring(66); img.style.filter="blur(2px) saturate(.9)"; await at(2800); now(2); ring(88); },
+    async finish(){ const s=performance.now(); while(performance.now()-s<4000&&!$("#deck .swipecard")&&!$("#deck .empty")) await sleep(80);
+      await at(4000); now(3); ring(100); img.style.filter="none"; await sleep(620);
+      const w=$(".tw",o); w.classList.add("sw"); $(".zmk-l",o).classList.add("sw"); await sleep(280);
+      w.innerHTML=`<h2>Welcome${first?", "+first:""}</h2><p>Your profile is ready</p>`; w.classList.remove("sw"); o.classList.add("fin"); buzz(12);
+      await sleep(1500); gone(); } };
+}
 /* stop everything that runs for an active member and show the "come back" screen */
 function pauseHere(until){
   clearInterval(startGuard._t); App.watchers.forEach(u=>{try{u()}catch(e){}}); App.watchers=[];
@@ -3745,12 +3783,15 @@ ROUTES.interests = ({setup})=>{
     const wrap=b.parentElement; $$(".more",wrap).forEach(x=>x.classList.remove("hide")); b.remove(); });
   $("#iNext").onclick=async()=>{
     if(d.interests.length<5){ toast("Pick at least 5 interests"); buzz(50); return; }
-    const was=d.done; d.done=true;
-    if(!(await once($("#iNext"),"Saving…",()=>Profiles.save(d)))){ d.done=was; return; }
-    if(App.screen!=="interests") return; App._deckAt=0; profileCache.set(App.me,d);
+    const was=d.done; d.done=true; const mk=setup&&!was?makingScreen(d):null;      /* a new member: the profile is made in front of them */
+    if(mk) await mk.shown;
+    if(!(await once($("#iNext"),"Saving…",()=>Profiles.save(d)))){ d.done=was; if(mk) mk.stop(); return; }
+    if(App.screen!=="interests"){ if(mk) mk.stop(); return; }
+    if(mk) await mk.saved(); App._deckAt=0; profileCache.set(App.me,d);
     App.profile=d; App.setupDraft=null;
-    toast(setup?(was?"Saved":"Profile complete. Welcome to ZOOIANS MATCH!"):"Interests saved");
+    if(!mk) toast(setup?"Saved":"Interests saved");
     go("app",{tab:setup?"people":"profile"});
+    if(mk) mk.finish();
   };
 };
 </script>
