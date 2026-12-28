@@ -1651,6 +1651,7 @@ code.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var
 .zypg[data-via] .input:focus{border-color:var(--vb)}
 .zypg[data-via] .zyseg button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--vb)}
 .zypg .zysend b{font-variant-numeric:tabular-nums}
+.zytm .nw span{color:var(--ink);font-weight:600}.zytm .nw b{font-weight:800}.zytm b{white-space:nowrap}
 .zydl b img{width:22px;height:22px;border-radius:6px;display:inline-block;vertical-align:-6px;margin-right:8px}
 @media (max-width:350px){.zylang button{padding:0 7px;font-size:12px}.zyaid button{font-size:12.5px}}
 /* Pro */
@@ -2235,7 +2236,7 @@ const PHOTO_MAX_JPEG  = 120 * 1024;  // older iPhones that can't write WebP send
 
 const SHOW_SAMPLE_PROFILES = false;  // fake demo people (they can't be liked in a real database)
 const SHOW_PREVIEW_BUTTON  = false;  // builder shortcut on the login screen
-const APP_VERSION = "1.1.40";
+const APP_VERSION = "1.1.41";
 const ALLOW_TEMP_MAIL = false;     // fallback only. The real switch lives in Supabase: select public.set_temp_mail(true/false);
 const MEMBERSHIP_URL = "https://jointhezoogc.vercel.app/";
 const SUPPORT_URL    = "https://wa.me/message/F2JDXVCG2XHBI1";
@@ -4291,7 +4292,7 @@ const PAY_I={ wa:`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" 
 const PAY_T={
   en:{ name:{bkash:"bKash",nagad:"Nagad"}, mon:m=>m+(m===1?" month":" months"), back:"Back", close:"Close", lang:"Language",
     get:"Get Pro", member:"Member", validFor:"Valid for", adds:"Adds", notYet:"Not on yet", proFor:"Pro for", validTo:"Valid until",
-    long:"Pro for how long?", each:t=>`${t} a month`, ends:"Pro ends on its own. Nothing renews unless you pay again.", runs:d=>`Your Pro runs until ${d}. The new time is added after that day.`, one:"One payment", next:"Continue",
+    long:"Pro for how long?", each:t=>`${t} a month`, ends:"Pro ends on its own. Nothing renews unless you pay again.", one:"One payment", next:"Continue",
     pay:"Payment", to:"Send Money to", amount:"Amount", copy:"Copy", copyNo:"Copy the number", copyAmt:"Copy the amount", copied:"Copied", noCopy:"Couldn't copy it",
     open:(n,t)=>`Open ${n}, choose <b>Send Money</b> and send exactly ${t}.`, slow:"Checking can take longer right now. Your payment is safe, and Pro turns on by itself.",
     after:"After you've sent it", from:n=>`${n} number you paid from`, trx:"Transaction ID", trxPh:n=>`From the ${n} message`, trxHelp:(n,w)=>`You'll find it in the message ${n} sends you, next to ${w}.`, go:"Turn on Pro", busy:"Checking…",
@@ -4305,14 +4306,20 @@ const PAY_T={
       old:()=>["This payment is too old","A payment can be used for 3 days. Message support and we'll look at it."], none:(o,n)=>["We don't see this payment yet",`Compare these details with the message from ${n}. If they're right, wait a little: Pro turns on by itself when the payment reaches us.`] },
     on:"Pro is on", covers:m=>`Your payment covers ${m}, so that's what you got. `, onP:r=>`No swipe limit, more of the people who like you, and a ${r} m PandaGo range.`, done:"Done",
     how:"How it works", sup:"WhatsApp support", hi:"Hi, I need help with my Zooians Pro payment.",
-    help:(tb)=>[["How do I pay?",`<ol><li>Choose bKash or Nagad and copy our number.</li><li>Send the exact amount with <b>Send Money</b>.</li><li>Enter the number you paid from and the Transaction ID.</li><li>Pro turns on by itself, usually in a few seconds.</li></ol>`],
+    help:(tb,a)=>[["How do I pay?",`<ol><li>Choose bKash or Nagad and copy our number.</li><li>Send the exact amount with <b>Send Money</b>.</li><li>Enter the number you paid from and the Transaction ID.</li><li>${a?"The time is added":"Pro turns on"} by itself, usually in a few seconds.</li></ol>`],
       ["What if I send too much?",`<p>You get the longest plan your money covers:</p>${tb}<p>What's left over isn't sent back by itself. Message us on WhatsApp if you sent too much by mistake.</p>`],
-      ["What if I send too little?","<p>Pro doesn't turn on. If the money covers a shorter plan, choose that plan and use the same Transaction ID. If it covers none, message us on WhatsApp. Two payments aren't added together.</p>"],
+      ["What if I send too little?",`<p>${a?"No time is added":"Pro doesn't turn on"}. If the money covers a shorter plan, choose that plan and use the same Transaction ID. If it covers none, message us on WhatsApp. Two payments aren't added together.</p>`],
       ["What if I type something wrong?","<p>The page shows which detail is wrong. Correct it and try again. You don't need to pay again.</p>"],
-      ["I paid, but Pro isn't on","<p>Wait a minute, you can leave the page. If Pro still isn't on, compare the number and the Transaction ID with your message, then message us on WhatsApp. A payment can be used for 3 days.</p>"]], safe:"We never ask for your PIN or OTP.", sendCol:"You send", getCol:"You get", to2:(a,b)=>`${a} to ${b}`, up:a=>`${a} or more` },
+      [a?"I paid, but the time isn't added":"I paid, but Pro isn't on",`<p>Wait a minute, you can leave the page. If ${a?"the time still isn't added":"Pro still isn't on"}, compare the number and the Transaction ID with your message, then message us on WhatsApp. A payment can be used for 3 days.</p>`]], safe:"We never ask for your PIN or OTP.", sendCol:"You send", getCol:"You get", to2:(a,b)=>`${a} to ${b}`, up:a=>`${a} or more`,
+    /* the words that differ for someone who already has Pro and adds time */
+    add:{ get:"Add more time", long:"How much time to add?", now:"Your Pro ends", then:"With this payment", ends:"The new time starts after your current time ends, so you lose no days.", go:"Add the time", notYet:"Not added yet",
+      slow:"Checking can take longer right now. Your payment is safe, and the time is added by itself.", chkP:"This usually takes a few seconds. You can leave this page, the time is added by itself.", s3:"Time is added",
+      added:m=>`${m} added`, onAdd:(d,off)=>`Your Pro now runs until ${d}.${off?" It's switched on again.":""}`,
+      why:{ short:(o,n,t,p,m)=>[`We received ${t}`,`${m} costs ${p}. Choose a shorter plan and use the same Transaction ID, or message support.`], less:(o,n,t)=>[`We received ${t}`,"That's less than the smallest plan, so no time was added. Your Pro stays as it was. Message support and we'll sort it out."],
+        none:(o,n)=>["We don't see this payment yet",`Compare these details with the message from ${n}. If they're right, wait a little: the time is added by itself when the payment reaches us.`] } } },
   bn:{ name:{bkash:"বিকাশ",nagad:"নগদ"}, mon:m=>m+" মাস", back:"পেছনে যান", close:"বন্ধ করুন", lang:"ভাষা",
     get:"Pro নিন", 
-    long:"কত দিনের জন্য নেবেন?", each:t=>`মাসে ${t}`, ends:"মেয়াদ শেষ হলে Pro নিজে থেকেই বন্ধ হবে। আপনি আবার টাকা না পাঠালে নতুন করে চালু হবে না।", runs:d=>`আপনার Pro ${d} পর্যন্ত আছে। নতুন মেয়াদ তার পরের দিন থেকে যোগ হবে।`, one:"একবারই দিতে হবে", next:"এগিয়ে যান",
+    long:"কত দিনের জন্য নেবেন?", each:t=>`মাসে ${t}`, ends:"মেয়াদ শেষ হলে Pro নিজে থেকেই বন্ধ হবে। আপনি আবার টাকা না পাঠালে নতুন করে চালু হবে না।", one:"একবারই দিতে হবে", next:"এগিয়ে যান",
     pay:"পেমেন্ট", to:"এই নম্বরে Send Money করুন", amount:"টাকার পরিমাণ", copy:"কপি", copyNo:"নম্বর কপি করুন", copyAmt:"টাকার পরিমাণ কপি করুন", copied:"কপি হয়েছে", noCopy:"কপি করা যায়নি",
     open:(n,t)=>`${n} অ্যাপে গিয়ে <b>Send Money</b> করুন। ঠিক ${t} পাঠাবেন।`, slow:"এখন যাচাই হতে একটু বেশি সময় লাগতে পারে। আপনার টাকা নিরাপদ আছে, Pro নিজে থেকেই চালু হবে।",
     after:"টাকা পাঠানোর পর", from:n=>`যে ${n} নম্বর থেকে পাঠিয়েছেন`, trx:"Transaction ID", trxPh:n=>`${n}ের SMS-এ আছে`, trxHelp:(n,w)=>`${n}ের SMS-এ ${w} লেখার পাশে পাবেন।`, go:"Pro চালু করুন", busy:"যাচাই হচ্ছে…",
@@ -4326,29 +4333,37 @@ const PAY_T={
       old:()=>["পেমেন্টটি অনেক পুরোনো","টাকা পাঠানোর 3 দিনের মধ্যে ব্যবহার করতে হয়। সাপোর্টে মেসেজ দিন, আমরা দেখব।"], none:(o,n)=>["পেমেন্টটি এখনো পাইনি",`নিচের তথ্যগুলো ${n}ের SMS-এর সঙ্গে মিলিয়ে দেখুন। সব ঠিক থাকলে একটু অপেক্ষা করুন, টাকা পৌঁছালে Pro নিজে থেকেই চালু হবে।`] },
     on:"Pro চালু হয়েছে", covers:m=>`আপনার টাকায় ${m}ের Pro হয়, তাই ${m}ই পেয়েছেন। `, onP:r=>`এখন সোয়াইপের কোনো সীমা নেই, কারা লাইক দিয়েছে তাদের আরও বেশি দেখবেন, আর PandaGo কাজ করবে ${r} মিটার পর্যন্ত।`, done:"ঠিক আছে",
     how:"কীভাবে কাজ করে", sup:"WhatsApp সাপোর্ট", hi:"আমার Zooians Pro পেমেন্ট নিয়ে সাহায্য লাগবে।",
-    help:(tb)=>[["কীভাবে টাকা পাঠাব?",`<ol><li>বিকাশ বা নগদ বেছে আমাদের নম্বরটি কপি করুন।</li><li><b>Send Money</b> দিয়ে ঠিক যত টাকা লেখা আছে তত টাকা পাঠান।</li><li>যে নম্বর থেকে পাঠিয়েছেন সেটি আর Transaction ID লিখুন।</li><li>সাধারণত কয়েক সেকেন্ডেই Pro নিজে থেকে চালু হবে।</li></ol>`],
+    help:(tb,a)=>[["কীভাবে টাকা পাঠাব?",`<ol><li>বিকাশ বা নগদ বেছে আমাদের নম্বরটি কপি করুন।</li><li><b>Send Money</b> দিয়ে ঠিক যত টাকা লেখা আছে তত টাকা পাঠান।</li><li>যে নম্বর থেকে পাঠিয়েছেন সেটি আর Transaction ID লিখুন।</li><li>সাধারণত কয়েক সেকেন্ডেই ${a?"মেয়াদ নিজে থেকে যোগ হবে":"Pro নিজে থেকে চালু হবে"}।</li></ol>`],
       ["বেশি টাকা পাঠালে কী হবে?",`<p>আপনার টাকায় সবচেয়ে লম্বা যে মেয়াদ হয়, সেটিই পাবেন:</p>${tb}<p>বাড়তি টাকা নিজে থেকে ফেরত যায় না। ভুলে বেশি পাঠালে WhatsApp-এ জানান।</p>`],
-      ["কম টাকা পাঠালে কী হবে?","<p>Pro চালু হবে না। ওই টাকায় কম মেয়াদের কোনো প্ল্যান হলে সেটি বেছে একই Transaction ID দিন। কোনো প্ল্যান না হলে WhatsApp-এ জানান। দুইবারে পাঠানো টাকা যোগ হয় না।</p>"],
+      ["কম টাকা পাঠালে কী হবে?",`<p>${a?"মেয়াদ যোগ হবে না":"Pro চালু হবে না"}। ওই টাকায় কম মেয়াদের কোনো প্ল্যান হলে সেটি বেছে একই Transaction ID দিন। কোনো প্ল্যান না হলে WhatsApp-এ জানান। দুইবারে পাঠানো টাকা যোগ হয় না।</p>`],
       ["ভুল কিছু লিখে ফেললে?","<p>কোন তথ্যটি ভুল, পেজেই দেখানো হবে। সেটি ঠিক করে আবার চেষ্টা করুন। আবার টাকা পাঠাতে হবে না।</p>"],
-      ["টাকা পাঠিয়েছি, কিন্তু Pro চালু হয়নি","<p>এক মিনিট অপেক্ষা করুন, পেজ থেকে চলে গেলেও সমস্যা নেই। তারপরও চালু না হলে নম্বর আর Transaction ID আপনার SMS-এর সঙ্গে মিলিয়ে দেখুন, তারপর WhatsApp-এ জানান। একটি পেমেন্ট 3 দিন পর্যন্ত ব্যবহার করা যায়।</p>"]], safe:"আমরা কখনো আপনার PIN বা OTP চাই না।", sendCol:"পাঠালে", getCol:"পাবেন", to2:(a,b)=>`${a} থেকে ${b}`, up:a=>`${a} বা বেশি` }
+      [a?"টাকা পাঠিয়েছি, কিন্তু মেয়াদ যোগ হয়নি":"টাকা পাঠিয়েছি, কিন্তু Pro চালু হয়নি",`<p>এক মিনিট অপেক্ষা করুন, পেজ থেকে চলে গেলেও সমস্যা নেই। তারপরও ${a?"যোগ":"চালু"} না হলে নম্বর আর Transaction ID আপনার SMS-এর সঙ্গে মিলিয়ে দেখুন, তারপর WhatsApp-এ জানান। একটি পেমেন্ট 3 দিন পর্যন্ত ব্যবহার করা যায়।</p>`]], safe:"আমরা কখনো আপনার PIN বা OTP চাই না।", sendCol:"পাঠালে", getCol:"পাবেন", to2:(a,b)=>`${a} থেকে ${b}`, up:a=>`${a} বা বেশি`,
+    add:{ get:"মেয়াদ বাড়ান", long:"কত দিন বাড়াবেন?", now:"আপনার Pro শেষ হবে", then:"এই পেমেন্টের পর", ends:"এখনকার মেয়াদ শেষ হলে নতুন মেয়াদ শুরু হবে, তাই আপনার কোনো দিন নষ্ট হবে না।", go:"মেয়াদ যোগ করুন",
+      slow:"এখন যাচাই হতে একটু বেশি সময় লাগতে পারে। আপনার টাকা নিরাপদ আছে, মেয়াদ নিজে থেকেই যোগ হবে।", chkP:"সাধারণত কয়েক সেকেন্ড লাগে। এই পেজ থেকে চলে গেলেও মেয়াদ নিজে থেকেই যোগ হবে।", s3:"মেয়াদ যোগ হবে",
+      added:m=>`${m} যোগ হয়েছে`, onAdd:(d,off)=>`আপনার Pro এখন ${d} পর্যন্ত চলবে।${off?" Pro আবার চালু হয়েছে।":""}`,
+      why:{ short:(o,n,t,p,m)=>[`আমরা ${t} পেয়েছি`,`${m}ের দাম ${p}। কম মেয়াদের প্ল্যান বেছে একই Transaction ID দিন, অথবা সাপোর্টে মেসেজ দিন।`], less:(o,n,t)=>[`আমরা ${t} পেয়েছি`,"সবচেয়ে ছোট প্ল্যানের দামও এর চেয়ে বেশি, তাই মেয়াদ যোগ হয়নি। আপনার Pro আগের মতোই আছে। সাপোর্টে মেসেজ দিন, আমরা সমাধান করে দেব।"],
+        none:(o,n)=>["পেমেন্টটি এখনো পাইনি",`নিচের তথ্যগুলো ${n}ের SMS-এর সঙ্গে মিলিয়ে দেখুন। সব ঠিক থাকলে একটু অপেক্ষা করুন, টাকা পৌঁছালে মেয়াদ নিজে থেকেই যোগ হবে।`] } } }
 };
 async function openPay(){
   if(App.preview||!sb){ toast("Not available in preview mode"); return; } if(openPay.busy) return; openPay.busy=true;
   let info; try{ const {data,error}=await sb.rpc("zm_pay_info"); if(error) throw error; info=data; }catch(e){ console.warn("[pay]",e); }finally{ openPay.busy=false; }
   if(!info||!info.open||!info.plans.length||!info.methods.length){ window.open(MEMBERSHIP_URL,"_blank","noopener"); return; }      /* the shop is closed: the old way */
-  const me=App.me, s=el("div","sheet"), S={plan:info.plans[0],via:info.methods[0],trx:"",from:"",err:{},order:null,pg:"choose",from2:"choose",lang:LSget("zm:paylang")==="bn"?"bn":"en"}; let timer=0, t0=0, T=PAY_T[S.lang];
+  const me=App.me, s=el("div","sheet"), S={plan:info.plans[0],via:info.methods[0],trx:"",from:"",err:{},order:null,pg:"choose",from2:"choose",lang:LSget("zm:paylang")==="bn"?"bn":"en"}; let timer=0, t0=0;
+  /* someone who already has Pro adds time: same steps, their own words */
+  const had=hasPro()&&App.profile.memberUntil||0, wasOff=!!App.profile.proOff, words=l=>{ const t=PAY_T[l]; return had?{...t,...t.add,why:{...t.why,...t.add.why}}:t; }; let T=words(S.lang);
+  const until=m=>{ const d=new Date(had-1), x=new Date(d.getFullYear(),d.getMonth()+m+1,0).getDate(); return fmtDay(new Date(d.getFullYear(),d.getMonth()+m,Math.min(d.getDate(),x))); };
   const here=()=>s.isConnected&&App.me===me, nm=p=>T.name[p];
   const bar=(t,b)=>`<div class="topbar line"><button class="iconbtn" data-b="${b||"x"}" aria-label="${b?T.back:T.close}">${b?I.back:I.x}</button><h2>${t}</h2><div class="zylang" role="group" aria-label="${T.lang}"><button data-l="en" lang="en" aria-pressed="${S.lang==="en"}">English</button><button data-l="bn" lang="bn" aria-pressed="${S.lang==="bn"}">বাংলা</button></div></div>`;
   const aid=(help=true,sup=true)=>`<div class="zyaid">${help?`<button data-h="1">${PAY_I.ask}<span>${T.how}</span></button>`:""}${sup?`<button data-w="1">${PAY_I.wa}<span>${T.sup}</span></button>`:""}</div>`;
-  const C=PAY_T.en, pass=(on,st,r,busy)=>`<div class="zpw" lang="en"><div class="zpass ${on?"":"off"} ${busy?"busy":""}"><i class="grey"></i><i class="tone"></i>${PASS_LINES()}<i class="glare"></i><i class="sheen"></i><div class="zpt">Zooians <b>Pro</b></div><div class="zpa">${ZP(false)}${ZP()}</div><div class="zpb"><div><small>${st}</small><b class="nm">${esc((App.profile.name||"").split(" ")[0])}</b></div><div class="r"><small>${r[0]}</small><b>${r[1]}</b></div></div></div></div>`;
+  const C=had?{...PAY_T.en,...PAY_T.en.add}:PAY_T.en, pass=(on,st,r,busy)=>`<div class="zpw" lang="en"><div class="zpass ${on?"":"off"} ${busy?"busy":""}"><i class="grey"></i><i class="tone"></i>${PASS_LINES()}<i class="glare"></i><i class="sheen"></i><div class="zpt">Zooians <b>Pro</b></div><div class="zpa">${ZP(false)}${ZP()}</div><div class="zpb"><div><small>${st}</small><b class="nm">${esc((App.profile.name||"").split(" ")[0])}</b></div><div class="r"><small>${r[0]}</small><b>${r[1]}</b></div></div></div></div>`;
   const less=o=>o.problem==="short"&&!info.plans.some(p=>p.amount<=(o.got||0)), txt=(k,d)=>k?(Array.isArray(k)?T.bad[k[0]](k[1]):T.bad[k]):d;
   const trxHelp=()=>T.trxHelp(nm(S.via.provider),S.via.provider==="nagad"?"TxnID":"TrxID");
   const details=o=>{ const row=(a,b,bad)=>`<div${bad?` class="bad"`:""}><span>${a}</span><b>${b}</b></div>`, p=o.problem; return `<div class="zydl">${row(T.trx,esc(o.trx),p==="used"||p==="old")}${row(T.paidFrom,`<img src="${PAY_LOGO[o.provider]}" alt="${nm(o.provider)}" width="22" height="22">${esc(o.from)}`,p==="number")}${p==="short"?row(T.sent,payTk(o.got||0),true)+row(T.price,payTk(o.amount)):row(T.amount,payTk(o.amount))}</div>`; };
   const table=()=>{ const p=[...info.plans].sort((a,b)=>a.amount-b.amount); return `<table><thead><tr><th>${T.sendCol}</th><th>${T.getCol}</th></tr></thead><tbody>${p.map((x,i)=>`<tr><td>${p[i+1]?T.to2(payTk(x.amount),payTk(p[i+1].amount-1)):T.up(payTk(x.amount))}</td><td>${T.mon(x.months)}</td></tr>`).join("")}</tbody></table>`; };
   const PG={
-    choose:()=>`${bar(T.get)}<div class="scroll"><div class="zybx">${pass(true,C.member,[hasPro()?C.adds:C.validFor,C.mon(S.plan.months)])}
+    choose:()=>`${bar(T.get)}<div class="scroll"><div class="zybx">${pass(true,C.member,[had?C.adds:C.validFor,C.mon(S.plan.months)])}
       <div class="zysec" id="zyL">${T.long}</div><div role="radiogroup" aria-labelledby="zyL">${info.plans.map((p,i)=>`<button class="zyopt" role="radio" data-p="${i}" aria-checked="${p===S.plan}"><i></i><span class="tx"><b>${T.mon(p.months)}</b>${p.months>1?`<small>${T.each(payTk(Math.round(p.amount/p.months)))}</small>`:""}</span><span class="pr">${payTk(p.amount)}</span></button>`).join("")}</div>
-      <p class="zynote">${hasPro()&&App.profile.memberUntil?T.runs(proLast(App.profile)):T.ends}</p>${aid(true,false)}</div></div>
+      ${had?`<div class="zydl zytm"><div><span>${T.now}</span><b>${until(0)}</b></div><div class="nw" aria-live="polite"><span>${T.then}</span><b>${until(S.plan.months)}</b></div></div>`:""}<p class="zynote">${T.ends}</p>${aid(true,false)}</div></div>
       <div class="zybar"><div class="tot"><b>${payTk(S.plan.amount)}</b><small>${T.one}</small></div><button class="btn" data-go="pay">${T.next}</button></div>`,
     pay:()=>{ const n=nm(S.via.provider), e=S.err; return `${bar(T.pay,"choose")}<div class="scroll"><div class="zybx">
       <div class="zyseg">${info.methods.map((m,i)=>`<button data-v="${i}" aria-pressed="${m===S.via}"><img src="${PAY_LOGO[m.provider]}" alt="" width="32" height="32">${nm(m.provider)}</button>`).join("")}</div>
@@ -4358,14 +4373,14 @@ async function openPay(){
       <div class="zyf ${e.a?"bad":""}" id="zyA"><label for="zyFrom">${T.from(n)}</label><input class="input" id="zyFrom" inputmode="numeric" autocomplete="off" maxlength="16" placeholder="01XXXXXXXXX" aria-describedby="zyAh" value="${esc(S.from)}"><p class="help" id="zyAh">${txt(e.a,"")}</p></div>
       <div class="zyf ${e.b?"bad":""}" id="zyT"><label for="zyTrx">${T.trx}</label><input class="input" id="zyTrx" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="20" placeholder="${T.trxPh(n)}" aria-describedby="zyTh" value="${esc(S.trx)}"><p class="help" id="zyTh">${txt(e.b,trxHelp())}</p></div></div></div>
       <div class="zybar col"><button class="btn" id="zyGo">${T.go}</button>${aid()}</div>`; },
-    wait:()=>{ const o=S.order; return `${bar(T.yours)}<div class="scroll"><div class="zybx">${pass(false,C.notYet,[C.proFor,C.mon(o.months)],true)}
+    wait:()=>{ const o=S.order; return `${bar(T.yours)}<div class="scroll"><div class="zybx">${pass(!!had,C.notYet,[had?C.adds:C.proFor,C.mon(o.months)],true)}
       <div class="zyhd"><h1>${T.chk}</h1><p>${T.chkP}</p></div>
       <ol class="zytl"><li class="ok"><span class="dt">${I.check}</span><b>${T.s1}</b></li><li class="now"><span class="dt"></span><b>${T.s2(nm(o.provider))}</b></li><li><span class="dt"></span><b>${T.s3}</b></li></ol>${details(o)}</div></div><div class="zybar col">${aid()}</div>`; },
-    no:()=>{ const o=S.order, L=less(o), w=(T.why[L?"less":o.problem]||T.why.none)(o,nm(o.provider),payTk(o.got||0),payTk(o.amount),T.mon(o.months)), sh=o.problem==="short"; return `${bar(T.yours)}<div class="scroll"><div class="zybx">${pass(false,C.notYet,[C.proFor,C.mon(o.months)])}
+    no:()=>{ const o=S.order, L=less(o), w=(T.why[L?"less":o.problem]||T.why.none)(o,nm(o.provider),payTk(o.got||0),payTk(o.amount),T.mon(o.months)), sh=o.problem==="short"; return `${bar(T.yours)}<div class="scroll"><div class="zybx">${had?pass(true,C.member,[C.validTo,until(0)]):pass(false,C.notYet,[C.proFor,C.mon(o.months)])}
       <div class="zyhd"><h1>${w[0]}</h1><p>${w[1]}</p></div>${details(o)}</div></div><div class="zybar col"><button class="btn" data-go="${sh&&!L?"choose":"pay"}">${L?T.again:sh?T.another:T.fix}</button>${aid()}</div>`; },
-    on:()=>`${bar(T.on)}<div class="scroll"><div class="zybx">${pass(!!S.lit,C.member,[C.validTo,proLast(App.profile)])}
-      <div class="zyhd"><h1>${T.on}</h1><p>${S.order.months>S.want?T.covers(T.mon(S.order.months)):""}${T.onP(PLAN.reachPro)}</p></div></div></div><div class="zybar col"><button class="btn" data-b="x">${T.done}</button>${aid(false)}</div>`,
-    help:()=>`${bar(T.how,S.from2)}<div class="scroll"><div class="zybx zyhow">${T.help(table()).map((x,i)=>`<details${i===(S.from2==="no"?4:0)?" open":""}><summary>${x[0]}<span class="ch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></summary><div>${x[1]}</div></details>`).join("")}<p class="zynote">${T.safe}</p></div></div><div class="zybar col">${aid(false)}</div>`
+    on:()=>{ const t=had?T.added(T.mon(S.order.months)):T.on; return `${bar(had?T.get:t)}<div class="scroll"><div class="zybx">${pass(!!had||!!S.lit,C.member,[C.validTo,proLast(App.profile)])}
+      <div class="zyhd"><h1>${t}</h1><p>${S.order.months>S.want?T.covers(T.mon(S.order.months)):""}${had?T.onAdd(proLast(App.profile),wasOff):T.onP(PLAN.reachPro)}</p></div></div></div><div class="zybar col"><button class="btn" data-b="x">${T.done}</button>${aid(false)}</div>`; },
+    help:()=>`${bar(T.how,S.from2)}<div class="scroll"><div class="zybx zyhow">${T.help(table(),!!had).map((x,i)=>`<details${i===(S.from2==="no"?4:0)?" open":""}><summary>${x[0]}<span class="ch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></summary><div>${x[1]}</div></details>`).join("")}<p class="zynote">${T.safe}</p></div></div><div class="zybar col">${aid(false)}</div>`
   };
   const keep=()=>{ const f=$("#zyFrom",s), t=$("#zyTrx",s); if(f){ S.from=f.value; S.trx=t.value; } };
   const draw=pg=>{ keep(); if(pg) S.pg=pg; const y=pg?0:($(".scroll",s)||{}).scrollTop||0; const via=S.pg==="pay"?S.via.provider:(S.pg==="wait"||S.pg==="no")&&S.order?S.order.provider:""; s.innerHTML=`<div class="zypg" lang="${S.lang}"${via?` data-via="${via}"`:""}>${PG[S.pg]()}</div>`; if(y) $(".scroll",s).scrollTop=y; if(S.pg==="on"&&S.lit) $(".zpass",s).classList.add("lit"); };
@@ -4392,7 +4407,7 @@ async function openPay(){
     S.order=r; t0=Date.now(); if(r.status==="paid"){ draw("wait"); paid(); return; } draw(r.problem&&r.problem!=="server"?"no":"wait"); watch(); };
   const support=()=>{ const o=S.order; window.open(PAY_WA+"?text="+encodeURIComponent(T.hi+(o?`\nTransaction ID: ${o.trx} (${PAY_T.en.name[o.provider]})`:"")),"_blank","noopener"); };
   s.addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||S.busy&&!b.dataset.w) return; const d=b.dataset;
-    if(d.l){ S.lang=d.l; T=PAY_T[d.l]; LSset("zm:paylang",d.l); draw(); $(`[data-l="${d.l}"]`,s).focus({preventScroll:true}); }
+    if(d.l){ S.lang=d.l; T=words(d.l); LSset("zm:paylang",d.l); draw(); $(`[data-l="${d.l}"]`,s).focus({preventScroll:true}); }
     else if(d.h){ S.from2=S.pg; draw("help"); } else if(d.w) support();
     else if(d.b) d.b==="x"?close():draw(d.b);
     else if(d.go){ clearTimeout(timer); const o=S.order; if(o){ S.trx=less(o)?"":o.trx; S.from=o.from; S.err={a:o.problem==="number"?"other":null,b:o.problem==="used"?"used":null}; S.plan=info.plans.find(p=>p.plan===o.plan)||S.plan; if(o.problem==="short"&&!less(o)) S.plan=info.plans.filter(p=>p.amount<=o.got).sort((x,y)=>y.months-x.months)[0]; S.via=info.methods.find(m=>m.provider===o.provider)||S.via; S.order=null; } draw(d.go); }
