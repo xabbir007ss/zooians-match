@@ -2034,7 +2034,7 @@ const PHOTO_MAX_JPEG  = 120 * 1024;  // older iPhones that can't write WebP send
 
 const SHOW_SAMPLE_PROFILES = false;  // fake demo people (they can't be liked in a real database)
 const SHOW_PREVIEW_BUTTON  = false;  // builder shortcut on the login screen
-const APP_VERSION = "1.1.24";
+const APP_VERSION = "1.1.25";
 const ALLOW_TEMP_MAIL = false;     // fallback only. The real switch lives in Supabase: select public.set_temp_mail(true/false);
 const MEMBERSHIP_URL = "https://jointhezoogc.vercel.app/";
 const SUPPORT_URL    = "https://wa.me/message/F2JDXVCG2XHBI1";
@@ -3519,14 +3519,15 @@ const PlaceFind={
     const rank=x=>{ const l=x.label.toLowerCase(); return l.startsWith(s)?0:l.split(/[\s,]+/).some(w=>w.startsWith(s))?1:l.includes(s)&&s.length>2?2:9; };
     return [...PLACES.dist,...PLACES.area].map(x=>[rank(x),x]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).slice(0,5); },
   tidy:s=>String(s||"").replace(/\s+(Sadar\s+)?(Upazila|District|Metropolitan|Division)$/i,"").trim(),
-  make(name,city,state,country,cc,at){ const t=this.tidy, near=[t(city),t(state)].find(x=>x&&x.toLowerCase()!==t(name).toLowerCase());
+  /* around: city, district, upazila, the closest true name first. A division is written as one ("Dhaka Division"), so it never reads like the city */
+  make(name,around,state,country,cc,at){ const t=this.tidy, near=around.map(t).find(x=>x&&x.toLowerCase()!==t(name).toLowerCase())||state;
     const label=[t(name),String(cc).toUpperCase()==="BD"?near:country].filter(Boolean).join(", ");
     return {label,sub:[...new Set([state,country].filter(Boolean))].join(", "),at}; },
   async get(url){ const c=new AbortController(), k=setTimeout(()=>c.abort(),4500); try{ const r=await fetch(url,{signal:c.signal,credentials:"omit",referrerPolicy:"no-referrer"}); if(!r.ok) throw new Error("busy"); return await r.json(); } finally{ clearTimeout(k); } },
   async typed(q){ const j=await this.get("https://photon.komoot.io/api/?limit=6&lang=en&lat=23.8&lon=90.4&zoom=7&layer=city&layer=district&layer=locality&layer=county&q="+encodeURIComponent(q));
-    return (j.features||[]).filter(f=>f.properties&&f.properties.name).map(f=>{ const p=f.properties, g=f.geometry.coordinates; return this.make(p.name,p.city||p.county,p.state,p.country,p.countrycode,[g[1],g[0]]); }); },
+    return (j.features||[]).filter(f=>f.properties&&f.properties.name).map(f=>{ const p=f.properties, g=f.geometry.coordinates; return this.make(p.name,[p.city,p.county],p.state,p.country,p.countrycode,[g[1],g[0]]); }); },
   async asked(q){ const j=await this.get("https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&accept-language=en&q="+encodeURIComponent(q));
-    return (j||[]).map(x=>{ const a=x.address||{}, n=a.suburb||a.neighbourhood||a.quarter||a.town||a.village||a.city||a.county||x.name||String(x.display_name).split(",")[0]; return this.make(n,a.city||a.town||a.county||a.state_district,a.state,a.country,a.country_code,[+x.lat,+x.lon]); }); },
+    return (j||[]).map(x=>{ const a=x.address||{}, n=a.suburb||a.neighbourhood||a.quarter||a.town||a.village||a.city||a.county||x.name||String(x.display_name).split(",")[0]; return this.make(n,[a.city,a.state_district,a.county],a.state,a.country,a.country_code,[+x.lat,+x.lon]); }); },
   /* full: the person pressed Search, so both services may be asked */
   async far(q,full){ const k=q.trim().toLowerCase()+(full?"!":""); if(this.cache.has(k)) return this.cache.get(k);
     let l=[], ok=false; if(full){ try{ l=await this.asked(q); ok=true; }catch(e){} }
