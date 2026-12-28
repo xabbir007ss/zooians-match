@@ -1555,6 +1555,7 @@ code.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var
 .pf-h{font-size:14px;font-weight:700;color:var(--ink-2);margin:10px 4px -4px;font-family:var(--ff-b);letter-spacing:0}
 .pf-row{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;text-align:left;min-height:62px;transition:background .15s;color:var(--ink)}
 .pf-row.pf-out .tx b{color:var(--alert)}
+.pf-last{margin-top:10px}
 [data-theme=dark] .pf-row.pf-out .tx b{color:#FF7A80}
 .yaccpg .pf-h{margin:22px 4px 9px}.yaccpg .pf-h:first-child{margin-top:4px}
 .yaccpg .ya-em{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2158,7 +2159,7 @@ const PHOTO_MAX_JPEG  = 120 * 1024;  // older iPhones that can't write WebP send
 
 const SHOW_SAMPLE_PROFILES = false;  // fake demo people (they can't be liked in a real database)
 const SHOW_PREVIEW_BUTTON  = false;  // builder shortcut on the login screen
-const APP_VERSION = "1.1.31";
+const APP_VERSION = "1.1.32";
 const ALLOW_TEMP_MAIL = false;     // fallback only. The real switch lives in Supabase: select public.set_temp_mail(true/false);
 const MEMBERSHIP_URL = "https://jointhezoogc.vercel.app/";
 const SUPPORT_URL    = "https://wa.me/message/F2JDXVCG2XHBI1";
@@ -5208,7 +5209,7 @@ const HELP_ARTICLES=[
  ["h","Zero tolerance for harassment"],
  ["p","We do not accept harassment, abuse, stalking, threats, unwanted sexual messages or repeated contact after someone has said stop. Reports of this behaviour are treated as serious. Depending on what happened, an account can receive a warning, be suspended, or be permanently banned. A banned member cannot log back in with the same account, and serious cases can be passed on to the authorities where the law requires it."],
  ["h","Your profile privacy"],
- ["ul",["Only signed-in members can see profile photos and details. Nothing is public on the open internet.","Your email address and password are never shown to other members.","We show your area (for example “Dhanmondi, Dhaka”) and an approximate distance, never your exact address. PandaGo shows people very close to you only a distance in metres, never a point on a map.","You decide who you talk to: a chat opens only after you both like each other. Before that, someone can send one short photo note with their like. People near you on PandaGo can say hi while you have it on.","You can unmatch or block anyone at any time, and you can deactivate your account for a while or delete it in Profile → Deactivate or delete account. Deleting removes your profile, photos and matches right away. The people you chatted with can read the chat for 7 more days, without your name and photo; after that it is deleted too."]],
+ ["ul",["Only signed-in members can see profile photos and details. Nothing is public on the open internet.","Your email address and password are never shown to other members.","We show your area (for example “Dhanmondi, Dhaka”) and an approximate distance, never your exact address. PandaGo shows people very close to you only a distance in metres, never a point on a map.","You decide who you talk to: a chat opens only after you both like each other. Before that, someone can send one short photo note with their like. People near you on PandaGo can say hi while you have it on.","You can unmatch or block anyone at any time, and you can deactivate your account for a while or delete it in Profile → Your account. Deleting removes your profile, photos and matches right away. The people you chatted with can read the chat for 7 more days, without your name and photo; after that it is deleted too."]],
  ["h","Photo verification"],
  ["p","Members can earn a Photo verified badge by taking a quick selfie that is compared automatically with their profile photos. The check runs on your own device, the selfie is not uploaded or stored, and the badge helps others see that a real person is behind the profile. Read “Verifying with ID / Photo Verification” for the full details."],
  ["h","Safety tips for meeting people"],
@@ -5218,7 +5219,7 @@ const HELP_ARTICLES=[
  ["p","Photo verification is our way of helping members confirm that the person behind a profile is real and matches the photos they upload. Verified members get a “Photo verified” badge on their People card and on their full profile."],
  ["p","ZOOIANS MATCH does not ask you to upload an ID card, passport or any other identity document. Verification is done with a live selfie only."],
  ["h","How to verify, step by step"],
- ["ol",["Open the Profile tab and tap Verify my profile.","Allow camera access when your browser asks. You will see a live preview inside an oval frame.","Face the camera in good light, with your whole face visible. Remove sunglasses, masks and anything covering your face.","Tap Start scan and hold still. It finishes by itself, usually in a few seconds.","If one of your photos matches, you are verified right away. If not, you can try again or add a clearer photo.","When it finishes, the status changes to Verified, and your badge appears on your card. If the selfie does not match, you will see Try again and can retry immediately."]],
+ ["ol",["Open the Profile tab and tap Photo verification.","Allow camera access when your browser asks. You will see a live preview inside an oval frame.","Face the camera in good light, with your whole face visible. Remove sunglasses, masks and anything covering your face.","Tap Start scan and hold still. It finishes by itself, usually in a few seconds.","If one of your photos matches, you are verified right away. If not, you can try again or add a clearer photo.","When it finishes, the status changes to Verified, and your badge appears on your card. If the selfie does not match, you will see Try again and can retry immediately."]],
  ["h","Why verification matters"],
  ["p","Fake accounts, bots and people using someone else's pictures are the most common way trust is broken on dating apps. By comparing a live selfie with the photos on a profile, verification makes it much harder to pretend to be somebody else, and it lets members choose to trust profiles that have passed the check."],
  ["h","How your verification data is processed"],
@@ -6776,7 +6777,7 @@ async function viewProfile(root){
   const chev='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
   const row=(id,ico,title,sub,right,cls)=>`<button class="pf-row ${cls||""}" id="${id}"><span class="pf-ico">${ico}</span><span class="tx"><b>${title}</b>${sub?`<small>${sub}</small>`:""}</span>${right==null?"":right}${chev}</button>`;
   root.innerHTML=`
-    <div class="topbar"><h2>Profile</h2><button class="iconbtn" id="helpBtn" aria-label="Safety and help">${ICO_HELP}</button></div>
+    <div class="topbar"><h2>Profile</h2></div>
     <div class="pf">
       <div class="pf-head">
         <div class="pf-ring ${pct===100?"full":""}${pro?" zpro":""}"><svg viewBox="0 0 92 92">${pro?'<defs><linearGradient id="zpRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF6BA9"/><stop offset="1" stop-color="#7B3BFF"/></linearGradient></defs>':""}<circle class="bg" cx="46" cy="46" r="43"/><circle class="fg" id="pcBar" cx="46" cy="46" r="43" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg>
@@ -6788,20 +6789,21 @@ async function viewProfile(root){
       <div class="pf-stats"><button id="stM"><b>${App.matches.length}</b><span>Matches</span></button><button id="stL"><b>${waitingLikes().length}</b><span>New likes</span></button><button id="stN"><b>${pendingNotes().length}</b><span>Requests</span></button></div>
       ${todo.length?`<div class="pf-sec pf-next"><div class="t"><b>Finish your profile</b><span>${todo.length} left</span></div><div class="pf-todo">${todo.map(i=>`<button data-go="${i[2]}">${i[3]}${i[1]}</button>`).join("")}</div></div>`:""}
       ${has?"":`<button class="procard" id="proBtn"><span class="pl">${ZP()}Zooians Pro</span><p>Unlimited swipes, see who liked you and a 70 m PandaGo range.</p><span class="go">See what's included</span></button>`}
-      <h3 class="pf-h">Trust</h3>
-      <div class="pf-sec">
-        <button class="pf-row" id="verBtn"><span class="pf-ico ${p.verified?"ok":App.verifyState==="failed"?"bad":"v"}">${I.okc}</span><span class="tx"><b>Photo verification</b><small>${p.verified?"Others see a blue tick next to your name":App.verifyState==="review"?"Comparing your selfie with your photos":App.verifyState==="failed"?"The selfie didn't match. Use good light and try again":"Take a selfie to get a blue tick"}</small></span>${st}</button></div>
-      <h3 class="pf-h">Who you see</h3>
-      <div class="pf-sec">${row("fltBtn",I.filter,"Filters","",`<span class="val">${filterCount()?filterCount()+" on":""}</span>`)}${row("intBtn",I.heart,"Interests","",`<span class="val">${ints.length}</span>`)}${row("pgBlockedBtn",I.ban,"Blocked people")}</div>
+      <h3 class="pf-h">Matching</h3>
+      <div class="pf-sec">${row("fltBtn",I.filter,"Filters","",`<span class="val">${filterCount()?filterCount()+" on":""}</span>`)}${row("intBtn",I.heart,"Interests","",`<span class="val">${ints.length}</span>`)}</div>
+      <h3 class="pf-h">Safety</h3>
+      <div class="pf-sec">${row("verBtn",I.okc,"Photo verification",p.verified?"":App.verifyState==="review"?"Comparing your selfie with your photos":App.verifyState==="failed"?"The selfie didn't match. Use good light and try again":"Get the blue tick",st)}${row("pgBlockedBtn",I.ban,"Blocked people")}</div>
       <h3 class="pf-h">Settings</h3>
       <div class="pf-sec">
+        ${row("yaBtn",I.user,"Your account","Login, password, deactivate or delete")}
         ${has?row("proBtn",ZP(pro),"Zooians Pro",(p.memberUntil?(pro?"Until ":"Switched off. Yours until ")+proLast(p):pro?"Active":"Switched off"),`<span class="val">${pro?"On":"Off"}</span>`,"zprow"):""}
         ${row("notifBtn",ICO_BELL,"Notifications","",'<span class="val" id="notifNow">…</span>')}
         ${row("themeBtn",I.sunmoon,"Appearance","",`<span class="val" id="themeNow">${LSget("zm:theme")||"auto"}</span>`)}
-        ${row("installBtn",ICO_INSTALL,"Install app","","","hide")}
+        ${row("installBtn",ICO_INSTALL,"Install app","","","hide")}</div>
+      <h3 class="pf-h">Help</h3>
+      <div class="pf-sec">${row("helpBtn",ICO_HELP,"Help Center")}
         <button class="pf-row" id="supBtn"><span class="pf-ico">${I.chat}</span><span class="tx"><b>Support<i class="sup-dot hide" id="supDot"></i></b></span><span id="supBadge">${SUP.badgeHTML()}</span>${chev}</button></div>
-      <div class="pf-sec">${row("yaBtn",I.user||I.lock,"Your account","Login, password, deactivate or delete")}
-        <button class="pf-row pf-out" id="outBtn"><span class="pf-ico">${I.out}</span><span class="tx"><b>Log out</b></span></button></div>
+      <div class="pf-sec pf-last"><button class="pf-row pf-out" id="outBtn"><span class="pf-ico">${I.out}</span><span class="tx"><b>Log out</b></span></button></div>
       <p class="tiny muted" style="text-align:center">Zooians Match ${APP_VERSION}</p>
     </div>`;
   const zb=$("#zpill"); if(zb) zb.onclick=()=>openPro(); if(pro) setTimeout(proShine,900);
@@ -6825,7 +6827,7 @@ async function viewProfile(root){
   $("#intBtn").onclick=()=>go("interests",{setup:false});
   $("#previewBtn").onclick=()=>openProfileSheet(App.profile,{readonly:true});
   $("#pgBlockedBtn").onclick=pgBlockedProfilesDialog;
-  $("#outBtn").onclick=()=>{ const b=modal("Log out?",`<p class="muted small" style="margin-bottom:14px">You'll need your email and password to get back in.</p>
+  $("#outBtn").onclick=()=>{ const b=modal("Log out?",`<p class="muted small" style="margin-bottom:14px">${Auth.hasPassword()?"You can log back in any time with your email and password.":"You can log back in any time with Google."}</p>
     <button class="btn danger" id="okOut">Log out</button><button class="btn ghost" id="noOut" style="margin-top:10px">Stay</button>`);
     $("#okOut",b).onclick=()=>{closeModal();logout()}; $("#noOut",b).onclick=closeModal; };
   $("#helpBtn").onclick=openHelpCenter;
